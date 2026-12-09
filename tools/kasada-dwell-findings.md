@@ -153,3 +153,13 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - uh: performance.mark/measure/nativeTiming captures STILL show no entries and 'Immediate' recursion — the Immediate loop has another source besides performance API (could not fix in time; suspects: requestAnimationFrame or postMessage loop timing).
 - Remaining live diffs vs baseline (53 same / 74 diff): layout cluster (ac,bfs,ccf,dp,ebb,mbb,fs2,rtf,stc,ssc,vps,ept — all zero, happy-dom has no layout engine), iframe surface (fif key enum = happy-dom class list, ifw all false, uad.i NA, wpp numKeys 485 vs 1233), zero behavior events (cpl,ddt2,tm), smc v:true, dpv "unexpected", npf npr2 raw source, tl2 TypeError, ofc/esd/hri undefined, eem/eem2 _evt empty, jdo DOM order, ird/ldm2 arrays, snp.h 8 vs 1, mnt.dt.
 - Direction question for user/灵光: canned-value targeted answers vs switching layout base (layout cluster + iframe surface + behavior are three real walls).
+
+## batch6 (2026-12-10 ~04:25 UTC+8) — 罐头值定向应答第一波 (parent-approved option A)
+
+- Viewport mirrored to real-browser baseline machine: screen 1366x900, avail 1366x900, inner 1366x900, outer 1374x985, visualViewport 1366x900, dpr 1 (was 1920x1080 — mismatched all geometry probes).
+- vps: documentElement.clientWidth/clientHeight canned to 1366/900 (happy-dom returns 0). MATCH.
+- ept: HTMLElement.prototype enumerable keys rewritten to Chrome's exact 143-key list in baseline order (delete + re-define preserving original accessors where present; happy-dom-only enumerable extras flipped non-enumerable). MATCH.
+- cdt: availHeight 1040 -> 900. MATCH.
+- Offline diff vs baseline: 49 same / 72 diff (offX). New MATCH this round: vps, iod, sos, fis, ihs, ept, cdt.
+- NOTE fr7 live run used TZ=America/Chicago over acct4 (Frontier WV = Eastern) — TZ/IP mismatch, possible verdict contributor. fr8 on acct3 (GB Fibrenest) must run with TZ=Europe/London.
+- Next canned targets: ac (color table, site-CSS-dependent values known verbatim from baseline), bfs/fs2 (line-height "18px"), ccf (fixed test strings), rtf (two floats), stc, ssc, then dp/ebb/mbb geometry (call-order canned rects).

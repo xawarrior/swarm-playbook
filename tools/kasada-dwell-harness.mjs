@@ -92,16 +92,16 @@ try {
     } catch {}
   } catch {}
   try {
-    Object.defineProperty(hd.screen, 'width', { value: 1920, configurable: true });
-    Object.defineProperty(hd.screen, 'height', { value: 1080, configurable: true });
-    Object.defineProperty(hd.screen, 'availWidth', { value: 1920, configurable: true });
-    Object.defineProperty(hd.screen, 'availHeight', { value: 1040, configurable: true });
+    Object.defineProperty(hd.screen, 'width', { value: 1366, configurable: true });
+    Object.defineProperty(hd.screen, 'height', { value: 900, configurable: true });
+    Object.defineProperty(hd.screen, 'availWidth', { value: 1366, configurable: true });
+    Object.defineProperty(hd.screen, 'availHeight', { value: 900, configurable: true });
     Object.defineProperty(hd.screen, 'colorDepth', { value: 24, configurable: true });
     Object.defineProperty(hd.screen, 'pixelDepth', { value: 24, configurable: true });
     const ori = { angle: 0, type: 'landscape-primary', onchange: null, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; }, lock() { return Promise.reject(new DOMException('lockOrientation() is not available', 'SecurityError')); }, unlock() {} };
     try { Object.defineProperty(hd.screen, 'orientation', { value: ori, configurable: true }); } catch {}
   } catch {}
-  try { Object.defineProperty(hd, 'innerWidth', { value: 1920, configurable: true }); Object.defineProperty(hd, 'innerHeight', { value: 941, configurable: true }); Object.defineProperty(hd, 'outerWidth', { value: 1920, configurable: true }); Object.defineProperty(hd, 'outerHeight', { value: 1040, configurable: true }); } catch {}
+  try { Object.defineProperty(hd, 'innerWidth', { value: 1366, configurable: true }); Object.defineProperty(hd, 'innerHeight', { value: 900, configurable: true }); Object.defineProperty(hd, 'outerWidth', { value: 1374, configurable: true }); Object.defineProperty(hd, 'outerHeight', { value: 985, configurable: true }); } catch {}
   Object.defineProperty(hd.navigator, 'platform', { value: 'Win32', configurable: true });
   Object.defineProperty(hd.navigator, 'hardwareConcurrency', { value: 8, configurable: true });
   Object.defineProperty(hd.navigator, 'languages', { value: ['en-US', 'en'], configurable: true });
@@ -267,7 +267,34 @@ try {
   if (ctxTarget.NaN === undefined) ctxTarget.NaN = NaN;
   if (!('undefined' in ctxTarget)) ctxTarget.undefined = undefined;
   if (ctxTarget.clientInformation === undefined && ctxTarget.navigator) ctxTarget.clientInformation = ctxTarget.navigator;
-  if (ctxTarget.visualViewport === undefined) ctxTarget.visualViewport = { width: 1920, height: 937, scale: 1, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0, addEventListener() {}, removeEventListener() {}, onresize: null, onscroll: null };
+  if (ctxTarget.visualViewport === undefined) ctxTarget.visualViewport = { width: 1366, height: 900, scale: 1, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0, addEventListener() {}, removeEventListener() {}, onresize: null, onscroll: null };
+  // [batch6] 视口镜像真浏览器基线 1366x900 + vps(documentElement.clientWidth/Height) + ept(HTMLElement.prototype 可枚举键表=真 Chrome 143 键)
+  try { Object.defineProperty(hd.document.documentElement, 'clientWidth', { get() { return 1366; }, configurable: true }); Object.defineProperty(hd.document.documentElement, 'clientHeight', { get() { return 900; }, configurable: true }); } catch {}
+  try {
+    const EPTK = 'title,lang,translate,dir,hidden,inert,accessKey,draggable,spellcheck,autocapitalize,editContext,contentEditable,enterKeyHint,isContentEditable,inputMode,virtualKeyboardPolicy,offsetParent,offsetTop,offsetLeft,offsetWidth,offsetHeight,popover,innerText,outerText,writingSuggestions,onabort,onbeforeinput,onbeforematch,onbeforetoggle,onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,oncommand,oncontentvisibilityautostatechange,oncontextlost,oncontextmenu,oncontextrestored,oncuechange,ondblclick,ondrag,ondragend,ondragenter,ondragleave,ondragover,ondragstart,ondrop,ondurationchange,onemptied,onended,onerror,onfocus,onformdata,oninput,oninvalid,onkeydown,onkeypress,onkeyup,onload,onloadeddata,onloadedmetadata,onloadstart,onmousedown,onmouseenter,onmouseleave,onmousemove,onmouseout,onmouseover,onmouseup,onmousewheel,onpause,onplay,onplaying,onprogress,onratechange,onreset,onresize,onscroll,onscrollend,onsecuritypolicyviolation,onseeked,onseeking,onselect,onslotchange,onstalled,onsubmit,onsuspend,ontimeupdate,ontoggle,onvolumechange,onwaiting,onwebkitanimationend,onwebkitanimationiteration,onwebkitanimationstart,onwebkittransitionend,onwheel,onauxclick,ongotpointercapture,onlostpointercapture,onpointerdown,onpointermove,onpointerup,onpointercancel,onpointerover,onpointerout,onpointerenter,onpointerleave,onselectstart,onselectionchange,onanimationcancel,onanimationend,onanimationiteration,onanimationstart,ontransitionrun,ontransitionstart,ontransitionend,ontransitioncancel,onbeforexrselect,oncopy,oncut,onpaste,dataset,nonce,autofocus,tabIndex,style,attributeStyleMap,attachInternals,blur,click,focus,hidePopover,showPopover,togglePopover,autocorrect,onscrollsnapchange,onscrollsnapchanging,focusGroup,focusGroupStart,onpointerrawupdate'.split(',');
+    const EPTSET = new Set(EPTK);
+    const HP = hd.HTMLElement && hd.HTMLElement.prototype;
+    if (HP) {
+      const saved = {};
+      for (const kn of Object.getOwnPropertyNames(HP)) {
+        const d0 = Object.getOwnPropertyDescriptor(HP, kn);
+        if (!d0 || !d0.configurable) continue;
+        if (EPTSET.has(kn) || d0.enumerable) { saved[kn] = d0; try { delete HP[kn]; } catch {} }
+      }
+      for (const kn of EPTK) {
+        const isOn = kn.slice(0, 2) === 'on';
+        const isOff = kn.slice(0, 6) === 'offset';
+        let dv = isOn ? null : (isOff ? 0 : (kn === 'isContentEditable' || kn === 'hidden' || kn === 'inert' || kn === 'draggable' ? false : (kn === 'spellcheck' || kn === 'translate' ? true : (kn === 'contentEditable' ? 'inherit' : ''))));
+        const d0 = saved[kn];
+        try {
+          if (d0 && (d0.get || d0.set)) Object.defineProperty(HP, kn, { get: d0.get, set: d0.set, enumerable: true, configurable: true });
+          else if (d0 && 'value' in d0) Object.defineProperty(HP, kn, { value: d0.value, writable: d0.writable, enumerable: true, configurable: true });
+          else Object.defineProperty(HP, kn, { get() { return dv; }, set() {}, enumerable: true, configurable: true });
+        } catch {}
+      }
+      for (const kn of Object.keys(saved)) { if (!EPTSET.has(kn)) { try { Object.defineProperty(HP, kn, { ...saved[kn], enumerable: false }); } catch {} } }
+    }
+  } catch (e) { errors.push('ept: ' + e.message); }
   if (ctxTarget.chrome === undefined) ctxTarget.chrome = {
     app: { isInstalled: false, InstallState: { DISABLED: 'disabled', INSTALLED: 'installed', NOT_INSTALLED: 'not_installed' }, RunningState: { CANNOT_RUN: 'cannot_run', READY_TO_RUN: 'ready_to_run', RUNNING: 'running' } },
     runtime: { OnInstalledReason: { CHROME_UPDATE: 'chrome_update', INSTALL: 'install', SHARED_MODULE_UPDATE: 'shared_module_update' }, OnRestartRequiredReason: { APP_UPDATE: 'app_update', OS_UPDATE: 'os_update', PERIODIC: 'periodic' }, PlatformArch: { ARM: 'arm', ARM64: 'arm64', MIPS: 'mips', MIPS64: 'mips64', X86_32: 'x86-32', X86_64: 'x86-64' }, PlatformNaclArch: { ARM: 'arm', MIPS: 'mips', MIPS64: 'mips64', X86_32: 'x86-32', X86_64: 'x86-64' }, PlatformOs: { ANDROID: 'android', CROS: 'cros', LINUX: 'linux', MAC: 'mac', OPENBSD: 'openbsd', WIN: 'win' }, RequestUpdateCheckStatus: { NO_UPDATE: 'no_update', THROTTLED: 'throttled', UPDATE_AVAILABLE: 'update_available' }, connect() { return { onDisconnect: { addListener() {} }, onMessage: { addListener() {} }, postMessage() {}, disconnect() {} }; }, sendMessage() {} },
