@@ -204,3 +204,35 @@
 - 推论 1：被污染的 _pxvid 是负资产——带一个已进黑名单的 vid 比不带更糟（与我们 12-09 "solve 下发的 _pxvid 带毒，带上就 403" 的实测一致）。
 - 推论 2：清光 cookie 也不是解药——全新无 vid 访客掉进 cold-start 桶，默认更可疑，待遇更糟。
 - 该文还覆盖 bello collector 脚本（每次加载重命名自身函数 + VM 式保护）、PX 编号字段语法（PX315/PX320 等）、press-and-hold 挑战的计量与签名回执；_px3/PXHD 校验握手另有一篇。
+
+## 复测：PerimeterX_RE × 美国住宅出口（2026-12-09 21:17-21:21 +08，US Windstream 住宅 51.194.52.150 Ashburn VA，URnetwork 钉 provider acct4 粘性槽，全程 9 次 ipify A=B 一致，判净 100；repo HEAD ef76688）
+
+**一句话结论：出口侧全部成立（9/9 同一 IP、美国住宅、ASN 判净 100），纯算法铸票在美国住宅出口下照样真实可复现（两站 collector 全 200、cookie 格式/ttl 正确、beacon 200）；但业务层与 GB 出口结果相同：totalwine 带票仍 403 PX captcha（两轮，5853B 与 GB 轮字节数完全一致）。iFood 有一处实质变化：美国出口下 CF 地理层消失，裸 GraphQL 从 CF "Attention Required"（4564B）变成 PX captcha（4437B），即第一次到达 iFood 的 PX 层，但带 _px3 全套仍 403。作者"10/10（需 US 住宅）"在真实 US 住宅出口下未复现——差距不在国家/住宅属性，在 IP 信誉或会话信号（gotcha #14b/#15：cookie 被签发 ≠ PX 边缘信任它）。**
+
+### 方法（与 21:05 轮一致）
+- 同一 repo（github.com/waterbili/PerimeterX_RE，本轮 HEAD ef76688），同一脚本：stample/<site>/px_cookie/{smoke_test,business_api_demo}.js，HTTPS_PROXY 注入住宅出口。
+- 出口验证：直连 35.88.0.135 vs 代理 9 次全部 51.194.52.150（开测 5 连 + 铸前、每站后、收尾各 1）。
+- 请求预算内：totalwine 9 次（裸 1 + 两轮各 3 POST + 1 GET），ifood 4 次（裸 1 + 2 POST + 1 GraphQL），站间 ≥35s。
+
+### 逐条对照（旧 = GB Fibrenest 185.241.226.196 轮，21:05-21:12）
+
+| 检查项 | 旧（GB 住宅） | 复测（US 住宅） | 变化 |
+|---|---|---|---|
+| 离线 smoke | ifood 21/21, grub 17/17, totalwine 22/22, walmart 15/15 | 完全相同 | 无 |
+| totalwine 裸 GET 搜索页 | 403 PX 拦截页 5745B | 403 PX 拦截页 5745B（px-captcha ×4，"Access to this page has been denied"） | 无 |
+| totalwine 铸票 | 3-POST 全 200，EV3 11 字段，seq2 beacon 200，_px2 eyJ 格式，ttl=330 | 两轮均同（8.4s / 16.6s） | 无 |
+| totalwine 带票 GET（_px2+_pxvid 同出口） | 403 PX captcha 5853B，两轮一致 | 403 PX captcha 5853B，两轮一致 | 无（字节数都相同） |
+| ifood 裸 GraphQL | 403 CF "Attention Required" 4564B（CF 在 PX 之前挡，cookie 增益不可观察） | 403 **PX captcha** 4437B（meta px-captcha + window._pxVid） | **变：CF 地理层过了，到达 PX 层** |
+| ifood 铸票 | 2-POST 200，_px3 ttl=330 | 同（3.0s） | 无 |
+| ifood 带票 GraphQL（_px3+_pxvid+_pxcts） | 403 CF 同页 | 403 PX captcha（"Access to this page has been denied"） | 变：可观察了，但 cookie 不获信 |
+
+### 判定（诚实记录：部分通过）
+- **通过**：出口稳定性（9/9 同 IP）；铸票链两站复现；旧轮全部观察在美国出口下可重述。
+- **未通过**：两站业务层均无 200。US 住宅对 PX 边缘信任零增益——totalwine 产出与 GB 逐字节相同的 captcha 页。
+- **半个证伪**：旧结论"需要目标国住宅出口"对 iFood 的 CF 地理层成立（US 出口确实过了 CF，新观察），对 PX 层不成立。
+- 剩余差距按嫌疑排序：① PX 信誉库对免费/共享住宅出口的判定（URnetwork 出口可能被标，作者用的是 BrightData 付费住宅）；② gotcha #21（/ns token 用 node 取，TLS 指纹暴露）；③ 会话行为信号（真浏览器 launch 签名）。免费路线内可试②③变体，①需换出口源。
+- 边界：出口 21:12 钉、21:17-21:21 测，持有时长未考；Scamalytics 等第三方信誉未查（respool conf 已标注）；单 IP 单次，非多样本。
+
+### 未验证项
+- 真浏览器（patchright/Camoufox）经此出口打 totalwine：可区分"IP 信誉不够"与"node TLS/行为信号不够"。
+- 换第二个美国住宅 provider 重测：可区分"这个 IP 被标"与"PX 对纯算法票一律不信任"。
