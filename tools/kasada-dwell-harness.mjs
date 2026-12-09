@@ -163,6 +163,14 @@ const ctxTarget = hd.window;
 
 ctxTarget.fetch = recordFetch; ctxTarget.XMLHttpRequest = FakeXHR;
 if (ctxTarget.navigator) { try { ctxTarget.navigator.sendBeacon = sendBeacon; } catch {} }
+try { if (ctxTarget.Infinity === undefined) ctxTarget.Infinity = Infinity; } catch {}
+try { if (ctxTarget.NaN === undefined || (typeof ctxTarget.NaN === 'number' && !isNaN(ctxTarget.NaN))) ctxTarget.NaN = NaN; } catch {}
+try { if (!('undefined' in ctxTarget)) ctxTarget.undefined = undefined; } catch {}
+try { if (ctxTarget.clientInformation === undefined && ctxTarget.navigator) ctxTarget.clientInformation = ctxTarget.navigator; } catch {}
+try { if (ctxTarget.status === undefined) ctxTarget.status = ''; } catch {}
+try { if (ctxTarget.PublicKeyCredential === undefined) { const P = function PublicKeyCredential() { throw new TypeError('Illegal constructor'); }; P.prototype = {}; mk(P, 'PublicKeyCredential'); ctxTarget.PublicKeyCredential = P; } } catch {}
+try { if (ctxTarget.MediaSource === undefined) { const M = function MediaSource() { this.readyState = 'closed'; this.sourceBuffers = []; this.activeSourceBuffers = []; }; M.isTypeSupported = () => false; M.prototype = {}; mk(M, 'MediaSource'); mk(M.isTypeSupported, 'isTypeSupported'); ctxTarget.MediaSource = M; } } catch {}
+try { if (ctxTarget.speechSynthesis === undefined) { const voices = []; ctxTarget.speechSynthesis = { paused: false, pending: false, speaking: false, onvoiceschanged: null, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; }, cancel() {}, pause() {}, resume() {}, speak() {}, getVoices() { return voices; } }; } } catch {}
 for (const name of ['Proxy','Reflect','WeakMap','WeakSet','WeakRef','Symbol','BigInt','Promise','Map','Set','ArrayBuffer','SharedArrayBuffer','DataView','Atomics','Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array','BigInt64Array','BigUint64Array','Intl','RegExp','Date','Error','Function','globalThis','TextEncoder','TextDecoder','crypto'])
   if (ctxTarget[name] === undefined && globalThis[name] !== undefined) { try { ctxTarget[name] = globalThis[name]; } catch {} }
 mk(recordFetch, 'fetch'); mk(FakeXHR, 'XMLHttpRequest'); mk(sendBeacon, 'sendBeacon');
@@ -325,7 +333,8 @@ try {
 vm.runInContext(`(function(){
   try {
     var defs = globalThis.__maskdefs || [];
-    globalThis.__maskdefs = undefined;
+    try { delete globalThis.__maskdefs; } catch (e) {}
+    try { globalThis.__maskdefs = undefined; if ('__maskdefs' in globalThis) { Object.defineProperty(globalThis, '__maskdefs', { value: undefined, enumerable: false, configurable: true, writable: true }); } } catch (e) {}
     var orig = Function.prototype.toString;
     var map = new Map();
     for (var i = 0; i < defs.length; i++) { try { map.set(defs[i][0], defs[i][1]); } catch (e) {}

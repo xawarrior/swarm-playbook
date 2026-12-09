@@ -121,3 +121,11 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 残余缺口 (下轮): 行为数据为零 (60s 驻留无鼠标/键盘/滚动事件 — 合成事件 isTrusted=false 未必更好, 待与灵光 headless 方案对照); performance.timing 桩+MimeTypeArray/PluginArray toStringTag 已补未验证; 传感器自身 bug 致 unhandledRejection (null.length, 真浏览器同样会发生, 无害)。
 
 判据矩阵 (下次实弹解读): 探针 669B=IP 活; 0B=IP 判; /tl 后 GET 669B=会话可续 (真浏览器基线); 0B=会话判; 200=打穿。
+
+## 2026-12-10 03:27 — 实弹传感器版本对照抓到活破绽 (fr4 + offQ)
+
+- 把 fr4 实弹期间落盘的 cdndex 报告 (实时版本传感器) 与离线报告逐字段 diff: 22 字段差异, 大部分是环境/版本正常差, 但抓到两个真货:
+- **ltk.g=["__maskdefs"] — 传感器的全局键枚举抓到了掩码框架的引导变量** (赋 undefined 但键还在). 修法: delete + 不可枚举兜底 → offQ 验证 ltk.g=[]
+- **ltk.i 是传感器的固定探测名单** (PublicKeyCredential/speechSynthesis/clientInformation/Infinity/NaN/status/MediaSource/Crypto/GestureEvent/MediaRecorder) → 按名单补齐标准全局 (Infinity/NaN/undefined/clientInformation=navigator/status='' + PublicKeyCredential/MediaSource 桩 + speechSynthesis 桩)
+- td 字段: performance.timing 桩被实弹版本正确读取 (deltas 合理)
+- fr4 判读: 探针 669B (IP 活) → /tl 200 ct → nav /rent 仍 0B 会话判。timing/toStringTag 补丁不改变判决 → 缺口收窄到: 行为数据 / VM 语义残差 (hri/esd 字段的 undefined.length/bind 错误) / 载荷内容
