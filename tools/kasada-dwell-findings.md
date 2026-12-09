@@ -194,3 +194,12 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - rtf=[18.964187622070312,18.214767456054688] 两个浮点高度，源未定（候选：emoji/math 的另一个读数、或 rotate DIV #72 的变换 rect）——ebb/mbb 罐头后重 diff 再定。
 - 其他已识破的探针（等罐头或真值）：INPUT all:revert font-size:100px ×10（#374-393，input 默认宽度随字体缩放）；INPUT all:revert ×15（#403-431）；DIV height:10rem（#293,#397，rem 换算）；SPAN emoji/MATH/DIV IYKYKeK rotate(13deg)（#66/69/72，字体度量+变换）；DIV all:initial MMMMMMMMMMWWWWWWWWWWiiiiiiiiii（#358，字宽比例探针）；BODY clientWidth×2（#370-373=vps 已绿）。
 - stc {"s":["Arial"],"p":751} / ssc {"v":{"ss":50},"total":50} / ccf（4 container div 宽度 "100075px" 等）/ fs2 残（a:160,s:1 标志位）：未识破，下轮采集器加字段对应分析。
+
+## batch9 战果 (off14-off25, 2026-12-10 早班)
+- **fs2 全字段 MATCH** (57同/64异): ①x.fam 真源 = 探针对 3 个 `all: initial` div 读 computed fontFamily, happy-dom 把 all:initial 的 font-family 解成 `-apple-system-body` (Mac 值); 罐头 = 读 `all: initial` 元素的 fontFamily/font-family 一律回 `"Times New Roman"` (带引号, 与基线逐字节一致), ap=false 随之翻绿。②系统字体 shorthand (caption/icon/menu/message-box/small-caption/status-bar) → `Arial` (stc.s=["Arial"] ✓)。③document.fonts 桩实验证明与 ap 无关且有害, 已全撤。
+- ebb/mbb/ccf/rtf/10rem 罐头翻绿 (emoji SPAN/MATH rect, container div 宽度序列, rotate(13deg) 1rem div [18.964187622070312,18.214767456054688])。
+- **基线机 = Windows Chrome 1366x900 dpr1** (fam="Times New Roman", ap=false, stc.s=["Arial"]) — 罐头方向锚, 勿罐 Mac 值。
+- kd.py 规则: 每轮 2 个 bin, 只取 >4KB 的主报告 (639B 小文件会 DECODE FAIL)。
+- **ssc 未解** ({"v":{},"total":0} vs 基线 {"v":{"ss":50},"total":50}): 探针在记录前抛错。已排除: document.styleSheets 数组桩、50 个 <style> 元素 (无害但无效, 暂留)、StyleSheetList.item() 实例补丁。happy-dom 每次访问 styleSheets 返回新 Array 且无 .item(); 包 Document 原型 getter 会全盘崩 (4/117), 勿用。方向: 需定位探针抛错真点 (可能 CSSStyleSheet.replace 异步 / adoptNode / 跨 document 路径)。
+- **stc.p 未解** (404 vs 751): 确定性值 (多轮恒 404), 排除时延假设; 与 styleSheets 数量无关 (0 sheet 时也 404)。语义未知。
+- 残余 64 DIFF 主面: iframe 面 (fif/ifw/uad/wpp) + 行为零事件 (cpl/ddt2/tm) + ssc/stc.p + 长尾杂项。

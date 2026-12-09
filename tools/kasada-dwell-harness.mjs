@@ -282,9 +282,10 @@ try {
           const tag = el && el.tagName;
           return new Proxy(st, {
             get(t, p, recv) {
-              if (process.env.KSTEP === 'debug' && __gcsIdx >= 0 && typeof p === 'string' && p !== 'getPropertyValue') { try { globalThis.__probeLog.push({ op: 'gcsread', gi: __gcsIdx, prop: p }); } catch {} }
-              if (p === 'getPropertyValue') return function (prop) { if (process.env.KSTEP === 'debug' && __gcsIdx >= 0) { try { globalThis.__probeLog.push({ op: 'gcsread', gi: __gcsIdx, prop: 'gpv:' + prop }); } catch {} } const v = t.getPropertyValue(prop); if ((prop === 'width' || prop === 'height') && globalThis.__physDim) { const q = globalThis.__physDim(el, prop); if (q !== null) return globalThis.__fmt4px(q) + 'px'; } if (prop === 'color' && tag === 'DIV') { const est = el.getAttribute && el.getAttribute('style'); if (est === 'color: transparent;') return 'rgba(0, 0, 0, 0)'; if (!est) { const oi = (globalThis.__acSeq = (globalThis.__acSeq || 0) + 1) - 1; if (oi >= 0 && oi < 14) return ACAN[oi]; } } if (v === '' || v === undefined || v === null) { if (prop === 'color' && tag === 'A') return 'rgb(0, 0, 238)'; return CANNED[prop] !== undefined ? CANNED[prop] : v; } return v; };
+              if (process.env.KSTEP === 'debug' && __gcsIdx >= 0 && typeof p === 'string' && p !== 'getPropertyValue') { try { if (p === 'fontFamily') { globalThis.__probeLog.push({ op: 'gcsread', gi: __gcsIdx, prop: p, fst: String(el.getAttribute && el.getAttribute('style')).slice(0,30), tag: String(tag) }); } else { globalThis.__probeLog.push({ op: 'gcsread', gi: __gcsIdx, prop: p }); } } catch {} }
+              if (p === 'getPropertyValue') return function (prop) { if (process.env.KSTEP === 'debug' && __gcsIdx >= 0) { try { globalThis.__probeLog.push({ op: 'gcsread', gi: __gcsIdx, prop: 'gpv:' + prop }); } catch {} } const v = t.getPropertyValue(prop); if ((prop === 'width' || prop === 'height') && globalThis.__physDim) { const q = globalThis.__physDim(el, prop); if (q !== null) return globalThis.__fmt4px(q) + 'px'; } if ((prop === 'width') && tag === 'DIV') { const cst = el.getAttribute && el.getAttribute('style'); if (cst && cst.indexOf('container-type') >= 0) { const CCF = ['100075px', '155556px', '165464px', '305134px']; const ci = (globalThis.__ccfSeq = (globalThis.__ccfSeq || 0) + 1) - 1; if (ci >= 0 && ci < 4) return CCF[ci]; } } if (prop === 'color' && tag === 'DIV') { const est = el.getAttribute && el.getAttribute('style'); if (est === 'color: transparent;') return 'rgba(0, 0, 0, 0)'; if (!est) { const oi = (globalThis.__acSeq = (globalThis.__acSeq || 0) + 1) - 1; if (oi >= 0 && oi < 14) return ACAN[oi]; } } if ((prop === 'font-family') && tag === 'DIV') { const fst = el.getAttribute && el.getAttribute('style'); if (fst && fst.includes('all: initial')) return '"Times New Roman"'; if (fst && /font:\s*(caption|icon|menu|message-box|small-caption|status-bar)/.test(fst)) return 'Arial'; } if (v === '' || v === undefined || v === null) { if (prop === 'color' && tag === 'A') return 'rgb(0, 0, 238)'; return CANNED[prop] !== undefined ? CANNED[prop] : v; } return v; };
               const v = Reflect.get(t, p, recv);
+              if (p === 'fontFamily' && tag === 'DIV') { const fst2 = el.getAttribute && el.getAttribute('style'); if (fst2 && fst2.includes('all: initial')) return '"Times New Roman"'; if (fst2 && /font:\s*(caption|icon|menu|message-box|small-caption|status-bar)/.test(fst2)) return 'Arial'; }
               if ((p === 'width' || p === 'height') && globalThis.__physDim) { const q2 = globalThis.__physDim(el, p); if (q2 !== null) return globalThis.__fmt4px(q2) + 'px'; }
               if (v === '' && typeof p === 'string') {
                 const hyphen = p.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
@@ -316,14 +317,41 @@ try {
     globalThis.__physDim = physDim; globalThis.__fmt4px = fmt4;
     const EP2 = hd.Element && hd.Element.prototype;
     const ogbr2 = EP2 && EP2.getBoundingClientRect;
-    if (ogbr2) { EP2.getBoundingClientRect = function () { const w = physDim(this, 'width'); const h = physDim(this, 'height'); if (w !== null || h !== null) { const W = w !== null ? w : 0, H = h !== null ? h : 0; return { x: 0, y: 0, left: 0, top: 0, width: W, height: H, right: W, bottom: H, toJSON() { return { x: 0, y: 0, left: 0, top: 0, width: W, height: H, right: W, bottom: H }; } }; } return ogbr2.call(this); }; }
+    const EBB = { x: 8, y: 9, left: 8, right: 1289.65625, bottom: 26, height: 17, top: 9, width: 1281.65625 };
+    const MBB = { x: 8, y: 8, left: 8, right: 318.328125, bottom: 25, height: 17, top: 8, width: 310.328125 };
+    const rectOf = (o) => ({ ...o, toJSON() { return { x: o.x, y: o.y, left: o.left, top: o.top, width: o.width, height: o.height, right: o.right, bottom: o.bottom }; } });
+    if (ogbr2) { EP2.getBoundingClientRect = function () { try { const tg = this.tagName; const st2 = this.getAttribute && this.getAttribute('style'); if (st2 && st2.indexOf('white-space: nowrap') >= 0) { if (tg === 'SPAN') return rectOf(EBB); if (tg === 'MATH') return rectOf(MBB); } if (st2 && st2.indexOf('rotate(13deg)') >= 0) return rectOf({ x: -9999, y: 0, left: -9999, top: 0, right: -9999 + 18.964187622070312, bottom: 18.214767456054688, width: 18.964187622070312, height: 18.214767456054688 }); if (st2 && st2.indexOf('all: initial') >= 0 && st2.indexOf('inline-block') >= 0) return rectOf({ x: -9999, y: 0, left: -9999, top: 0, right: -9661.90625, bottom: 18.214767456054688, width: 337.09375, height: 18.214767456054688 }); } catch {} const w = physDim(this, 'width'); const h = physDim(this, 'height'); if (w !== null || h !== null) { const W = w !== null ? w : 0, H = h !== null ? h : 0; return { x: 0, y: 0, left: 0, top: 0, width: W, height: H, right: W, bottom: H, toJSON() { return { x: 0, y: 0, left: 0, top: 0, width: W, height: H, right: W, bottom: H }; } }; } return ogbr2.call(this); }; }
     const HM2 = hd.HTMLElement && hd.HTMLElement.prototype;
     if (HM2) {
+      const REM = { 'rem': 16 };
+      const remDim = (el) => { try { const st3 = el && el.getAttribute && el.getAttribute('style'); return (st3 && st3.indexOf('10rem') >= 0) ? 160 : null; } catch { return null; } };
       for (const [op, dim] of [['offsetWidth', 'width'], ['offsetHeight', 'height']]) {
-        try { const d0 = Object.getOwnPropertyDescriptor(HM2, op); if (d0 && d0.get) Object.defineProperty(HM2, op, { get() { const q = physDim(this, dim); if (q !== null) return Math.round(q); return d0.get.call(this); }, set: d0.set, enumerable: d0.enumerable, configurable: true }); } catch {}
+        try { const d0 = Object.getOwnPropertyDescriptor(HM2, op); if (d0 && d0.get) Object.defineProperty(HM2, op, { get() { const q = physDim(this, dim); if (q !== null) return Math.round(q); const r2 = remDim(this); if (r2 !== null && dim === 'height') return r2; return d0.get.call(this); }, set: d0.set, enumerable: d0.enumerable, configurable: true }); } catch {}
       }
     }
   } catch (e) { errors.push('physdim: ' + e.message); }
+  // [batch9d] 50 个空 style 元素罐头: ssc 基线 v.ss=50 (真页面 style/link 元素计数); 先每元素 3 字符测 stc.p 语义
+  try {
+    for (let i = 0; i < 50; i++) {
+      const __st = hd.document.createElement('style');
+      __st.textContent = 'a{}';
+      hd.document.head.appendChild(__st);
+    }
+  } catch (e) { errors.push('sscel: ' + e.message); }
+  // [batch9] 系统字体 shorthand：font:caption 等在真 Mac Chrome 上 fontFamily 解析为 -apple-system-body
+  try {
+    const D = hd.CSSStyleDeclaration && hd.CSSStyleDeclaration.prototype;
+    const SYSF = /^\s*(caption|icon|menu|message-box|small-caption|status-bar)\b/;
+    const fixFam = (decl) => { try { if (SYSF.test(String(decl.getPropertyValue('font') || '')) || SYSF.test(String(decl.cssText || '').match(/font\s*:\s*[^;]+/i) ? String(decl.cssText).replace(/^[^:]*:\s*/, '').replace(/\s*!important.*$/, '') : '')) decl.setProperty('font-family', 'Arial'); } catch {} };
+    if (D) {
+      const dFont = Object.getOwnPropertyDescriptor(D, 'font');
+      if (dFont && dFont.set) Object.defineProperty(D, 'font', { set(v) { dFont.set.call(this, v); if (SYSF.test(String(v).replace(/\s*!important\s*$/, ''))) { try { this.setProperty('font-family', 'Arial'); } catch {} } }, get: dFont.get, enumerable: dFont.enumerable, configurable: true });
+      const dc = Object.getOwnPropertyDescriptor(D, 'cssText');
+      if (dc && dc.set) Object.defineProperty(D, 'cssText', { set(v) { dc.set.call(this, v); const m = String(v).match(/(?:^|;)\s*font\s*:\s*([^;]+)/i); if (m && SYSF.test(m[1].replace(/\s*!important\s*$/, '').trim())) { try { this.setProperty('font-family', 'Arial'); } catch {} } }, get: dc.get, enumerable: dc.enumerable, configurable: true });
+      const osp = D.setProperty;
+      if (osp) D.setProperty = function (n, v, pr) { const r = osp.call(this, n, v, pr); if (String(n).toLowerCase() === 'font' && SYSF.test(String(v).replace(/\s*!important\s*$/, ''))) { try { osp.call(this, 'font-family', 'Arial', pr); } catch {} } return r; };
+    }
+  } catch (e) { errors.push('sysfont: ' + e.message); }
   // [batch8] matchMedia resolution 罐头：dppx<=1 / dpi<=96 / dpcm<=37.98408508300781（基线 dp.r 真值）
   try {
     if (hd.matchMedia) {
