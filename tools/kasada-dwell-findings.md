@@ -169,3 +169,13 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - Wrapped hd.getComputedStyle in a Proxy: empty-string results fall back to canned defaults (line-height 18px, font-size 16px, color rgb(0,0,0) / A-tag rgb(0,0,238), background-color rgba(0,0,0,0), font-family "Times New Roman", etc). bfs flipped to MATCH; fs2 h-fields fixed (a/s sub-flags remain).
 - ac/stc NOT flippable by universal defaults: baseline values are realestate.com.au stylesheet-dependent (link rgb(0,117,255), highlight rgb(255,255,0) etc) — happy-dom never loads site CSS. Requires call-sequence canned replay (instrument calls in debug, replay baseline values by sequence in live).
 - Offline diff: 50 same / 71 diff.
+
+## batch7 (~04:33) — dp 物理单位探针全绿 + 探针调用序列确认
+
+- 探针调用序列采集器（KSTEP=debug only）：gcs/gbr/offset*/client*/createElement 全记录到 probe-calls-<round>.json。两轮离线跑序列逐字节一致 = 传感器完全确定论，call-sequence 罐头回放可行。
+- dp 探针识破：15 个物理单位 div（1.03in/2.6162cm/74.16pt/1.01in/1.0078in/1.0104in/1.0521in/0.9948in/1.005-1.0054in/1in），Chrome 把 CSS 像素 floor 到 1/64px。罐头公式：q=floor(csspx*64)/64；gBCR 返回 q；offset* = round(q)；getComputedStyle = round(q*10000)/10000 去尾零 + 'px'（注意：cw 是 round 不是 floor——96.734375→"96.7344px"）。dp.p 全子键 MATCH（bw/bh/brl/bbt/ow/oh/cw/ch）。
+- dp.r（dppx/dpi/dpcm 0.9999996423721313/95.99971771240234/37.98408508300781）= 疑似 matchMedia resolution 二分搜索，happy-dom matchMedia 恒假→0。待罐头（需先采集 matchMedia 查询序列）。
+- ccf 4 个 testResults（"100075px","155556px","165464px","305134px"）= 4 个 container-type:inline-size div 的宽度读数（站点 CSS 相关）→ 待按调用序号回放。
+- ebb/mbb（按钮 bounding rect 含 font）/rtf（两个浮点）/ac（15 槽颜色）待罐头；ac 探针=gcs 调用 #37-51（14 裸 DIV + 1 个 color:transparent），槽位顺序=调用顺序假设待验（需记录每次调用后读了哪些属性）。
+- 教训：①cdndex bin 每轮两份（大=主报告，小=第二份），解码选【最新的大文件】；②KROUND 名复用会捡到几小时前的旧 bin（off2 虚惊一场=捡了 02:34 的旧文件，假回归）。③fr7 用 TZ=America/Chicago 打 acct4(WV,ET) 是 TZ/IP 不匹配；fr8 acct3(GB) 用 Europe/London。
+- 离线 diff：50 same / 71 diff（无回归）。

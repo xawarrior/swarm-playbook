@@ -274,13 +274,15 @@ try {
     if (ogcs) {
       const CANNED = { 'line-height': '18px', 'font-size': '16px', 'color': 'rgb(0, 0, 0)', 'background-color': 'rgba(0, 0, 0, 0)', 'font-family': '"Times New Roman"', 'height': '18px', 'width': 'auto', 'display': 'block', 'position': 'static', 'visibility': 'visible', 'opacity': '1' };
       hd.getComputedStyle = function (el, pseudo) {
+        if (process.env.KSTEP === 'debug') { try { (globalThis.__probeLog = globalThis.__probeLog || []).push({ op: 'gcs', tag: el && el.tagName, id: el && el.id, cls: el && el.className, style: el && el.getAttribute && el.getAttribute('style'), pseudo: String(pseudo || '') }); } catch {} }
         const st = ogcs(el, pseudo);
         try {
           const tag = el && el.tagName;
           return new Proxy(st, {
             get(t, p, recv) {
-              if (p === 'getPropertyValue') return function (prop) { const v = t.getPropertyValue(prop); if (v === '' || v === undefined || v === null) { if (prop === 'color' && tag === 'A') return 'rgb(0, 0, 238)'; return CANNED[prop] !== undefined ? CANNED[prop] : v; } return v; };
+              if (p === 'getPropertyValue') return function (prop) { const v = t.getPropertyValue(prop); if ((prop === 'width' || prop === 'height') && globalThis.__physDim) { const q = globalThis.__physDim(el, prop); if (q !== null) return globalThis.__fmt4px(q) + 'px'; } if (v === '' || v === undefined || v === null) { if (prop === 'color' && tag === 'A') return 'rgb(0, 0, 238)'; return CANNED[prop] !== undefined ? CANNED[prop] : v; } return v; };
               const v = Reflect.get(t, p, recv);
+              if ((p === 'width' || p === 'height') && globalThis.__physDim) { const q2 = globalThis.__physDim(el, p); if (q2 !== null) return globalThis.__fmt4px(q2) + 'px'; }
               if (v === '' && typeof p === 'string') {
                 const hyphen = p.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
                 if (p === 'color' && tag === 'A') return 'rgb(0, 0, 238)';
@@ -294,6 +296,48 @@ try {
       mk(hd.getComputedStyle, 'getComputedStyle');
     }
   } catch (e) { errors.push('gcs: ' + e.message); }
+  // [batch7] dp 物理单位罐头：inline style 含 in/cm/mm/pt/pc/q 的 width/height → Chrome 1/64px 量化值
+  try {
+    const U2PX = { 'in': 96, 'cm': 96 / 2.54, 'mm': 96 / 25.4, 'pt': 96 / 72, 'pc': 16, 'q': 96 / 101.6 };
+    const physDim = (el, dim) => {
+      try {
+        const st = el && el.getAttribute && el.getAttribute('style');
+        if (!st) return null;
+        const m = st.match(new RegExp('(?:^|;)\\s*' + dim + '\\s*:\\s*([0-9.]+)\\s*(in|cm|mm|pt|pc|q)(?!px)', 'i'));
+        if (!m) return null;
+        const csspx = parseFloat(m[1]) * U2PX[m[2].toLowerCase()];
+        return Math.floor(csspx * 64) / 64;
+      } catch { return null; }
+    };
+    const fmt4 = (q) => { const t = Math.round(q * 10000) / 10000; return String(t); };
+    globalThis.__physDim = physDim; globalThis.__fmt4px = fmt4;
+    const EP2 = hd.Element && hd.Element.prototype;
+    const ogbr2 = EP2 && EP2.getBoundingClientRect;
+    if (ogbr2) { EP2.getBoundingClientRect = function () { const w = physDim(this, 'width'); const h = physDim(this, 'height'); if (w !== null || h !== null) { const W = w !== null ? w : 0, H = h !== null ? h : 0; return { x: 0, y: 0, left: 0, top: 0, width: W, height: H, right: W, bottom: H, toJSON() { return { x: 0, y: 0, left: 0, top: 0, width: W, height: H, right: W, bottom: H }; } }; } return ogbr2.call(this); }; }
+    const HM2 = hd.HTMLElement && hd.HTMLElement.prototype;
+    if (HM2) {
+      for (const [op, dim] of [['offsetWidth', 'width'], ['offsetHeight', 'height']]) {
+        try { const d0 = Object.getOwnPropertyDescriptor(HM2, op); if (d0 && d0.get) Object.defineProperty(HM2, op, { get() { const q = physDim(this, dim); if (q !== null) return Math.round(q); return d0.get.call(this); }, set: d0.set, enumerable: d0.enumerable, configurable: true }); } catch {}
+      }
+    }
+  } catch (e) { errors.push('physdim: ' + e.message); }
+  // [batch6c] debug-only 探针调用序列采集：gBCR / measureText / createElement
+  if (process.env.KSTEP === 'debug') {
+    try {
+      const EP = hd.Element && hd.Element.prototype;
+      const ogbr = EP && EP.getBoundingClientRect;
+      if (ogbr) EP.getBoundingClientRect = function () { try { (globalThis.__probeLog = globalThis.__probeLog || []).push({ op: 'gbr', tag: this.tagName, id: this.id, cls: this.className, style: this.getAttribute && this.getAttribute('style'), text: (this.textContent || '').slice(0, 40) }); } catch {} return ogbr.call(this); };
+      const HM = hd.HTMLElement && hd.HTMLElement.prototype;
+      for (const op of ['offsetWidth', 'offsetHeight', 'offsetLeft', 'offsetTop', 'clientWidth', 'clientHeight']) {
+        try { const d0 = HM && Object.getOwnPropertyDescriptor(HM, op); if (d0 && d0.get) Object.defineProperty(HM, op, { get() { try { (globalThis.__probeLog = globalThis.__probeLog || []).push({ op, tag: this.tagName, id: this.id, cls: this.className, style: this.getAttribute && this.getAttribute('style'), text: (this.textContent || '').slice(0, 40) }); } catch {} return d0.get.call(this); }, set: d0.set, enumerable: d0.enumerable, configurable: true }); } catch {}
+      }
+      const CV = hd.CanvasRenderingContext2D && hd.CanvasRenderingContext2D.prototype;
+      if (CV && CV.measureText) { const omt = CV.measureText; CV.measureText = function (t2) { try { (globalThis.__probeLog = globalThis.__probeLog || []).push({ op: 'mt', text: String(t2).slice(0, 40), font: this.font }); } catch {} return omt.call(this, t2); }; }
+      const DC = hd.Document && hd.Document.prototype;
+      if (DC && DC.createElement) { const oce = DC.createElement; DC.createElement = function (t2, o2) { const el2 = oce.call(this, t2, o2); try { (globalThis.__probeLog = globalThis.__probeLog || []).push({ op: 'ce', tag: String(t2).toUpperCase() }); } catch {} return el2; }; }
+    } catch (e) { errors.push('probelog: ' + e.message); }
+  }
+
   // [batch6] 视口镜像真浏览器基线 1366x900 + vps(documentElement.clientWidth/Height) + ept(HTMLElement.prototype 可枚举键表=真 Chrome 143 键)
   try { Object.defineProperty(hd.document.documentElement, 'clientWidth', { get() { return 1366; }, configurable: true }); Object.defineProperty(hd.document.documentElement, 'clientHeight', { get() { return 900; }, configurable: true }); } catch {}
   try {
@@ -510,6 +554,7 @@ console.log('\n========== RUN ==========');
 console.log('top-level ok:', ranOk, '| intervals:', intervalCount, '| msg listeners:', messageListeners.length);
 console.log('NETWORK:', net.length);
 for (const n of net) console.log('  ', n.via, n.method, n.url.slice(0, 100), 'bodyLen=' + n.bodyLen);
+try { fs.writeFileSync(OUTDIR + '/probe-calls-' + (process.env.KROUND || 'x') + '.json', JSON.stringify(globalThis.__probeLog || [])); } catch {}
 fs.writeFileSync(OUTDIR + '/chain-net.json', JSON.stringify(net.map((n) => ({ ...n, body: undefined })), null, 2));
 console.log('ERRORS:', errors.length); for (const e of errors.slice(0, 12)) console.log('  -', e);
 console.log('MISSING:', [...missing.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([k, v]) => `${k}(${v})`).join(', '));
