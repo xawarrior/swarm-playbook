@@ -186,3 +186,21 @@
 - harvester 路线（stealth 浏览器真过 PX 铸 `_px3`）在 bootbarn 未测；按 zillow 补轮 2（solve 铸的 `_px3` 住宅同出口不获信）+ 公开研究（gate 是 launch 签名不是 cookie），预期价值低，要做是另一轮。
 - PX-Show 对 curl 返回整站外壳而非拦截文案的原因未查（候选：未带 dwsid/匿名会话 cookie；挑战本就纯客户端渲染）。
 - 步骤 3（裸 vs `_px3` 对比）未执行：标定未成功，按任务约定不进入。
+
+
+## 外部情报两则（2026-12-09 收编）
+
+### 会话一致性纪律（源自 github.com/TomoeGozen82/walmart-px-bypass 的文档）
+该 repo 是 Walmart 美/加 web+mobile 的 bypass 工程，文档部分是公开的 PX 方法论；solver 本体是付费 Takion API（takion/ 只是它的开源客户端，要 TAKION_API_KEY），我们不用它的 solver，只抄纪律：
+- 同一 TLS + UA + cookie 集贯穿整个会话，中途换 UA 立刻被标。
+- session lock：solve 用哪个代理出口，后续请求就用哪个（与本笔记上文 _px3 IP 绑定一致）。
+- header 形状：sec-ch-ua 与 user-agent 一致，sec-fetch-* 与请求类型一致。
+- cookie 连续：_px3/_pxvid/_pxde/pxcts 必须一起走。
+- 判拦截看 Location 头不看状态码：302 可能只是正常未登录跳转；307 location:/blocked?url=... 才是 PX 拦截；还有第三种形态——200 但 JSON body 里带 /blocked 的 redirectUrl（GraphQL 接口常见）。与我们"查正文不查状态码"同纪律。
+- 两条入口：px_init（站点还没盯上你时预铸干净会话，95% 场景）和 pxhc（已被拦后的 captcha 恢复路，慢但救会话）。
+
+### _pxvid 的角色（源自 blog.crawlex.net/blog/perimeterx-vid-sensor-bello/，2026-05-28，21 分钟长文）
+- _pxvid 是约一年期的访客锚点 / join key：PX 用它把多次会话拼成同一个"访客"。
+- 推论 1：被污染的 _pxvid 是负资产——带一个已进黑名单的 vid 比不带更糟（与我们 12-09 "solve 下发的 _pxvid 带毒，带上就 403" 的实测一致）。
+- 推论 2：清光 cookie 也不是解药——全新无 vid 访客掉进 cold-start 桶，默认更可疑，待遇更糟。
+- 该文还覆盖 bello collector 脚本（每次加载重命名自身函数 + VM 式保护）、PX 编号字段语法（PX315/PX320 等）、press-and-hold 挑战的计量与签名回执；_px3/PXHD 校验握手另有一篇。
