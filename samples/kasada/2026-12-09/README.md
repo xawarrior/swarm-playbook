@@ -13,4 +13,4 @@
 | capture-log.json | 5 个请求的状态码 + x-kpsdk 头全记录（含 3 枚 ct） |
 | SHA256SUMS | p.js / ips.js 哈希（版本漂移追踪用） |
 
-注：样本按天漂移，旧脚本会 502；用前先重抓（tools/kasada-chain.py 的 capture 模式）。
+注：样本按天漂移，旧脚本会 502；用前先重抓（tools/kasada-chain-realestate.mjs（REAL=1））。

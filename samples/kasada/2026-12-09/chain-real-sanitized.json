@@ -1,0 +1,56 @@
+[
+ {
+  "method": "GET",
+  "url": "https://www.realestate.com.au/buy",
+  "status": 429,
+  "ct": "02KJ8VgygPL5Ma7W...[truncated]",
+  "st": null,
+  "len": 673,
+  "bodyHead": "<!DOCTYPE html><html><head></head><body><script>window.KPSDK={};KPSDK.now=typeof"
+ },
+ {
+  "method": "GET",
+  "url": "https://www.realestate.com.au/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/ips.js?KP_UIDz=02KJ8VgygPL5Ma7W3rdSKpgxnctNmpIeCHzqSmfnPu8RGn40lNEw6wZET7u6Fucils6YAi7fO2OVT67Xx2FrCs4Ya4NAbNVkq7kQIVk9ZfbF7YQMaIF5fs7lFgOrDZV0RYwBRXu4f2Uj8hDNfdCJi0oS1KTeObbOSdeqQ8&x-kpsdk-im=AAKf0jMIKmTVk7SvuDeoiwJzZ3ystBVCGnmAjX5TwDrjBHx82OyOYkx1-5ep808qDcYk_IFWHTR_FUfFI94HYdV-gpzIktEcGmNtdBl0GupdPtz_Jtb4UCJ8iS4olVkXkaX0_d8h37El_zDxYQ_KKuin",
+  "status": 200,
+  "ct": "02xEhVMWCeyi5VcY...[truncated]",
+  "st": null,
+  "len": 807905,
+  "bodyHead": "KPSDK.scriptStart=KPSDK.now();\"use strict\";(function(){var P;var D=function(n,e,"
+ },
+ {
+  "method": "GET",
+  "url": "https://www.realestate.com.au/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/mfc",
+  "status": 304,
+  "ct": null,
+  "st": null,
+  "len": 0,
+  "bodyHead": ""
+ },
+ {
+  "method": "GET",
+  "url": "https://cloudflare.com/cdn-cgi/trace",
+  "status": 200,
+  "ct": null,
+  "st": null,
+  "len": 313,
+  "bodyHead": "fl=119f192\nh=cloudflare.com\nip=34.208.152.243\nts=1796825831.000\nvisit_scheme=htt"
+ },
+ {
+  "method": "POST",
+  "url": "https://www.realestate.com.au/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/tl",
+  "status": 200,
+  "ct": "02fT3LzGjMYh94FI...[truncated]",
+  "st": "1796825832411",
+  "len": 0,
+  "bodyHead": ""
+ },
+ {
+  "method": "GET",
+  "url": "https://www.realestate.com.au/buy",
+  "status": 429,
+  "ct": "08ULsyKHt0EQAEPB...[truncated]",
+  "st": null,
+  "len": 0,
+  "bodyHead": ""
+ }
+]
