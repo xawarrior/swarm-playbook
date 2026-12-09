@@ -236,3 +236,48 @@
 ### 未验证项
 - 真浏览器（patchright/Camoufox）经此出口打 totalwine：可区分"IP 信誉不够"与"node TLS/行为信号不够"。
 - 换第二个美国住宅 provider 重测：可区分"这个 IP 被标"与"PX 对纯算法票一律不信任"。
+
+## 复测第二轮：真浏览器（patchright headed Chromium）× 美国住宅出口（2026-12-09 21:27-21:36 +08，同一 US Windstream 住宅 51.194.52.150，URnetwork acct4 粘性槽，每步前后 ipify A=B 全部一致；repo HEAD ef76688）
+
+**一句话结论：两个假设分清了——严档站（totalwine）卡的不是"缺真浏览器行为信号"，是出口 IP 被标（一票否决）。真浏览器裸访问、真浏览器+算法票、真浏览器浏览 70s 后再带票，全部 403 PX captcha；而且带票拒绝页与裸访问拒绝页逐字节相同（仅 uuid 不同），PX 边缘在第一个请求就弹挑战，行为信号根本没有机会进入判定。iFood 在美国出口下前门被 Cloudflare 交互挑战挡住（45s 不自解，按纪律不点），浏览器路径到不了 PX 层。**
+
+### 方法
+- patchright 1.64.4（Python），Chromium 156 headed 模式跑在 Xvfb 下（xvfb-run），viewport 1366x900，locale en-US。
+- 全程同一出口：浏览器启动代理 = conf 的钉住 provider；每个实验步骤前后各一次 api.ipify.org 验证，8/8 全部 51.194.52.150。
+- 票：node mint.js 调 PerimeterX_RE stample 原链（totalwine _px2 3-POST，ifood _px3 2-POST），HTTPS_PROXY 同出口；铸前/铸后 curl ipify 一致。
+- 纪律：挑战页弹出只记录不点击（totalwine px-captcha、iFood CF Just-a-moment 均未交互）；totalwine 显式请求 14 次（6 POST 铸票 + 8 GET，浏览器 PX 自动 beacon 另计），iFood 11 次，均 ≤15；站间间隔 ≥40s。
+
+### totalwine 逐条（严档）
+
+| 实验 | 时间 | 结果 | 原始字节 | 判定 |
+|---|---|---|---|---|
+| a. 真浏览器裸访问搜索页 | 21:29:36 | 403 "Access to this page has been denied" | 5745B（raw response body） | 与 21:17 轮 node 裸访问的 5745B 同尺寸 |
+| b. 真浏览器 + _px2/_pxvid/_pxcts（票 21:28:10 铸，ttl=330，seq2 beacon 200） | 21:29:54 | 403 同上 | 5745B | 带票零增益 |
+| c. 首页裸访问 | 21:30:20 | 403 captcha（首页第一发就被拦，5868B） | — | 边缘首请求即判 |
+| c. 原地浏览 70s（滚动，不点挑战） | 21:30-21:31 | captcha 常驻不退 | — | 挑战弹出，按纪律未点 |
+| c. 浏览后搜索页（无票） | 21:31:41 | 403 | — | 无增益 |
+| c. 浏览后搜索页（新票 21:30:0x 铸） | 21:31:45 | 403 | — | 组合仍败 |
+
+**字节级对照（a vs b）**：两页 5745B，diff 仅 12 行、全部是 `window._pxUuid` 及嵌 uuid 的 captcha.js URL。b 页的 _pxUuid = 我们所铸票的 uuid（5f167680-f3d4-…）——PX 边缘读到了票、认得 uuid，仍发 captcha 页。即"cookie 被签发 ≠ 边缘信任它"（gotcha #15）在真浏览器下原样复现。
+与 21:17 node 轮对照：node 带票拿的是 5853B 变体，真浏览器带票拿 5745B 变体（与裸访问同版）——页型有细微差别，结论无差别。
+
+### iFood 逐条（宽档）
+
+| 实验 | 时间 | 结果 |
+|---|---|---|
+| 裸：www.ifood.com.br 首页 | 21:33:32 | 403 CF "Just a moment..."（5962B），交互式挑战 |
+| CF 等待 45s（不点）后重载 | 21:34:28 | 仍 403 Just-a-moment（45207B），不自解 |
+| 跨域 GraphQL fetch（credentials:include） | 21:34:28 | FETCH-ERR（挑战源下 CORS/网络层失败，状态不可观测） |
+| 带票（_px3/_pxvid/_pxcts，21:34:43 铸）同流程 | 21:34:55-21:35:51 | 完全同上：CF 挑战不退，GraphQL 不可观测 |
+
+对照 21:17 node 轮：node 裸 GraphQL 直达 API 主机拿到 PX captcha 4437B（过了 CF 地理层）；真浏览器走前门被 CF 交互挑战挡死。CF 这层对这个出口 IP 也是信誉判定。
+
+### 判定（诚实记录：假设①成立）
+- **"缺真浏览器行为信号"假设被证伪**（在此出口上）：headed 真浏览器提供了完整 JS 环境、真实 TLS、真实 UA，totalwine 判定逐字节不变。且边缘在首请求即弹 captcha，行为信号根本没进入判定窗口。
+- **"出口 IP 被标"假设成立（gating factor）**：US 住宅 + 判净 100 + 真浏览器 + 有效算法票，四个条件同满足仍 403，剩余变量只有 PX/CF 信誉库对这个 URnetwork 免费共享出口的标记。
+- **边界**：本实验不能区分"这个特定 IP 被标"与"PX 对免费/共享住宅段一律不信任"——需第二个美国住宅 provider（付费住宅或另一家免费源）重测才能收束。也不能回答"干净 IP 是否单独就够"（可能两者都要，但这个出口是一票否决项）。
+- **免费路线结论**：收编复测到此，免费路线内（URnetwork 住宅 + 纯算法票 + 真浏览器）totalwine 严档不可过。下一步要么付费住宅出口（花钱，先停），要么按 gotcha #21 修 /ns 的 node TLS 指纹后在新出口上再试（但本轮证据表明 TLS 不是当前瓶颈——边缘连票的内容都不看就弹挑战）。
+
+### 未验证项
+- 第二个美国住宅 provider 重测同一矩阵（区分"此 IP 被标" vs "免费住宅段被标"）。
+- 干净出口下"真浏览器 vs 纯算法票"谁够：本轮无法测（出口先被否决）。
