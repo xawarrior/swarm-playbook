@@ -271,3 +271,24 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 429 **0B 无 ct** = 会话判 (挑战被压制) — 真浏览器全程未见
 - 导航 200 = 暖会话直出
 - 纠偏: 我们曾隐含期待 "nav 200 = 过"; 正确目标 = nav 429 带挑战体 (或暖 200)。灵光式失真不适用于 0B 判读, 但适用于成功定义。
+
+## batch12 (off56-off63): 灵光 121 字段真值消化 + 传输层侦察 + sfc 修复
+**灵光真值三方对照结论** (file-a8814a6c.json, 排除其 cnf 仪器字段):
+- 双方真浏览器一致的纯值字段 ~20 个 (ddt2={s:0,n:1,m:1}/cpl={nav:5,ifr:5}/ird 全1/sfc 空/ofc count:0/smc Illegal invocation/eem 系/dpv/nhp/mnt.dt=false/sab w:0/jdo/esd=Illegal invocation 栈/tm={n:0,s:2.778,w1:8.33,w2:16.66}) — 零事件确认不致命。
+- 机器特异冲突字段: wgt (rb1={i:5,k:78,res:16} vs 灵光抛 null getExtension), ca, stc.p (751 vs 679), hsp/kbk/td/ldm2 — 按 rb1 persona (SwiftShader 容器) 为准。
+- wpp.numKeys 版本浮动 (rb1=1233 vs 灵光=1194), 但 a.i=4 双方一致 → a.i 才是稳信号。
+- ifw: 灵光全 false = 我们现状, rb1 的 3 true 反而是离群 → ifw 已达真值, 从攻坚清单划掉。
+
+**传输层罐头侦察 (放弃)**:
+- cdndex 报告 = JSON{data:base64(XOR9(JSON))}, 键 "omgtopkek" (频率法可推), 完全可逆 — 但 isSensorUrl 排除 cdndex, 报告从不实发 (rb1 真浏览器实发过! 是否该转发待议)。
+- /tl 载荷 (判决相关) 是不透明二进制 (\x00\x02 头, 非 XOR-JSON), 暂不可逆。
+- 传感器从不用 JSON.stringify 组报告 (钩子零命中, >20 键对象零调用) — 序列化罐头路死, 回到环境罐头。
+- 已留 __tryPatchBody (forwardReal 内, 惰性不触发)。
+
+**落地修复**:
+- sfc MATCH: BIND 集改走 mk() 带名包装 ("function requestAnimationFrame() { [native code] }"), 匿名 native 形态消除 (sfc 就是抓这个)。
+- window.chrome 罐头升级 __CHROME: sbi 真值形态 (csi/loadTimes 匿名, app.getDetails 带名, InstallState/RunningState 枚举)。
+- OffscreenCanvas 桩 (主 overrides + iframe 代理), ofc 仍未翻 — 探针读取路径待查。
+- 仪器: KDBG3 = vm toString 调用日志 (/tmp/tostring.log)。NONFN 调用 (Number/Navigator/EventTarget/Object/Array) 是传感器反篡改探针的预期形态 (真 Chrome 也抛), 不是缺陷。
+- 挂起: tm 时钟架构改造 (timeshift 实钟xSP → tm 探针全 0; 需虚拟钟平滑推进), sbi/ofc 探针目标定位, ldm2/ird 位语义, fsc 引擎错误消息内嵌源码不可罐。
+- 离线: 72同/49异。
