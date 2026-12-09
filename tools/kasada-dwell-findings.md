@@ -187,3 +187,10 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 布局墙簇已绿：vps/ept/cdt/bfs/dp/ac（6/12）。余：ebb/mbb（按钮 rect）、rtf（2 浮点）、ccf（4 container div 宽度）、fs2 残（a/s 标志）、stc、ssc。
 - 离线：52 same / 69 diff（fr7 基线 53/74；但翻绿字段全是布局墙硬骨头）。
 - 解码器注意：频率法 crack 偶发整体偏一个常数（off6 偏 0x18）——json.loads 失败时对全文 XOR 0..255 重试即可；bins 选每轮最新的大文件。
+
+## batch9 预案（待施工，fr8 之后）— ebb/mbb/rtf/stc/ssc/ccf/fs2 残
+
+- ebb/mbb 假设：ebb=emoji SPAN（white-space:nowrap，75+ emoji，gbr 调用 #66）bounding rect → 罐头 {x:8,y:9,left:8,right:1289.65625,bottom:26,height:17,top:9,width:1281.65625}；mbb=MATH 元素（#69，math 符号）→ {x:8,y:8,left:8,right:318.32825,bottom:25,height:17,top:8,width:310.328125}。font 字段已被 font-family 罐头盖住（"Times New Roman" ✓）。按 tag+nowrap+text 特征签名定向罐头 gBCR。
+- rtf=[18.964187622070312,18.214767456054688] 两个浮点高度，源未定（候选：emoji/math 的另一个读数、或 rotate DIV #72 的变换 rect）——ebb/mbb 罐头后重 diff 再定。
+- 其他已识破的探针（等罐头或真值）：INPUT all:revert font-size:100px ×10（#374-393，input 默认宽度随字体缩放）；INPUT all:revert ×15（#403-431）；DIV height:10rem（#293,#397，rem 换算）；SPAN emoji/MATH/DIV IYKYKeK rotate(13deg)（#66/69/72，字体度量+变换）；DIV all:initial MMMMMMMMMMWWWWWWWWWWiiiiiiiiii（#358，字宽比例探针）；BODY clientWidth×2（#370-373=vps 已绿）。
+- stc {"s":["Arial"],"p":751} / ssc {"v":{"ss":50},"total":50} / ccf（4 container div 宽度 "100075px" 等）/ fs2 残（a:160,s:1 标志位）：未识破，下轮采集器加字段对应分析。
