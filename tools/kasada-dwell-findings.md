@@ -350,3 +350,19 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 验证: KLANG=au TZ=Australia/Melbourne 离线跑 nvg 显示 tz="Australian Eastern Daylight Time" to=-660; 离线 67同/54异 (vs 马来西亚基线 72/49, 差异集中在 TZ 耦合字段 sas/nvg/tzt/cil/dfp/lsr/tn/stc/mrs/ddt3/tm — 符合预期, 实弹 TZ 应随出口)。
 - 槽位存活核验 (07:47 实测 ipify): acct4 = 74.38.13.14 (US Frontier WV) ✓ / acct3 = 116.91.213.251 (AU Starlink Melbourne) ✓ / acct0 = 123.50.143.176 (AU Swoop Canberra) ✓。acct4 仍在旧 conf (respool-pinned-slots-4ea281a1.conf), acct3/acct0 在新 conf (respool-au-db026b55.conf) — 注意 acct3 编号在新旧 conf 里指向不同国家, 取 URL 必须按文件取。
 - 实弹计划: fr19 = acct4 US (TZ=America/New_York, KLANG 默认) → fr20 = acct3 AU (TZ=Australia/Melbourne, KLANG=au)。判据: 429 带体 (659-674B) vs 429 0B; 判决一致则地理假设降权回行为墙, fr20 翻绿则结构性发现。
+
+## 矩阵 v6: profile 热度维度 + fr21 预案 (父 07:55 转 PX 线实测)
+**PX 线证据**: 云浏览器 config-a/config-h (9 小时前访问过 totalwine = 热 profile) → PX 连挑战都不弹直接进店; 本地真 Chrome 157 + Rainproxy 干净住宅出口 (Verizon/T-Mobile/Sonic 三个) 全部冷 profile → 全部弹 Press & Hold, 13-16 秒长按三次全失败。**结论: 干净住宅 IP 不够, 热 profile 才是关键。**
+**对 Kasada 的映射**: rb1 = 云浏览器 + 真 Chrome (热 profile) → 全程没被判过 0B; 我们合成会话 = 每轮冷启动清 jar → /tl 后 0B。出口类型维度扩展为 **profile 热度** (是否有该站历史 cookie/localStorage/IndexedDB)。
+**关键机械事实 (决定实验设计)**:
+- 我们的 harness **已经**持久化 jar + ct 到 /tmp/kasada-mvp/loop-state.json, 且 nav 阶段会从 state 读 ct 并作为 `x-kpsdk-ct` 发出 (run-dwell.mjs:50, 844)。
+- 所以 fr18 其实是"会话内热"测试: /tl 200 受理 → ct 存下 → nav 带 ct → **仍 429 0B**。**简单 /tl 预热不足以解决**, 未被测过的是"跨小时的老化 profile"+"localStorage/IndexedDB 残留"。
+**fr21 实验设计 (待打, 需出口预算)**:
+1. 预热步 (同出口, 不清 jar): 冷 nav → 429 带体 (正常挑战) → 跑 dwell 过 /tl (拿 ct + KP_UIDz 系 cookie) → nav 带 ct → 记录状态码。
+2. 老化步: 保留 loop-state.json, 隔 60-120 分钟再用同一出口 + 同一 jar 打 nav, 记录 0B vs 带体。
+3. 补面步: 若仍有 0B, 换路径 (/rent 而非 /buy) 看是否重下挑战体 — rb1 真浏览器换页是拿带体 429, 不是 0B。
+4. 预算: 1 出口 ≤3 会话/小时, 一次预热序列 (cold nav + dwell + nav) 就用掉 3 个 → 老化步必须换到下一个小时窗口。
+**"清 jar" 铁律修订 (两条分开)**:
+- 被判会话的毒 cookie (症状: 首发即 0B) → 必须清 (fr8/fr9 教训成立)。
+- 健康预热积累的 cookie (症状: 带体 429 / 200 真页面) → 必须留, 且要跨小时留。
+判据仍是唯一标准: 429 带体 (659-674B) vs 429 0B。
