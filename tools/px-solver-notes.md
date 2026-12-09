@@ -125,3 +125,30 @@
 - 与 Colab 机房 IP 那轮（仅 `_px3` 200 被忽略）略有差异：住宅出口下 `_px3` 会让请求 403，原因未查。未验证：这是否因 solve 的 HeadlessChrome 在 zillow 页被判 bot 而 `_px3` 带 bot 分数（推测，没测）。
 - 未验证：UA/TLS 严格对齐（curl_cffi 最高 chrome154，solve 是 Chrome 159）；只跑一轮，未重复；solve 页面本身是否被 PX 判 denied 没抓页面确认。
 - 总体：收编建议不变，zillow 对干净住宅 IP 裸请求放行，`_px3` 无增益，且不要在带 `_px3` 的请求上附加。
+
+## PerimeterX_RE 收编验证（2026-12-09 21:05-21:12 +08，住宅同出口 185.241.226.196 GB Fibrenest，URnetwork 钉 provider acct3 粘性槽，铸前/铸后 ipify A=B 一致，判净 100）
+
+**一句话结论：纯算法铸票链路真实可复现（collector 接受、cookie 格式正确、beacon 200），但在我们的 GB 住宅出口下没有一个站出现"裸 403 → 带票 200"：totalwine 带票仍 403，iFood 业务层挡在 Cloudflare（PX 之前）。作者 10/10 的复现前提是 BR/US 住宅出口，我们不具备，未验证。**
+
+### 仓库结构（实际）
+- 9 个可复用算法原语在 `revers/`（payload XOR/交织、PC HMAC-MD5、OB 解码、SID 隐写、UUID v1、djb2、memory、anti-tamper、/ns）。
+- 坑记录实际是三套：`bug_report/gotchas/` 19 条叙事版 + `skill/AI_re/references/gotchas.md` 23 条权威逐字段版（冲突以这份为准）+ `bug_report/1-4` 四篇聚合速读。命令里说的"68 条"对应这三套合计。
+- 档位方法论：宽档（ifood/grub/walmart，2-POST）→ 严档（totalwine，3-POST+EV3）→ 严档+（academy，TLS/IP 绑定，生成器私有未公开）。
+- 与我们经验互相印证的坑：#14b/#15「Cookie 被签发 ≠ PX 边缘信任它」（totalwine 原作者自己踩过）、#13 IP 速率限制伪装成算法失败、#21 `/ns` token 是 TLS 指纹化的（node 取会暴露身份，严档+ 才致命）。
+
+### 复现记录（每站 ≤15 请求，站间 ≥30s）
+- 离线 smoke：ifood 21/21、grub 17/17、totalwine 22/22、walmart 15/15 全过。
+- **iFood（宽档，_px3）**：直连和住宅出口铸票都成功（collector 2-POST 200，_px3 ttl=330）。业务 GraphQL：裸请求 403（4564B，**Cloudflare "Attention Required" 页，不是 PX**），带 `_px3`+`_pxvid`+`_pxcts` 同出口同样 403 同页。CF 层（疑似 geo/WAF）在 PX 之前挡，GB 出口下 cookie 增益不可观察。作者 10/10 用 BR 住宅（BrightData country-br）。**未验证：BR 住宅出口下业务 200。**
+- **TotalWine（严档，_px2）**：裸请求 403 PX 拦截页（5745B，"Access to this page has been denied" + px-captcha，真 PX 层）。铸票成功（3-POST 链 collector 全 200，EV3 11 字段，seq=2 beacon 200，_px2 为正确 eyJ 格式，ttl=330）。带 `_px2`+`_pxvid` 同出口 GET 搜索页：**仍 403 PX captcha（5853B），跑 2 轮一致**。→ 作者 10/10 在 GB 住宅出口下**未复现**。最可能原因是严档把 IP 信誉/地理放首位（其 README 明确要求美国住宅代理）；次要嫌疑 #21（/ns 用 node 取）。**未验证：US 住宅出口下是否 200。**
+- **Walmart/Grubhub**：只跑离线 smoke。walmart 作者自己标注仅 PX 层（主防是 Akamai，超范围）；grub 业务验证需 US 出口，未试。
+
+### zillow / bootbarn 对打
+- **没打成**：PerimeterX_RE 不带 zillow/bootbarn 的 tenant pack（AppID/TAG/FT/BI/模板全缺）。它的移植方法论是抓 6 批真样本锁 STATIC 字段（skill/AI_re 流程），单站要数小时 RE 工作，本轮不具备。zillow AppID=PXHYx10rg3 已知（见上文 zillow 章），但 TAG/FT/BI 需从 zillow 当前 SDK 逆出。
+- px-solver 侧结论沿用前章：zillow 住宅同出口下 `_px3` 不获信。
+- 双方共同结论：zillow 现阶段对干净住宅 IP 裸请求直接放行，PX cookie 无增益场景。
+
+### 收编建议
+- **机制结论可信、可收编为零件**：`revers/` 9 原语 + 模板方法论 + 坑记录是三样真有价值的东西；铸票链（collector 侧）实测可复现。
+- **"10/10" 是有出口前提的营销数字**：宽档要目标国住宅 IP（BR/US），严档在此之上还看 IP 信誉。与我们 anti-bot-walls 卡片"profile 和出口都要对"一致。
+- 若未来给 zillow/bootbarn 做 per-tenant 模板，照 `skill/AI_re` 的 6 批抓包流程走，并需要目标国粘性住宅出口（免费 URnetwork 钉 provider 只有 GB，不够用）。
+- 证据：本轮日志在任务沙箱 /tmp/PerimeterX_RE（clone 自 github.com/waterbili/PerimeterX_RE，29★，2026-06 更新）。
