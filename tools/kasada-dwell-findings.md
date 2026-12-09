@@ -79,3 +79,10 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 三家独立实现（happy-dom VM / headless Chrome 库 / 原生 V8 realm）同一结局：**单发 /tl 受理 ≠ 放行**。严档放行另有门槛（驻留累积/IP/其他服务端信号），非传感器面问题。
 - wre 不作并行解决线；其工具链（反混淆、VM 提升、profile 采集、TLS/H2 传输）为备选底座资产。
 - 注意：wre 会话 /tl 后回页拿到 1041B 挑战体（非 0B）——会话状态差异未解释，候选：x-kpsdk-ct cookie 有无/UA/端点。
+
+## 2026-12-10 02:06 REAL=1 大发现 + 钉 provider 突破
+- **全部旧驻留轮次的 /tl 从未交付服务器**：mint 轮必须带 REAL=1，否则传感器 XHR 走 harness 假 200。verd1/res1-3/pin1-8 日志零 [REAL] POST。一切"驻留不翻绿"旧结论作废。
+- pin9（02:03）首次真交付：POST /tl -> 200 + 新 ct。驻留实验真实起点。
+- 钉 provider（kawaka9099-hash 逻辑，guest JWT 可用）：find-providers2 → auth-client connect_location_id.client_id。自钉 Tombigbee 192.228.52.190（住宅）18min+ 零漫游。池子 agent 钉死槽 acct3 GB Fibrenest / acct4 Frontier WV / acct5 Comcast Portland。
+- ips.js 间歇 0B（~5min 振荡）→ harness 已加 4 次重试。
+- 免费档 1 活跃代理/账号；钉死槽寿命=provider 在线时长（4-5h 会掉线重抽）。

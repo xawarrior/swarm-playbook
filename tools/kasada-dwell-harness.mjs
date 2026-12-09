@@ -35,7 +35,9 @@ async function forwardReal(method, absUrl, headers, body) {
   let payload = body;
   if (body && typeof body !== 'string') { try { payload = Buffer.from(body.buffer || body); } catch { payload = Buffer.from(String(body), 'latin1'); } }
   else if (typeof body === 'string') payload = Buffer.from(body, 'latin1');
+  if (method !== 'GET') console.log('[dbg] fwd start', method, absUrl.slice(-24), 'bodyT:', body == null ? 'null' : typeof body, 'len:', (body && (body.length ?? body.byteLength)) ?? '?', 'payload:', payload ? payload.length : 0);
   const res = await impit.fetch(absUrl, { method, headers: h, body: method === 'GET' ? undefined : payload });
+  if (method !== 'GET') console.log('[dbg] fwd done', res.status);
   const respHeaders = {}; try { res.headers.forEach((v, k) => { respHeaders[k.toLowerCase()] = v; }); } catch {}
   updateJar(respHeaders['set-cookie']); saveState();
   let text;
@@ -390,13 +392,19 @@ if (process.env.KSTEP === 'debug') {
   process.exit(0);
 }
 if (process.env.KSTEP !== 'nav') {
-  const probe = await forwardReal('GET', TARGET, { 'user-agent': UA, 'accept': 'text/html,application/xhtml+xml' });
-  const m = /src="(\/[^"]*\/ips\.js[^"]*)"/.exec(probe.text.replace(/&amp;/g, '&'));
-  if (!m) { console.error('!! probe 未回 ips.js 链接, status', probe.status); process.exit(2); }
-  const ipsUrl = ORIGIN + m[1];
-  pageUrl0 = ipsUrl;
-  const ipsResp = await forwardReal('GET', ipsUrl, { 'user-agent': UA, 'referer': TARGET });
-  ipsSrc0 = ipsResp.text;
+  let ipsSrc_try = '', ipsUrl = '';
+  for (let attempt = 1; attempt <= 4 && ipsSrc_try.length < 1000; attempt++) {
+    if (attempt > 1) { console.log('[retry] ips 0B，重抽挑战 attempt', attempt); await new Promise(r => setTimeout(r, 3000)); }
+    const probe = await forwardReal('GET', TARGET, { 'user-agent': UA, 'accept': 'text/html,application/xhtml+xml' });
+    const m = /src="(\/[^"]*\/ips\.js[^"]*)"/.exec(probe.text.replace(/&amp;/g, '&'));
+    if (!m) { console.error('!! probe 未回 ips.js 链接, status', probe.status); if (attempt === 4) process.exit(2); continue; }
+    ipsUrl = ORIGIN + m[1];
+    pageUrl0 = ipsUrl;
+    const ipsResp = await forwardReal('GET', ipsUrl, { 'user-agent': UA, 'referer': TARGET });
+    ipsSrc_try = ipsResp.text;
+  }
+  if (ipsSrc_try.length < 1000) { console.error('!! 4 次尝试 ips.js 全空，退'); process.exit(4); }
+  ipsSrc0 = ipsSrc_try;
   fs.writeFileSync(OUTDIR + '/ips-live.js', ipsSrc0);
   console.log('[boot] ips.js fetched live:', ipsSrc0.length, 'bytes');
 }
