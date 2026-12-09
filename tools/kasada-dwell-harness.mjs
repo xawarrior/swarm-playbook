@@ -58,6 +58,14 @@ const nowMs = Date.now();
 const hd = new Window({ url: TARGET, settings: { disableJavaScriptEvaluation: true } });
 try {
   Object.defineProperty(hd.navigator, 'userAgent', { value: UA, configurable: true });
+  try {
+    const np = Object.getPrototypeOf(hd.navigator);
+    const wdGet = function () { return false; };
+    Object.defineProperty(np, 'webdriver', { get: wdGet, configurable: true });
+    MASKREG.push([wdGet, 'function get webdriver() { [native code] }']);
+    if (hd.Window) { MASKREG.push([hd.Window, 'function Window() { [native code] }']); const wp = Object.getPrototypeOf(hd.Window); if (wp) MASKREG.push([wp, 'function EventTarget() { [native code] }']); }
+    try { const as = hd.document && hd.document.createElement('div').attachShadow; if (as) MASKREG.push([as, 'function attachShadow() { [native code] }']); } catch {}
+  } catch {}
   Object.defineProperty(hd.navigator, 'platform', { value: 'Win32', configurable: true });
   Object.defineProperty(hd.navigator, 'hardwareConcurrency', { value: 8, configurable: true });
   Object.defineProperty(hd.navigator, 'languages', { value: ['en-US', 'en'], configurable: true });
@@ -140,7 +148,8 @@ if (ctxTarget.navigator) { try { ctxTarget.navigator.sendBeacon = sendBeacon; } 
 for (const name of ['Proxy','Reflect','WeakMap','WeakSet','WeakRef','Symbol','BigInt','Promise','Map','Set','ArrayBuffer','SharedArrayBuffer','DataView','Atomics','Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array','BigInt64Array','BigUint64Array','Intl','RegExp','Date','Error','Function','globalThis','TextEncoder','TextDecoder','crypto'])
   if (ctxTarget[name] === undefined && globalThis[name] !== undefined) { try { ctxTarget[name] = globalThis[name]; } catch {} }
 const nativeStr = (n) => `function ${n}() { [native code] }`;
-const mk = (fn, n) => { try { fn.toString = () => nativeStr(n); } catch {} return fn; };
+const MASKREG = [];
+const mk = (fn, n) => { MASKREG.push([fn, nativeStr(n)]); return fn; };
 mk(recordFetch, 'fetch'); mk(FakeXHR, 'XMLHttpRequest'); mk(sendBeacon, 'sendBeacon');
 
 const origCreate = hd.document.createElement.bind(hd.document);
@@ -201,9 +210,9 @@ try {
     csi: function () { return { onloadT: Date.now(), pageT: 1200.5, startE: Date.now() - 1300, tran: 15 }; },
     loadTimes: function () { const n = Date.now() / 1000; return { commitLoadTime: n - 0.8, connectionInfo: 'h2', finishDocumentLoadTime: n - 0.3, finishLoadTime: n - 0.2, firstPaintAfterLoadTime: 0, firstPaintTime: n - 0.5, navigationType: 'Other', npnNegotiatedProtocol: 'h2', requestTime: n - 1, startLoadTime: n - 1, wasAlternateProtocolAvailable: false, wasFetchedViaSpdy: true, wasNpnNegotiated: true }; },
   };
-  if (ctxTarget.Notification === undefined) { const N = function Notification(title, opts) { this.title = title; Object.assign(this, opts); }; N.permission = 'default'; N.maxActions = 2; N.requestPermission = (cb) => { const p = Promise.resolve('default'); if (cb) p.then(cb); return p; }; N.prototype = {}; ctxTarget.Notification = N; }
+  if (ctxTarget.Notification === undefined) { const N = function Notification(title, opts) { this.title = title; Object.assign(this, opts); }; N.permission = 'default'; N.maxActions = 2; N.requestPermission = (cb) => { const p = Promise.resolve('default'); if (cb) p.then(cb); return p; }; N.prototype = {}; ctxTarget.Notification = N; mk(N, 'Notification'); }
   if (ctxTarget.Crypto === undefined) ctxTarget.Crypto = function Crypto() {};
-  if (ctxTarget.GestureEvent === undefined) { const G = function GestureEvent(type, opts) { Object.assign(this, { type: String(type || '') }, opts || {}); }; try { G.prototype = Object.create((ctxTarget.UIEvent || ctxTarget.Event || Object).prototype); G.prototype.constructor = G; } catch {} ctxTarget.GestureEvent = G; }
+  if (ctxTarget.GestureEvent === undefined) { const G = function GestureEvent(type, opts) { Object.assign(this, { type: String(type || '') }, opts || {}); }; try { G.prototype = Object.create((ctxTarget.UIEvent || ctxTarget.Event || Object).prototype); G.prototype.constructor = G; } catch {} ctxTarget.GestureEvent = G; mk(G, 'GestureEvent'); }
   if (ctxTarget.WebGLRenderingContext === undefined) ctxTarget.WebGLRenderingContext = function WebGLRenderingContext() {};
   if (ctxTarget.WebGL2RenderingContext === undefined) ctxTarget.WebGL2RenderingContext = function WebGL2RenderingContext() {};
   if (ctxTarget.RTCPeerConnection === undefined) { const R = function RTCPeerConnection() { this.localDescription = null; this.connectionState = 'new'; this.iceConnectionState = 'new'; }; R.prototype.createDataChannel = function () { return { close() {}, send() {}, addEventListener() {} }; }; R.prototype.createOffer = function () { return Promise.resolve({ type: 'offer', sdp: 'v=0\r\n' }); }; R.prototype.setLocalDescription = function () { return Promise.resolve(); }; R.prototype.addEventListener = function () {}; R.prototype.close = function () {}; R.generateCertificate = () => Promise.resolve({}); ctxTarget.RTCPeerConnection = R; if (ctxTarget.RTCSessionDescription === undefined) ctxTarget.RTCSessionDescription = function RTCSessionDescription(d) { Object.assign(this, d); }; }
@@ -289,10 +298,29 @@ const handler = {
 };
 proxyObj = new Proxy(ctxTarget, handler);
 const context = vm.createContext(proxyObj);
+try { ctxTarget.__maskdefs = MASKREG; } catch (e) { console.error('!! maskdefs set fail:', e.message); }
+try {
+vm.runInContext(`(function(){
+  try {
+    var defs = globalThis.__maskdefs || [];
+    globalThis.__maskdefs = undefined;
+    var orig = Function.prototype.toString;
+    var map = new Map();
+    for (var i = 0; i < defs.length; i++) { try { map.set(defs[i][0], defs[i][1]); } catch (e) {}
+    }
+    Object.defineProperty(globalThis, '__maskmap', { value: map, enumerable: false, configurable: true, writable: true });
+    var patched = function () { var m = map.get(this); return m !== undefined ? m : orig.call(this); };
+    map.set(patched, 'function toString() { [native code] }');
+    map.set(Function.prototype.toString, 'function toString() { [native code] }');
+    Function.prototype.toString = patched;
+  } catch (e) {}
+})()`, context, { filename: 'mask.js', timeout: 5000 });
+} catch (e) { console.error('!! mask bootstrap fail:', e.message); }
+
 ctxTarget.__logFnFail = (body, err) => console.log('[FNFAIL]', err, '||', body);
 ctxTarget.__fnCount = 0;
 ctxTarget.__dumpFn = (i, body) => { try { fs.appendFileSync('/tmp/genfns.log', '=== #' + i + ' ===\n' + body + '\n'); } catch {} };
-ctxTarget.__dumpEval = (src) => { try { fs.appendFileSync('/tmp/genevals.log', '=== EVAL ===\n' + String(src).slice(0, 2000) + '\n'); } catch {} };
+Object.defineProperty(ctxTarget, '__dumpEval', { value: (src) => { try { fs.appendFileSync('/tmp/genevals.log', '=== EVAL ===\n' + String(src).slice(0, 2000) + '\n'); } catch {} }, enumerable: false, configurable: true, writable: true });
 ctxTarget.__nullRead = (key, stack, stackArr, vmState) => {
   try { if (vmState && !globalThis.__vmKeysDumped) { globalThis.__vmKeysDumped = 1; console.log('[nullRead-vmkeys] ' + JSON.stringify(Object.keys(vmState))); for (const k of Object.keys(vmState)) { try { const v = vmState[k]; if (typeof v === 'number' || typeof v === 'string') console.log('[nullRead-vmval] ' + k + '=' + String(v).slice(0, 60)); else console.log('[nullRead-vmval] ' + k + ' typeof=' + typeof v + ' prev=' + JSON.stringify(v, (kk, vv) => typeof vv === 'function' ? 'fn' : vv).slice(0, 300)); } catch {} } } } catch {}
   try { console.log('[nullRead-jsstack] ' + String(new Error().stack).replace(/\n/g, ' || ').slice(0, 900)); } catch {}
@@ -303,6 +331,7 @@ ctxTarget.__nullRead = (key, stack, stackArr, vmState) => {
 vm.runInContext(`(function(){
   const __ev = globalThis.eval;
   globalThis.eval = function(src) { try { globalThis.__dumpEval(src); } catch {} return __ev(src); };
+  try { if (globalThis.__maskmap) globalThis.__maskmap.set(globalThis.eval, 'function eval() { [native code] }'); } catch (e) {}
 })()`, context, { filename: 'evalhook.js' });
 vm.runInContext(`(function(){
   const __F = globalThis.Function;
@@ -338,13 +367,14 @@ vm.runInContext(`(function(){
   wrap.prototype = __F.prototype;
   try { __F.prototype.constructor = wrap; } catch {}
   globalThis.Function = wrap;
+  try { if (globalThis.__maskmap) { globalThis.__maskmap.set(wrap, 'function Function() { [native code] }'); } } catch (e) {}
 })()`, context, { filename: 'fnhook.js' });
 if (SPEED > 1) {
   vm.runInContext(`(function(){ const SP=${SPEED};
     const rn = Date.now.bind(Date); const rp = performance.now.bind(performance);
     const t0 = rn(), p0 = rp();
     Date.now = () => t0 + (rn() - t0) * SP;
-  globalThis.__clockcheck = () => [Date.now(), performance.now()];
+  Object.defineProperty(globalThis, '__clockcheck', { value: () => [Date.now(), performance.now()], enumerable: false, configurable: true, writable: true });
   KPSDK.now = performance.now.bind(performance);
   const __st = globalThis.setTimeout.bind(globalThis), __si = globalThis.setInterval.bind(globalThis);
   globalThis.setTimeout = (fn, d, ...a) => __st(fn, typeof d === 'number' ? d / SP : d, ...a);
