@@ -203,3 +203,9 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - **ssc 未解** ({"v":{},"total":0} vs 基线 {"v":{"ss":50},"total":50}): 探针在记录前抛错。已排除: document.styleSheets 数组桩、50 个 <style> 元素 (无害但无效, 暂留)、StyleSheetList.item() 实例补丁。happy-dom 每次访问 styleSheets 返回新 Array 且无 .item(); 包 Document 原型 getter 会全盘崩 (4/117), 勿用。方向: 需定位探针抛错真点 (可能 CSSStyleSheet.replace 异步 / adoptNode / 跨 document 路径)。
 - **stc.p 未解** (404 vs 751): 确定性值 (多轮恒 404), 排除时延假设; 与 styleSheets 数量无关 (0 sheet 时也 404)。语义未知。
 - 残余 64 DIFF 主面: iframe 面 (fif/ifw/uad/wpp) + 行为零事件 (cpl/ddt2/tm) + ssc/stc.p + 长尾杂项。
+
+## fr11-fr13 实弹 (2026-12-10 05:53-06:00, acct3 GB 185.241.226.196)
+- fr11: batch9 全量实弹, 解码 vs 基线 57同/64异 = 离线 off25 逐键一致 (fs2 MATCH 实弹成立), 离线预言机再次验证。
+- fr13: 完整链 429(674B 挑战)→ips 200(786KB)→/tl 200 ct!(受理)→nav **429 0B 会话判** — 字段层 57 同未改变会话判决; 判决藏在剩余 64 异里 (两堵未动的墙: iframe 面 fif/ifw/uad/wpp + 行为零事件 cpl/ddt2/tm, 及 ssc/stc.p)。
+- harness 修复: saveState 现持久化 /tl 响应 ct (此前 KSTEP=nav 不带 ct 头, 429 无效判决); nav 分支自动从 loop-state.json 读 ct 补 x-kpsdk-ct 头。
+- 节奏: acct3 本小时 3 会话用完 (fr11/12/13), 下窗 ~06:53; acct4 自 fr10(04:59) 后空闲可用。

@@ -24,7 +24,7 @@ const impit = new Impit({ browser: 'chrome', ignoreTlsErrors: true, ...(process.
 const STATE = '/tmp/kasada-mvp/loop-state.json';
 const jar = new Map();
 try { const st = JSON.parse(fs.readFileSync(STATE, 'utf8')); for (const [k, v] of st.jar) jar.set(k, (v && typeof v === 'object') ? v : { v, path: '/' }); console.log('[state] jar loaded:', jar.size, 'cookies'); } catch {}
-const saveState = () => { try { fs.writeFileSync(STATE, JSON.stringify({ jar: [...jar.entries()] })); } catch {} };
+const saveState = () => { try { fs.writeFileSync(STATE, JSON.stringify({ jar: [...jar.entries()], ct: globalThis.__newCt || null, st: globalThis.__st || null })); } catch {} };
 const updateJar = (sc) => { for (const c of [].concat(sc || [])) { const m = /^([^=;]+)=([^;]*)/.exec(c); if (m) { const pm = /(?:^|;)\s*[Pp]ath=([^;]*)/.exec(c); jar.set(m[1].trim(), { v: m[2], path: pm ? pm[1] : '/' }); } } };
 const cookieHeader = (url) => { let p = '/'; try { p = new URL(url).pathname; } catch {} return [...jar.entries()].filter(([k, o]) => p.startsWith(o.path)).map(([k, o]) => `${k}=${o.v}`).join('; '); };
 const cookieHeaderLegacy = () => [...jar.entries()].map(([k, o]) => `${k}=${o.v ?? o}`).join('; ');
@@ -165,7 +165,7 @@ class FakeXHR {
       forwardReal(this._m, absUrl(this._u), this._h, body).then((r) => {
         this.status = r.status; this._realH = r.headers; this.responseText = r.text; this.response = r.text;
         // 捕获 /tl 回的新 ct/st
-        if (/\/tl(\?|$)/.test(String(this._u)) && r.headers['x-kpsdk-ct']) { globalThis.__newCt = r.headers['x-kpsdk-ct']; globalThis.__st = r.headers['x-kpsdk-st']; }
+        if (/\/tl(\?|$)/.test(String(this._u)) && r.headers['x-kpsdk-ct']) { globalThis.__newCt = r.headers['x-kpsdk-ct']; globalThis.__st = r.headers['x-kpsdk-st']; try { saveState(); } catch {} }
         this._finish();
       }).catch((e) => { errors.push('fwd xhr: ' + e.message); this.status = 0; this._finish(); });
       return;
@@ -645,7 +645,9 @@ if (process.env.KSTEP !== 'nav') {
 if (process.env.KSTEP !== 'nav') { await runSandbox(ipsSrc0, pageUrl0); }
 // ---------- 阶段 C: 单轮 nav（dwell 由调用方 sleep 负责） ----------
 if (REAL && process.env.KSTEP === 'nav') {
+  let __navCt = null; try { __navCt = JSON.parse(fs.readFileSync(STATE, 'utf8')).ct || null; } catch {}
   const nav = await forwardReal('GET', process.env.KNAVPATH || TARGET, {
+    ...(__navCt ? { 'x-kpsdk-ct': __navCt } : {}),
     'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,*/*;q=0.8',
     'accept-language': 'en-US,en;q=0.9',
     'sec-ch-ua': '"Not_A Brand";v="8", "Chromium";v="148", "Google Chrome";v="148"',
