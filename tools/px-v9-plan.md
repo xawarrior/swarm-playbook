@@ -7,7 +7,7 @@
 ## 本轮实测（不是转述）
 
 1. **unobpx 解 bootbarn v9 抓包**：拿 dfp 仓库 `artifacts/px-posts.json` 里 bootbarn（PXJeSgWPZK）的真实 collector POST，跑 unobpx 的 `DecodeSensor(payload, uuid)`，**直接解出干净的 `[{"t":"HwFlBVpqYTI=","d":{"bRdXEyt6XiQ=":"https://www.bootbarn.com/...PX-Show..."` 前缀**。→ v9 的传输层编码（XOR 0x32 + base64 + UUID 密钥交织）与经典代际相同，公开解码器现货可用。
-2. **交织密钥有变化**：默认 sts 下解码在约 200 字节后开始乱码（dfp 在生产部署文档里也报了同一现象："XOR window garbles after a prefix"）。v9 的 POST 参数里**没有 sts 字段**（只有 payload/appId/tag/uuid/ft/seq/en/bi/pc/pxhd/rsc），shuffle 密钥来源变了，待逆。
+2. ~~交织密钥有变化~~ → **2026-12-09 21:29 验证：密钥派生没变**。v9 砍掉 sts POST 参数是因为客户端直接硬编码默认常量 "1604064986000"；用经典算法+该常量解 bootbarn v9 抓包，940 字节逐字节往返相等。当时的"200 字节后乱码"是测试时 payload 粘贴截断所致，非算法差异。详见 px-v9-shuffle-key.md。
 3. **btoa 记录 = XOR 0x32 包的经典哈希格式**：dfp 的 `boundary.json`（JSON.stringify 边界抓的明文）里 `["btoa", ...]` 记录，内容 XOR 0x32 后就是 `[{"t":"HwFlBVpqYTI=...`——本轮用 python 验证。→ v9 批次里混装两类记录：明文 typed JSON + XOR 包装的经典哈希指纹批。
 4. **dfp 字典实况**：`artifacts/pcx/dictionary.json` 自报 total=189、withMatches=75，每条带 bundle 偏移、调用点上下文、样本值（如 `Dh48VEh4PGQ=`=canvasfp、`BhY0XEB3NGs=`=unmaskedRenderer、`eWVLLz8FTRs=`=WebGL 扩展列表）。
 
@@ -18,7 +18,7 @@ L0 信封    POST /api/v2/collector
            form: payload, appId, tag, uuid, ft, seq, en, bi, pc, pxhd, rsc
            —— 与经典代际同形（dfp bootbarn 抓包实证）
 L1 传输    payload = interleave(base64(XOR(0x32, json)), shuffleKey(uuid, ???))
-           —— 算法相同（实测）；v9 无 sts 参数，密钥派生待逆
+           —— 算法相同（实测）；v9 无 sts 参数，密钥派生相同（默认 sts 常量，已解）
 L2 批次    {"r": [ ["json", len, "<typed JSON>"] | ["btoa", "<content>"], ... ]}
            —— JSON.stringify 边界可读（dfp bb-px-boundary.mjs 方法）
 L3a typed  明文 JSON 事件，字段全命名（见下）
@@ -52,7 +52,7 @@ L4 响应    {"do":..., "ob": "<base64 XOR(tag-keyed) 命令流>"}（unobpx 可�
 **已知（可直接用于生成器）**：信封参数语义（经典语义沿用 PerimeterX_RE + unobpx）；传输编解码（XOR 0x32 + b64 + 交织，unobpx 现货）；OB 响应解码（tag→XOR key 哈希 `(31e+c)%2147483647 → ((e%900)+100)%128`，命令按值形状识别，跨 tag 版本免疫）；4 类 typed JSON 全字段；~75/189 哈希信号语义；cookie 五件套（_pxhd/_pxvid/_px2/_px3/pxcts，+_pxde）；captcha 是 WASM oracle（别走端点求解路线）。
 
 **未知（必须补逆或绕开）**：
-1. v9 的 shuffle 密钥派生（无 sts 参数；候选：从 pxhd/tag/服务端下发派生）——**第一个要解决的硬问题**。
+1. ~~v9 的 shuffle 密钥派生~~——**已解（2026-12-09）**：默认 sts 常量，见 px-v9-shuffle-key.md。
 2. ~114 个未映射哈希信号名（目标站 bundle 的字典要从头建，哈希名 per-bundle 全换）。
 3. 部分长指纹 blob 的内层编码（dfp 明确放弃；XOR 窗口在前缀后乱码）。
 4. dvp /v 设备验证加密 blob、ift /ns token 语义（PerimeterX_RE 坑 #21：/ns 是 TLS 指纹化的，node 取会暴露）。
@@ -71,7 +71,7 @@ L4 响应    {"do":..., "ob": "<base64 XOR(tag-keyed) 命令流>"}（unobpx 可�
 | 阶段 | 内容 | 估算 |
 |---|---|---|
 | 0 侦察 | 确认目标 v9 部署形态 + 抓现行客户端（依赖采集道，见 px-v9-capture-plan.md） | 1-2h |
-| 1 传输收尾 | 逆出 v9 shuffle 密钥派生，把 unobpx 的 DecodeSensor 补到全长解码 | 2-6h |
+| 1 传输收尾 | ~~逆出 v9 shuffle 密钥派生~~（已解，0h 剩余）；按 capture-plan 做真实采集验证 | 2-6h → ≈0 |
 | 2 schema 清点 | 从 6-10 批抓包枚举 r[] 记录类型和事件类型，建字段清单 | 4-8h |
 | 3 字典建设 | 对目标站 bundle 跑 build-dictionary 式结构恢复，189 哈希名映射率推到 80%+ | 8-20h |
 | 4 MVP 生成器 | 模板法：STATIC 照抄模板，DYNAMIC（timestamp/UUID/会话计数）算法生成 | 8-16h |
