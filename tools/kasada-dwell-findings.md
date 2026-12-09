@@ -73,3 +73,9 @@ c) 逆 cdndex 上报体编码（ips.js codec），直读传感器自评。
 ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传感器必须每轮跑新脚本（不能缓存复跑）。
 下一轮设计：真实流程循环（nav→挑战→新 ips.js→/tl→间隔→再 nav）+ respool 住宅出口全程（KPROXY 已接入 harness，impit proxyUrl）。
 出口验证：acct0 hostport 后随 exit=45.59.236.90 Charter San Diego 住宅（ipinfo 实查，score 100）；URnetwork exit 偶有漫游（目击 159.54.181.57 一闪），每轮起跑前先 curl ipify 记录实际 exit。
+
+## 2026-12-10 01:22 wre 三方对照（d 线）
+- wre v3.1.1 官方预编译 wred（无浏览器原生 V8 realm）打 realestate.com.au：/tl 20858B 11s 受理、传感器自检 0 标、客户端判 solved——但 clearance=null、回页 429（1041B 挑战体）。
+- 三家独立实现（happy-dom VM / headless Chrome 库 / 原生 V8 realm）同一结局：**单发 /tl 受理 ≠ 放行**。严档放行另有门槛（驻留累积/IP/其他服务端信号），非传感器面问题。
+- wre 不作并行解决线；其工具链（反混淆、VM 提升、profile 采集、TLS/H2 传输）为备选底座资产。
+- 注意：wre 会话 /tl 后回页拿到 1041B 挑战体（非 0B）——会话状态差异未解释，候选：x-kpsdk-ct cookie 有无/UA/端点。
