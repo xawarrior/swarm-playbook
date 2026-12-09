@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akamai sensor 明文字段清单</title>
+<!-- 本页规范：
+页面任务=机制拆解（sensor_data 明文对象结构与字段清单）
+阅读问题=读者是逆向工程协作者，读完应能回答：明文对象长什么样、每个 QoNNN 字段是什么、值怎么混淆、哪些还没验证
+视觉风格=终端日志灰底与等宽字符的光感：深墨字落在冷灰纸底，等宽字体承担字段与密文，强调色只给编号与关键箭头
+视觉锚点=开场对象结构示意（SVG），展示 {ver, signals, perf} 到 wire 密文的通路
+配色推演=材料取自终端日志与抓包文本：冷灰底（近白的灰）、墨黑正文、琥珀色强调（断点高亮的联想）作编号与箭头、蓝灰作次级标注；明度阶梯 bg→soft→ink 拉开；不是品牌套复刻
+本页版式=编号模块（机制段落）+ 对照表（字段清单）+ 细线词条（字母表与移位）+ 页末限制
+栏目标=sensor_data 逆向 · A5
+开场媒介=关系示意（SVG）：明文对象三分结构与其编码通路；图失败时正文首段独立可读
+图下主张=编码前明文是 {ver, signals, perf} 三段对象，signals 内约 110 个 QoNNN 字段各自带独立移位
+本页附属=页末限制句（编码层未验证、移位派生规则待收口）
+首屏冒险=开场 SVG 的结构密度
+示意角色=抽象协议关系，无实拍对象，全部矢量；每图证明结构关系
+-->
+<style>
+:root {
+  --bg: #f4f5f4;
+  --soft: #e8eae8;
+  --ink: #1c2124;
+  --ink-soft: #5a646b;
+  --line: #d3d7d5;
+  --accent: #b0641e;
+  --accent-2: #3d6b8a;
+  --warn: #a33a2a;
+  --good: #2e7a4f;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  padding: 0 0 64px;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 22px; }
+.kicker {
+  font-size: 13px; letter-spacing: .12em; color: var(--accent);
+  padding-top: 40px; margin-bottom: 6px; font-weight: 500;
+}
+h1 { font-size: 30px; line-height: 1.3; font-weight: 700; margin-bottom: 22px; }
+figure.struct { margin: 0 0 10px; }
+figure.struct svg { width: 100%; max-width: 100%; height: auto; display: block; }
+figure.struct figcaption {
+  font-size: 13.5px; color: var(--ink-soft); margin-top: 8px;
+}
+section { margin-top: 52px; }
+.mod { display: flex; gap: 14px; align-items: baseline; margin-bottom: 14px; }
+.mod .no {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--accent); font-size: 15px; flex: 0 0 30px;
+  border-bottom: 2px solid var(--accent); padding-bottom: 2px;
+}
+.mod h2 { font-size: 21px; font-weight: 700; }
+.mod p.lead { margin-top: 2px; }
+p.body { margin: 10px 0; }
+code, .mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .88em; background: var(--soft); padding: 1px 5px; border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+pre {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px; background: var(--soft); padding: 12px 14px; border-radius: 6px;
+  overflow-x: auto; line-height: 1.6; margin: 12px 0;
+}
+dl.alphabet { margin: 12px 0; }
+dl.alphabet dt { font-weight: 700; margin-top: 12px; }
+dl.alphabet dd { color: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 14px; }
+.tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th {
+  background: var(--soft); font-weight: 700; border-bottom: 2px solid var(--line);
+  white-space: nowrap;
+}
+td.f { font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; color: var(--accent-2); }
+td.s { font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+.note { font-size: 13.5px; color: var(--ink-soft); margin-top: 8px; }
+.limits { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); }
+.limits h2 { font-size: 18px; margin-bottom: 10px; }
+.limits li { margin: 6px 0 6px 20px; font-size: 14.5px; color: var(--ink-soft); }
+@media (max-width: 480px) {
+  h1 { font-size: 25px; }
+  .mod h2 { font-size: 19px; }
+}
+</style>
+</head>
+<body data-visualization-style="knowledge-technology">
+<div class="wrap">
+
+<p class="kicker">sensor_data 逆向 · A5 字段清单</p>
+<h1>明文对象 {ver, signals, perf}：字段与值混淆全解</h1>
+
+<figure class="struct">
+<svg viewBox="0 0 690 240" role="img" aria-label="明文对象结构与编码通路示意">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b0641e"/>
+    </marker>
+  </defs>
+  <!-- 明文对象 -->
+  <g font-family="ui-monospace, Menlo, Consolas, monospace">
+    <rect x="10" y="30" width="300" height="180" rx="6" fill="#e8eae8" stroke="#d3d7d5"/>
+    <text x="26" y="58" font-size="15" font-weight="700" fill="#1c2124">{ ver, signals, perf }</text>
+    <text x="26" y="88" font-size="13" fill="#5a646b">ver: "F82e9XccwaeT3eVkX2OCkQ=="</text>
+    <text x="26" y="112" font-size="13" fill="#5a646b">signals: { Qo001…Qo902 }</text>
+    <text x="40" y="134" font-size="12" fill="#b0641e">≈110 个字段，各自独立移位</text>
+    <text x="26" y="162" font-size="13" fill="#5a646b">perf: 577</text>
+    <text x="26" y="192" font-size="12" fill="#5a646b">断点 VVI 入口实测（已验证）</text>
+  </g>
+  <!-- 中间：值混淆 -->
+  <g font-family="ui-monospace, Menlo, Consolas, monospace">
+    <rect x="390" y="52" width="140" height="136" rx="6" fill="#f4f5f4" stroke="#b0641e" stroke-width="1.5"/>
+    <text x="404" y="80" font-size="13" font-weight="700" fill="#b0641e">值混淆</text>
+    <text x="404" y="106" font-size="12" fill="#1c2124">68 字符字母表</text>
+    <text x="404" y="128" font-size="12" fill="#1c2124">每字段移位 s</text>
+    <text x="404" y="150" font-size="12" fill="#5a646b">s ∈ {0,1,2,…}</text>
+    <text x="404" y="172" font-size="12" fill="#5a646b">表外字符保留</text>
+  </g>
+  <!-- wire -->
+  <g font-family="ui-monospace, Menlo, Consolas, monospace">
+    <rect x="560" y="72" width="120" height="96" rx="6" fill="#e8eae8" stroke="#d3d7d5"/>
+    <text x="574" y="100" font-size="13" font-weight="700" fill="#1c2124">wire 密文</text>
+    <text x="574" y="124" font-size="12" fill="#5a646b">{"body":"…"}</text>
+    <text x="574" y="148" font-size="12" fill="#a33a2a">未破解</text>
+  </g>
+  <line x1="312" y1="120" x2="384" y2="120" stroke="#b0641e" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="532" y1="120" x2="554" y2="120" stroke="#b0641e" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="318" y="108" font-size="11" fill="#5a646b" font-family="ui-monospace, Menlo, monospace">逐字段编码</text>
+  <text x="530" y="108" font-size="11" fill="#a33a2a" font-family="ui-monospace, Menlo, monospace">?</text>
+</svg>
+<figcaption>编码前明文是三段对象；signals 内约 110 个 QoNNN 字段逐字段做移位混淆，外层 wire 密码层尚未破解。断点位于 VVI 入口，真实浏览器调用链 (anon)@394717 → VVI。</figcaption>
+</figure>
+
+<section>
+<div class="mod"><span class="no">01</span><div><h2>值混淆方案（已验证）</h2></div></div>
+<p class="body">每个字段的值独立做凯撒移位，字母表是 68 个可打印字符的自定义序列，解码方向为 <code>明文 = AL[(idx(密文) + s) mod 68]</code>，编码反向。不在表内的字符（空格、<code>#</code>、<code>|</code>、<code>:</code>、<code>/</code>、引号等）原样保留。</p>
+<pre>AL = "{'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890([.:"   // 68 字符</pre>
+<dl class="alphabet">
+<dt>移位 s 按字段不同</dt>
+<dd>实测取值 0、1、2（例如 Qo002 移 2、Qo902 移 1、Qo733 移 0）。同一明文在不同字段下密文不同，证明移位跟字段走而不是跟值走。派生规则待 VM 反汇编收口。</dd>
+<dt>验证锚点</dt>
+<dd>Qo531 移 2 解出完整 UA；Qo245 移 1 解出 <code>Asia/Shanghai</code>；Qo241 移 1 解出 <code>Wed Dec 09 2026 21:13:04 GMT+0800 (China Standard Time)</code>，与抓包时刻一致；Qo252 移 2 解出 brands JSON，版本 <code>139.0.7258.5</code>；Qo864 移 2 解出 <code>["en-US"]</code>。wrap 情形（Qo252 开头 <code>0.</code> → <code>[{</code>）亦吻合，坐实 N=68。</dd>
+</dl>
+</section>
+
+<section>
+<div class="mod"><span class="no">02</span><div><h2>已解码字段清单</h2></div></div>
+<p class="body">按字段号排序；「移位」为实测值，s=0 表示原样上报。</p>
+<div class="tbl-scroll">
+<table>
+<thead><tr><th>字段</th><th>解码值 / 含义</th><th>移位</th></tr></thead>
+<tbody>
+<tr><td class="f">Qo001</td><td>8 位十六进制令牌 <code>e215b759</code>（会话/校验 ID）</td><td class="s">0</td></tr>
+<tr><td class="f">Qo002</td><td>平台 <code>Linux x86_64</code></td><td class="s">2</td></tr>
+<tr><td class="f">Qo012 / Qo015</td><td><code>1</code> / <code>true</code>（布尔标志）</td><td class="s">0</td></tr>
+<tr><td class="f">Qo088</td><td>UA 去 <code>Mozilla/</code> 前缀</td><td class="s">2</td></tr>
+<tr><td class="f">Qo129</td><td>性能计时四元组 <code>2138308608,17749997,13126529,0</code></td><td class="s">0</td></tr>
+<tr><td class="f">Qo130 / Qo861</td><td><code>24</code>（疑似颜色深度）</td><td class="s">0</td></tr>
+<tr><td class="f">Qo133 等 10 项</td><td><code>null</code>（Qo133/139/237/238/275/353/561/604/729/781）</td><td class="s">0</td></tr>
+<tr><td class="f">Qo160 / Qo212</td><td>8 位十六进制令牌（<code>5c39dedf</code> / <code>b361d739</code>）</td><td class="s">0</td></tr>
+<tr><td class="f">Qo161</td><td>毫秒时间戳 <code>1796821984018</code> = 2026-12-09 21:13:04</td><td class="s">0</td></tr>
+<tr><td class="f">Qo230</td><td>base64 长串（172 字符，疑似密钥/证明材料）</td><td class="s">0</td></tr>
+<tr><td class="f">Qo241</td><td>完整日期串 <code>Wed Dec 09 2026 21:13:04 GMT+0800 (China Standard Time)</code></td><td class="s">1</td></tr>
+<tr><td class="f">Qo245 / Qo468</td><td>时区 <code>Asia/Shanghai</code></td><td class="s">1 / 2</td></tr>
+<tr><td class="f">Qo252 / Qo314</td><td>userAgentData.brands 完整 JSON（版本 139.0.7258.5）</td><td class="s">2 / 1</td></tr>
+<tr><td class="f">Qo268 / Qo837</td><td>语言 <code>en-US</code></td><td class="s">1 / 2</td></tr>
+<tr><td class="f">Qo295</td><td>屏幕方向 <code>landscape-primary</code></td><td class="s">0</td></tr>
+<tr><td class="f">Qo355 / Qo559</td><td>平台 <code>Linux</code></td><td class="s">1 / 2</td></tr>
+<tr><td class="f">Qo413</td><td>SHA-256 十六进制串（64 位）</td><td class="s">0</td></tr>
+<tr><td class="f">Qo458</td><td><code>rgb(0, 0, 0)|rgb(16, 16, 16)</code>（颜色采样）</td><td class="s">0</td></tr>
+<tr><td class="f">Qo473</td><td><code>["4g",0,"null"]</code>（网络连接信息）</td><td class="s">1</td></tr>
+<tr><td class="f">Qo514 / Qo806</td><td>UUID 片段 <code>a25763d1-44</code> / <code>3b49dad3-671</code></td><td class="s">0</td></tr>
+<tr><td class="f">Qo528 / Qo555</td><td>Chrome 版本 <code>139.0.7258.5</code></td><td class="s">2 / 1</td></tr>
+<tr><td class="f">Qo529 / Qo895</td><td><code>false</code></td><td class="s">1 / 2</td></tr>
+<tr><td class="f">Qo531 / Qo761 / Qo801</td><td>完整 UA（三处重复上报）</td><td class="s">2 / 1 / 1</td></tr>
+<tr><td class="f">Qo576 / Qo820</td><td>brands 简化版（主版本号 139 / 99）</td><td class="s">1 / 2</td></tr>
+<tr><td class="f">Qo578</td><td>架构 <code>x86</code></td><td class="s">2</td></tr>
+<tr><td class="f">Qo696</td><td>完整日期串（与 Qo241 同值）</td><td class="s">2</td></tr>
+<tr><td class="f">Qo733</td><td><code>none#none</code></td><td class="s">0</td></tr>
+<tr><td class="f">Qo768</td><td><code>location.href</code> = <code>http://127.0.0.1:8899/</code></td><td class="s">0</td></tr>
+<tr><td class="f">Qo813</td><td><code>chromium</code>（小写）</td><td class="s">0</td></tr>
+<tr><td class="f">Qo864</td><td><code>["en-US"]</code>（navigator.languages）</td><td class="s">2</td></tr>
+<tr><td class="f">Qo890</td><td><code>s1:-90|s2:discrete|s3:0,1,1,0|s4:explicit|s5:2048,1024</code>（传感器/权限描述）</td><td class="s">0</td></tr>
+<tr><td class="f">Qo902</td><td>平台 <code>Linux x86_64</code>（与 Qo002 同值不同移位）</td><td class="s">1</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<div class="mod"><span class="no">03</span><div><h2>令牌与数值字段（原样上报）</h2></div></div>
+<p class="body">以下字段的值在 0–6 全移位下均无可读明文，判定为原样上报的枚举令牌或数值，生成器直接复刻即可：</p>
+<p class="body"><code>A3W</code> <code>L4J</code> <code>9SO</code> <code>WZ5</code> <code>T7E</code> <code>BN5</code> <code>4HC</code> <code>0TJ</code> <code>S6A</code> <code>Q0Q</code> <code>6IS</code> <code>7LA</code> <code>K0E</code> <code>V2Y</code> <code>QD2</code>（出现在 Qo020/041/057/137/207/225/260/288/316/323/337/354/384/409/498/520/533/675/676/686/690/711/714/734/750/838/849/853/892，以 <code>#</code> 或 <code>&amp;</code> 分隔）</p>
+<p class="body">纯数值字段（Qo077/097/130/258/456/508/538/560/562/608/624/655/716/780/798/805/827/829/830/841/863/899 等）按原样处理，个别语义（如 800 疑似窗口宽度）待 VM 反汇编核对。</p>
+</section>
+
+<section class="limits">
+<h2>限制与未验证项</h2>
+<ul>
+<li>wire 编码层（<code>{"body":"密文"}</code>）未破解：密文含 95 种可打印字符（含引号与反斜杠），排除 9xz 的 92 字符表；下一步在真实浏览器 hook (anon)@394717 附近的编码调用点。</li>
+<li>每字段移位 s 的派生规则未收口：实测只有 0/1/2 三档，来源待 VM 反汇编（A4 产物 disasm_output.txt）对照。</li>
+<li>ver 令牌（<code>F82e9XccwaeT3eVkX2OCkQ==</code>）与 Qo230 base64 串的生成逻辑未还原。</li>
+<li>令牌字段与数值字段的采集逻辑按原样复刻，未逐一对回 VM 字节码。</li>
+<li>本页数据来自单次抓包（2026-12-09 21:13，沙箱 Chromium 139），多环境差异未采样。</li>
+</ul>
+</section>
+
+</div>
+</body>
+</html>
