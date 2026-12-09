@@ -1,0 +1,32 @@
+# Kasada 驻留实验判决（realestate /buy，2026-12-09 深夜）
+
+实验台：tools/kasada-dwell-harness.mjs（VM 沙箱 + impit 转发，jar 持久化，KSTEP=init/nav，KROUND，KALIVE_S，KSPEED 时钟+定时器一致加速）。
+
+## 一、驻留期自发请求（传感器活跑 14.7 虚拟分钟 = 实跑 110s × 8x 一致加速）
+
+| 请求 | 处理 | 说明 |
+|---|---|---|
+| POST reporting.cdndex.io/error（32-34KB 加密体） | 录下未转发 | **真浏览器同款**：真 HAR 每次挑战必发此上报（14:59:49 / 15:00:09 各一发），非沙箱破绽 |
+| GET cloudflare.com/cdn-cgi/trace | 转发 200 | 出口泄露检查 |
+| fetch "ftp:"（无目标） | 录下 | 协议探针，预期失败 |
+| POST /tl（27,642-27,682B）| 转发 200 | **有且仅有一发** |
+
+**判决 1：快速重复 /tl 假设在三个尺度全部排除** —— 55s（r1）/ 13.3 虚拟分钟（r9）/ 14.7 虚拟分钟+定时器加速（r10），传感器受理后从不自发重发 /tl。真 HAR 旁证：真浏览器也是一次挑战一发 /tl（/buy、/rent 两页各一发，间隔=两次导航），页内无重复。家长假设的"驻留期第二发 /tl"在传感器层面不存在；若真浏览器 10 分钟自过属实，重发只能由**页面级重载/新导航**触发，不是传感器定时器。
+
+**判决 2：纯 cookie 探 /buy，/tl 受理后 T+2.5→T+20 分钟每分钟一次，全部 429 0B（判死响应）**。我方会话受理后 20 分钟内不放行。挑战页 HTML（673B）无任何 meta refresh / reload 定时器，驻留放行不是页面驱动。
+
+## 二、排障沉淀（沙箱三枚坑，已修）
+
+1. **impit 解码坑**：某次 ips.js build 字符串表含非 ASCII 字节，impit text() 按 latin1 解码 → 乱码 → SyntaxError。修法：arrayBuffer + 显式 UTF-8。症状是"同一份 harness 时好时坏"。
+2. **KPSDK.now realm 坑**：把 KPSDK.now 绑到 node realm 的 performance.now（1x），context 内 Date/performance 8x → 传感器时钟交叉校验不一致，**静默拒发一切**（0 请求 0 interval 0 错误）。修法：bootstrap 内绑 context 自己的加速钟。教训：Kasada 有时钟一致性交叉校验，加速必须三钟（Date/performance/KPSDK.now）+定时器全一致。
+3. 定时器不加速则长 setTimeout 永远等不到 —— setTimeout/setInterval 延迟已按 SP 除速加入 bootstrap。
+
+## 三、头号残余嫌疑
+
+沙箱内传感器有一处 `unhandledRejection: Cannot read properties of null (reading 'length')`（r9/r10 复现）。cdndex 上报体加密无法直读（codec 在 ips.js 内），无法判断真浏览器是否同样报此错。若真浏览器不报 → 我方 /tl 载荷带"环境异常"信号 → 服务器受理不放行，驻留永不翻绿。MISSING 清单候选：visualViewport / chrome / Notification / WebGLRenderingContext / Crypto(大写) / RTCPeerConnection / Worker / CompressionStream / PublicKeyCredential。
+
+## 四、下一步可选路线
+
+a) 修 null.length 沙箱缺口后重跑驻留（成本最低，先补 MISSING 清单 API）；
+b) 真浏览器长驻留采集（10-15 分钟不导航，全 CDP），看放行瞬间的请求/响应 —— 需要真浏览器窗口；
+c) 逆 cdndex 上报体编码（ips.js codec），直读传感器自评。
