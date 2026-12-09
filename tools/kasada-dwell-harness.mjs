@@ -37,6 +37,14 @@ const __hostMaskMap = new Map();
 Function.prototype.toString = function () { const m = __hostMaskMap.get(this); return m !== undefined ? m : __origHostFPTS.call(this); };
 __hostMaskMap.set(Function.prototype.toString, 'function toString() { [native code] }');
 const regMask = (fn, str) => { if (typeof fn === 'function') { MASKREG.push([fn, str]); __hostMaskMap.set(fn, str); } };
+// 抛错桩: TypeError + 硬编码真 Chrome 形态 stack (宿主 stack 会泄漏 harness 路径)
+const IPS_URL_FOR_STACK = 'https://www.realestate.com.au/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/ips.js?KP_UIDz=x&x-kpsdk-im=x';
+const mkThrow = (nm, msg) => {
+  const e = new TypeError(msg);
+  e.stack = msg + '\n    at eval (eval at N (' + IPS_URL_FOR_STACK + ':1:797540), <anonymous>:3:290)\n    at w (' + IPS_URL_FOR_STACK + ':5:116)\n    at ' + IPS_URL_FOR_STACK + ':4:1129';
+  const f = function () { throw e; };
+  return f;
+};
 const mk = (fn, n) => { regMask(fn, nativeStr(n)); return fn; };
 const realReq = [];
 async function forwardReal(method, absUrl, headers, body) {
@@ -73,7 +81,26 @@ try {
     const wdGet = function () { return false; };
     Object.defineProperty(np, 'webdriver', { get: wdGet, configurable: true });
     regMask(wdGet, 'function get webdriver() { [native code] }');
+    try { Object.defineProperty(hd.navigator, 'vendor', { value: 'Google Inc.', configurable: true }); } catch {}
+    try {
+      const uad = { brands: [{ brand: 'Not-A.Brand', version: '99' }, { brand: 'Google Chrome', version: '148' }, { brand: 'Chromium', version: '148' }], mobile: false, platform: 'Windows' };
+      const gv = (na) => Promise.resolve({ architecture: 'x86', bitness: '64', model: '', platformVersion: '15.0.0', uaFullVersion: '148.0.0.0', fullVersionList: uad.brands.map((b) => ({ brand: b.brand, version: b.brand === 'Not-A.Brand' ? '99.0.0.0' : '148.0.0.0' })), ...uad });
+      uad.getHighEntropyValues = gv; uad.toJSON = () => ({ brands: uad.brands, mobile: false, platform: 'Windows' });
+      mk(gv, 'getHighEntropyValues');
+      Object.defineProperty(hd.navigator, 'userAgentData', { value: uad, configurable: true });
+    } catch {}
   } catch {}
+  try {
+    Object.defineProperty(hd.screen, 'width', { value: 1920, configurable: true });
+    Object.defineProperty(hd.screen, 'height', { value: 1080, configurable: true });
+    Object.defineProperty(hd.screen, 'availWidth', { value: 1920, configurable: true });
+    Object.defineProperty(hd.screen, 'availHeight', { value: 1040, configurable: true });
+    Object.defineProperty(hd.screen, 'colorDepth', { value: 24, configurable: true });
+    Object.defineProperty(hd.screen, 'pixelDepth', { value: 24, configurable: true });
+    const ori = { angle: 0, type: 'landscape-primary', onchange: null, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; }, lock() { return Promise.reject(new DOMException('lockOrientation() is not available', 'SecurityError')); }, unlock() {} };
+    try { Object.defineProperty(hd.screen, 'orientation', { value: ori, configurable: true }); } catch {}
+  } catch {}
+  try { Object.defineProperty(hd, 'innerWidth', { value: 1920, configurable: true }); Object.defineProperty(hd, 'innerHeight', { value: 941, configurable: true }); Object.defineProperty(hd, 'outerWidth', { value: 1920, configurable: true }); Object.defineProperty(hd, 'outerHeight', { value: 1040, configurable: true }); } catch {}
   Object.defineProperty(hd.navigator, 'platform', { value: 'Win32', configurable: true });
   Object.defineProperty(hd.navigator, 'hardwareConcurrency', { value: 8, configurable: true });
   Object.defineProperty(hd.navigator, 'languages', { value: ['en-US', 'en'], configurable: true });
@@ -87,7 +114,7 @@ const glStub = new Proxy({}, { get: (t, p) => {
   return typeof p === 'string' ? () => 0 : 0;
 }});
 let canvasEl;
-const ctx2d = new Proxy({}, { get: (t, p) => (typeof p === 'string' && /fillText|fillRect|arc|beginPath|stroke|fill|moveTo|lineTo|rect|save|restore|translate|rotate|scale|setTransform|clearRect|putImageData|drawImage|getImageData|measureText|createLinearGradient|addColorStop|closePath|bezierCurveTo|quadraticCurveTo|isPointInPath/.test(p)) ? () => ({ width: 0, data: new Uint8Array(0), addColorStop() {} }) : (p === 'canvas' ? canvasEl : 0) });
+const ctx2d = new Proxy({}, { get: (t, p) => (p === 'getContextAttributes') ? () => ({ alpha: true, colorSpace: 'srgb', desynchronized: false, willReadFrequently: false }) : (typeof p === 'string' && /fillText|fillRect|arc|beginPath|stroke|fill|moveTo|lineTo|rect|save|restore|translate|rotate|scale|setTransform|clearRect|putImageData|drawImage|getImageData|measureText|createLinearGradient|addColorStop|closePath|bezierCurveTo|quadraticCurveTo|isPointInPath/.test(p)) ? () => ({ width: 0, data: new Uint8Array(0), addColorStop() {} }) : (p === 'canvas' ? canvasEl : 0) });
 function makeCanvas() {
   return { width: 300, height: 150, getContext: (k) => (/webgl/i.test(k) ? glStub : ctx2d), toDataURL: () => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAABCAYAAAB' + 'A'.repeat(40), getBoundingClientRect: () => ({ x: 0, y: 0, width: 300, height: 150 }), style: {} };
 }
@@ -151,6 +178,14 @@ class FakeXHR {
 const sendBeacon = (url, data) => { recordNet('beacon', 'POST', url, {}, data); return true; };
 
 const ctxTarget = hd.window;
+try {
+  const L = ctxTarget.location;
+  if (L) { const H = 'https://www.realestate.com.au';
+    for (const [k, v] of [['href', H + '/buy'], ['origin', H], ['protocol', 'https:'], ['host', 'www.realestate.com.au'], ['hostname', 'www.realestate.com.au'], ['port', ''], ['pathname', '/buy'], ['search', ''], ['hash', ''], ['ancestorOrigins', {}]]) {
+      try { Object.defineProperty(L, k, { value: v, enumerable: true, configurable: true }); } catch {}
+    }
+  }
+} catch {}
   // happy-dom Window 类链 + 高频被读方法全注册 (宿主域+沙箱域双掩)
   try { regMask(hd.constructor, 'function Window() { [native code] }'); const wc = Object.getPrototypeOf(hd.constructor); if (wc && wc.name) regMask(wc, `function ${wc.name}() { [native code] }`); } catch {}
   try { const el0 = hd.document.createElement('div'); regMask(el0.attachShadow, 'function attachShadow() { [native code] }'); } catch {}
@@ -160,6 +195,10 @@ const ctxTarget = hd.window;
   } catch {}
   try { const mt = hd.navigator.mimeTypes; if (mt) { const mtp = Object.getPrototypeOf(mt); if (mtp && mtp.toString) regMask(mtp.toString, 'function toString() { [native code] }'); try { Object.defineProperty(mtp, Symbol.toStringTag, { value: 'MimeTypeArray', configurable: true }); } catch {} } } catch {}
   try { const pl = hd.navigator.plugins; if (pl) { const plp = Object.getPrototypeOf(pl); if (plp && plp.toString) regMask(plp.toString, 'function toString() { [native code] }'); try { Object.defineProperty(plp, Symbol.toStringTag, { value: 'PluginArray', configurable: true }); } catch {} } } catch {}
+  try { const plp2 = Object.getPrototypeOf(hd.navigator.plugins); for (const nm of ['item', 'namedItem', 'refresh']) { const f = plp2[nm]; if (typeof f === 'function') regMask(f, 'function ' + nm + '() { [native code] }'); } } catch {}
+  try { const p0 = hd.navigator.plugins[0]; if (p0) { const pp = Object.getPrototypeOf(p0); for (const nm of ['item', 'namedItem']) { const f = pp[nm]; if (typeof f === 'function') regMask(f, 'function ' + nm + '() { [native code] }'); } } } catch {}
+  try { const v0 = hd.document.createElement('video'); const vp = Object.getPrototypeOf(v0); if (vp && vp.canPlayType) { regMask(vp.canPlayType, 'function canPlayType() { [native code] }'); vp.canPlayType = () => ''; } } catch {}
+  try { const a0 = hd.document.createElement('audio'); const ap = Object.getPrototypeOf(a0); if (ap && ap.canPlayType) { regMask(ap.canPlayType, 'function canPlayType() { [native code] }'); ap.canPlayType = () => ''; } } catch {}
 
 ctxTarget.fetch = recordFetch; ctxTarget.XMLHttpRequest = FakeXHR;
 if (ctxTarget.navigator) { try { ctxTarget.navigator.sendBeacon = sendBeacon; } catch {} }
@@ -228,17 +267,26 @@ try {
   if (ctxTarget.clientInformation === undefined && ctxTarget.navigator) ctxTarget.clientInformation = ctxTarget.navigator;
   if (ctxTarget.visualViewport === undefined) ctxTarget.visualViewport = { width: 1920, height: 937, scale: 1, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0, addEventListener() {}, removeEventListener() {}, onresize: null, onscroll: null };
   if (ctxTarget.chrome === undefined) ctxTarget.chrome = {
-    app: { isInstalled: false, InstallState: { DISABLED: 'disabled', INSTALLED: 'installed', NOT_INSTALLED: 'not_installed' }, RunningState: { CANNOT_RUN: 'cannot_run', READY_TO_RUN: 'ready_to_run', RUNNING: 'running' }, getDetails() { return null; }, getIsInstalled() { return false; }, installState() { return 'not_installed'; }, runningState() { return 'cannot_run'; } },
+    app: { isInstalled: false, InstallState: { DISABLED: 'disabled', INSTALLED: 'installed', NOT_INSTALLED: 'not_installed' }, RunningState: { CANNOT_RUN: 'cannot_run', READY_TO_RUN: 'ready_to_run', RUNNING: 'running' } },
     runtime: { OnInstalledReason: { CHROME_UPDATE: 'chrome_update', INSTALL: 'install', SHARED_MODULE_UPDATE: 'shared_module_update' }, OnRestartRequiredReason: { APP_UPDATE: 'app_update', OS_UPDATE: 'os_update', PERIODIC: 'periodic' }, PlatformArch: { ARM: 'arm', ARM64: 'arm64', MIPS: 'mips', MIPS64: 'mips64', X86_32: 'x86-32', X86_64: 'x86-64' }, PlatformNaclArch: { ARM: 'arm', MIPS: 'mips', MIPS64: 'mips64', X86_32: 'x86-32', X86_64: 'x86-64' }, PlatformOs: { ANDROID: 'android', CROS: 'cros', LINUX: 'linux', MAC: 'mac', OPENBSD: 'openbsd', WIN: 'win' }, RequestUpdateCheckStatus: { NO_UPDATE: 'no_update', THROTTLED: 'throttled', UPDATE_AVAILABLE: 'update_available' }, connect() { return { onDisconnect: { addListener() {} }, onMessage: { addListener() {} }, postMessage() {}, disconnect() {} }; }, sendMessage() {} },
     csi: function () { return { onloadT: Date.now(), pageT: 1200.5, startE: Date.now() - 1300, tran: 15 }; },
     loadTimes: function () { const n = Date.now() / 1000; return { commitLoadTime: n - 0.8, connectionInfo: 'h2', finishDocumentLoadTime: n - 0.3, finishLoadTime: n - 0.2, firstPaintAfterLoadTime: 0, firstPaintTime: n - 0.5, navigationType: 'Other', npnNegotiatedProtocol: 'h2', requestTime: n - 1, startLoadTime: n - 1, wasAlternateProtocolAvailable: false, wasFetchedViaSpdy: true, wasNpnNegotiated: true }; },
   };
-  if (ctxTarget.Notification === undefined) { const N = function Notification(title, opts) { this.title = title; Object.assign(this, opts); }; N.permission = 'default'; N.maxActions = 2; N.requestPermission = (cb) => { const p = Promise.resolve('default'); if (cb) p.then(cb); return p; }; N.prototype = {}; ctxTarget.Notification = N; mk(N, 'Notification'); }
+  try {
+    for (const nm of ['getDetails', 'getIsInstalled', 'installState', 'runningState']) { const f = mkThrow(nm, "Error in invocation of app." + nm + "(): "); mk(f, nm); ctxTarget.chrome.app[nm] = f; }
+    for (const en of ['onConnect', 'onInstalled', 'onMessage', 'onConnectExternal', 'onMessageExternal']) { if (!ctxTarget.chrome.runtime[en]) ctxTarget.chrome.runtime[en] = { addListener() {}, removeListener() {}, hasListener() { return false; }, dispatch() {} }; }
+    mk(ctxTarget.chrome.csi, 'csi'); mk(ctxTarget.chrome.loadTimes, 'loadTimes');
+    mk(ctxTarget.chrome.runtime.connect, 'connect'); mk(ctxTarget.chrome.runtime.sendMessage, 'sendMessage');
+  } catch {}
+  try { if (ctxTarget.Crypto) mk(ctxTarget.Crypto, 'Crypto'); } catch {}
+  try { if (ctxTarget.WebGLRenderingContext) mk(ctxTarget.WebGLRenderingContext, 'WebGLRenderingContext'); } catch {}
+  try { if (ctxTarget.WebGL2RenderingContext) mk(ctxTarget.WebGL2RenderingContext, 'WebGL2RenderingContext'); } catch {}
+  if (ctxTarget.Notification === undefined) { const N = function Notification(title, opts) { this.title = title; Object.assign(this, opts); }; N.permission = 'default'; N.maxActions = 2; N.requestPermission = (cb) => { const p = Promise.resolve('default'); if (cb) p.then(cb); return p; }; N.prototype = {}; ctxTarget.Notification = N; mk(N, 'Notification'); mk(N.requestPermission, 'requestPermission'); }
   if (ctxTarget.Crypto === undefined) ctxTarget.Crypto = function Crypto() {};
-  if (ctxTarget.GestureEvent === undefined) { const G = function GestureEvent(type, opts) { Object.assign(this, { type: String(type || '') }, opts || {}); }; try { G.prototype = Object.create((ctxTarget.UIEvent || ctxTarget.Event || Object).prototype); G.prototype.constructor = G; } catch {} ctxTarget.GestureEvent = G; mk(G, 'GestureEvent'); }
+  delete ctxTarget.GestureEvent;
   if (ctxTarget.WebGLRenderingContext === undefined) ctxTarget.WebGLRenderingContext = function WebGLRenderingContext() {};
   if (ctxTarget.WebGL2RenderingContext === undefined) ctxTarget.WebGL2RenderingContext = function WebGL2RenderingContext() {};
-  if (ctxTarget.RTCPeerConnection === undefined) { const R = function RTCPeerConnection() { this.localDescription = null; this.connectionState = 'new'; this.iceConnectionState = 'new'; }; R.prototype.createDataChannel = function () { return { close() {}, send() {}, addEventListener() {} }; }; R.prototype.createOffer = function () { return Promise.resolve({ type: 'offer', sdp: 'v=0\r\n' }); }; R.prototype.setLocalDescription = function () { return Promise.resolve(); }; R.prototype.addEventListener = function () {}; R.prototype.close = function () {}; R.generateCertificate = () => Promise.resolve({}); ctxTarget.RTCPeerConnection = R; if (ctxTarget.RTCSessionDescription === undefined) ctxTarget.RTCSessionDescription = function RTCSessionDescription(d) { Object.assign(this, d); }; }
+  if (ctxTarget.RTCPeerConnection === undefined) { const R = function RTCPeerConnection() { this.localDescription = null; this.connectionState = 'new'; this.iceConnectionState = 'new'; }; R.prototype.createDataChannel = function () { return { close() {}, send() {}, addEventListener() {} }; }; R.prototype.createOffer = function () { return Promise.resolve({ type: 'offer', sdp: 'v=0\r\n' }); }; R.prototype.setLocalDescription = function () { return Promise.resolve(); }; R.prototype.addEventListener = function () {}; R.prototype.close = function () {}; R.generateCertificate = () => Promise.resolve({}); ctxTarget.RTCPeerConnection = R; mk(R, 'RTCPeerConnection'); try { mk(R.prototype.createOffer, 'createOffer'); mk(R.prototype.setLocalDescription, 'setLocalDescription'); mk(R.prototype.createDataChannel, 'createDataChannel'); mk(R.generateCertificate, 'generateCertificate'); } catch {} if (ctxTarget.RTCSessionDescription === undefined) ctxTarget.RTCSessionDescription = function RTCSessionDescription(d) { Object.assign(this, d); }; }
   if (ctxTarget.Worker === undefined) { const W = function Worker(url) { this.url = url; this.onerror = null; this.onmessage = null; }; W.prototype.postMessage = function () { const self = this; setTimeout(() => { try { if (typeof self.onerror === 'function') self.onerror({ type: 'error', message: 'Uncaught Error: worker stub', filename: String(self.url || ''), lineno: 0 }); } catch {} }, 0); }; W.prototype.terminate = function () {}; W.prototype.addEventListener = function (t, f) { if (t === 'error') this.onerror = f; if (t === 'message') this.onmessage = f; }; W.prototype.removeEventListener = function () {}; ctxTarget.Worker = W; }
   if (ctxTarget.CompressionStream === undefined) { ctxTarget.CompressionStream = NodeCS; ctxTarget.DecompressionStream = NodeDCS; }
   if (ctxTarget.PublicKeyCredential === undefined) { const P = function PublicKeyCredential() {}; P.isUserVerifyingPlatformAuthenticatorAvailable = () => Promise.resolve(true); P.isConditionalMediationAvailable = () => Promise.resolve(false); ctxTarget.PublicKeyCredential = P; }
@@ -257,7 +305,12 @@ try {
         ctxTarget.performance.timing = { navigationStart: t0, unloadEventStart: 0, unloadEventEnd: 0, redirectStart: 0, redirectEnd: 0, fetchStart: t0 + 5, domainLookupStart: t0 + 10, domainLookupEnd: t0 + 20, connectStart: t0 + 20, connectEnd: t0 + 80, secureConnectionStart: t0 + 30, requestStart: t0 + 100, responseStart: t0 + 200, responseEnd: t0 + 600, domLoading: t0 + 650, domInteractive: t0 + 800, domContentLoadedEventStart: t0 + 850, domContentLoadedEventEnd: t0 + 870, domComplete: t0 + 1150, loadEventStart: t0 + 1150, loadEventEnd: t0 + 1200 };
         ctxTarget.performance.navigation = { type: 0, redirectCount: 0 };
       } catch {}
-      ctxTarget.performance.getEntriesByType = (t) => (t === 'navigation' ? [navEntry] : t === 'paint' ? paintEntries : t === 'resource' ? [] : t === 'mark' || t === 'measure' ? (ogGetByType ? ogGetByType(t) : []) : []);
+      const mmEntries = [];
+      ctxTarget.performance.mark = (n) => { const e = { name: String(n), entryType: 'mark', startTime: ctxTarget.performance.now(), duration: 0, detail: null, toJSON() { return { name: this.name, entryType: this.entryType, startTime: this.startTime, duration: this.duration }; } }; mmEntries.push(e); return e; };
+      ctxTarget.performance.measure = (n, a, b) => { const e = { name: String(n), entryType: 'measure', startTime: 0, duration: 0, detail: null, toJSON() { return { name: this.name, entryType: this.entryType, startTime: this.startTime, duration: this.duration }; } }; mmEntries.push(e); return e; };
+      ctxTarget.performance.clearMarks = () => { mmEntries.length = 0; };
+      ctxTarget.performance.clearMeasures = () => { mmEntries.length = 0; };
+      ctxTarget.performance.getEntriesByType = (t) => (t === 'navigation' ? [navEntry] : t === 'paint' ? paintEntries : t === 'resource' ? [] : t === 'mark' || t === 'measure' ? mmEntries.filter((e) => e.entryType === t) : []);
       const resEntryFor = (n) => ({ name: String(n), entryType: 'resource', startTime: 300, duration: 250, initiatorType: 'script', nextHopProtocol: 'h2', workerStart: 0, redirectStart: 0, redirectEnd: 0, fetchStart: 300, domainLookupStart: 300, domainLookupEnd: 300, connectStart: 300, connectEnd: 300, secureConnectionStart: 0, requestStart: 320, responseStart: 520, responseEnd: 550, transferSize: 800000, encodedBodySize: 790000, decodedBodySize: 790000, serverTiming: [], renderBlockingStatus: 'blocking', toJSON() { return { ...this, toJSON: undefined }; } });
       ctxTarget.performance.getEntriesByName = (n, t) => (t === 'navigation' ? [navEntry] : (typeof n === 'string' && /^https?:|^\//.test(n) ? [resEntryFor(n)] : []));
       const ogGetEntries = ctxTarget.performance.getEntries && ctxTarget.performance.getEntries.bind(ctxTarget.performance);

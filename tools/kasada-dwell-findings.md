@@ -129,3 +129,17 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - **ltk.i 是传感器的固定探测名单** (PublicKeyCredential/speechSynthesis/clientInformation/Infinity/NaN/status/MediaSource/Crypto/GestureEvent/MediaRecorder) → 按名单补齐标准全局 (Infinity/NaN/undefined/clientInformation=navigator/status='' + PublicKeyCredential/MediaSource 桩 + speechSynthesis 桩)
 - td 字段: performance.timing 桩被实弹版本正确读取 (deltas 合理)
 - fr4 判读: 探针 669B (IP 活) → /tl 200 ct → nav /rent 仍 0B 会话判。timing/toStringTag 补丁不改变判决 → 缺口收窄到: 行为数据 / VM 语义残差 (hri/esd 字段的 undefined.length/bind 错误) / 载荷内容
+
+## 2026-12-10 03:43 — 真浏览器基线对照 + 大批发修复 (offS)
+
+**方法突破**: 真浏览器 HAR (/downloads/session-4e8ece51.har) 里有两份完整 cdndex 错误报告 (37979B/37919B) + 两份真 /tl 载荷 (20330B/20378B)。解码 = 真 Chrome 逐字段基线, 与我方报告逐字段 diff 精确指导修补, 告别盲猜。
+
+已修 (offS 验证): location 全字段镜像 (loc)、navigator.vendor='Google Inc.' (snp/vum)、userAgentData 完整桩 (uad.g)、GestureEvent 桩拆除 (spc 反向破绽: 真 Chrome 没有它, 装了反成标记)、screen 1920x1080+inner/outer (sos/cdt/iod/fis)、chrome.app 方法抛 "Error in invocation" (crs)、chrome.runtime 事件对象补齐、Plugin/PluginArray 方法掩码 (npf)、canvas getContextAttributes、canPlayType→''、performance mark/measure 全接管 (uh 的 Node Immediate 循环引用泄漏)、**mkThrow: 抛错桩硬编码真 Chrome stack — 宿主 Error stack 会泄漏 file:///tmp/kasada-vm/run-dwell.mjs 进报告 (灭顶级, 实弹前拦下)**。
+
+结构性发现:
+- **布局墙**: happy-dom 无排版引擎 → ac/bfs/ccf/dp/ebb/mbb/fs2/rtf/vps/stc/ssc/ept 一整簇全空/全零 (真浏览器有真实计算样式/字体度量/bounding rect)。探针集固定可知, 可做罐头值定向应答; 否则需换有排版引擎的底座。
+- **fif/wpp**: iframe contentWindow 键枚举 = happy-dom 类名表 (Node/Attr/ShadowRoot...) vs 真 Chrome 窗口属性表; window 键数 485 vs 1233。
+- ifr 列 (uad.i/ifw): 传感器检查 iframe 内 navigator — happy-dom iframe 不受我们的 window 补丁覆盖。
+- sbi 残差: 探针对非函数调 toString (具体目标未定位)。
+- 真浏览器侧 ss=SwiftShader (headless 痕迹在它们那边), 我们 NVIDIA RTX 3060 反而更"正常"。
+- ddt3 驻留时长 78.7s vs 真 72.3s 同量级 ✓; lsr 随机 id 形态一致 ✓。
