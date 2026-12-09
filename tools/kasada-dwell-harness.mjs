@@ -196,7 +196,7 @@ try {
     loadTimes: function () { const n = Date.now() / 1000; return { commitLoadTime: n - 0.8, connectionInfo: 'h2', finishDocumentLoadTime: n - 0.3, finishLoadTime: n - 0.2, firstPaintAfterLoadTime: 0, firstPaintTime: n - 0.5, navigationType: 'Other', npnNegotiatedProtocol: 'h2', requestTime: n - 1, startLoadTime: n - 1, wasAlternateProtocolAvailable: false, wasFetchedViaSpdy: true, wasNpnNegotiated: true }; },
   };
   if (ctxTarget.Notification === undefined) { const N = function Notification(title, opts) { this.title = title; Object.assign(this, opts); }; N.permission = 'default'; N.maxActions = 2; N.requestPermission = (cb) => { const p = Promise.resolve('default'); if (cb) p.then(cb); return p; }; N.prototype = {}; ctxTarget.Notification = N; }
-  if (ctxTarget.Crypto === undefined) { const C = function Crypto() {}; try { if (ctxTarget.crypto) Object.setPrototypeOf(ctxTarget.crypto, C.prototype); } catch {} ctxTarget.Crypto = C; }
+  if (ctxTarget.Crypto === undefined) ctxTarget.Crypto = function Crypto() {};
   if (ctxTarget.GestureEvent === undefined) { const G = function GestureEvent(type, opts) { Object.assign(this, { type: String(type || '') }, opts || {}); }; try { G.prototype = Object.create((ctxTarget.UIEvent || ctxTarget.Event || Object).prototype); G.prototype.constructor = G; } catch {} ctxTarget.GestureEvent = G; }
   if (ctxTarget.WebGLRenderingContext === undefined) ctxTarget.WebGLRenderingContext = function WebGLRenderingContext() {};
   if (ctxTarget.WebGL2RenderingContext === undefined) ctxTarget.WebGL2RenderingContext = function WebGL2RenderingContext() {};
