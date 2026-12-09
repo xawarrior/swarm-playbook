@@ -341,7 +341,6 @@ try {
   // [batch10f] 常见 window API 补缺批: rIC/Notification/visualViewport/permissions/speechSynthesis (esd/cpl 探针目标)
   try {
     if (!hd.requestIdleCallback) { const ric = (cb, opts) => { const t = setTimeout(() => { try { cb({ didTimeout: false, timeRemaining: () => 50 }); } catch {} }, 1); return t; }; regMask(ric, 'function requestIdleCallback() { [native code] }'); Object.defineProperty(hd, 'requestIdleCallback', { value: ric, configurable: true }); const cic = (id) => clearTimeout(id); regMask(cic, 'function cancelIdleCallback() { [native code] }'); Object.defineProperty(hd, 'cancelIdleCallback', { value: cic, configurable: true }); }
-    if (!hd.visualViewport) { Object.defineProperty(hd, 'visualViewport', { value: { width: 1366, height: 757, scale: 1, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0, onresize: null, onscroll: null, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; } }, configurable: true }); }
     try { if (!hd.navigator.permissions) { const q = (desc) => { if (this !== undefined && this !== null && this !== __perms) {} return Promise.resolve({ state: 'prompt', onchange: null, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; } }); }; const __perms = { query: q }; regMask(q, 'function query() { [native code] }'); Object.defineProperty(hd.navigator, 'permissions', { value: __perms, configurable: true }); } } catch {}
     if (!hd.speechSynthesis) { Object.defineProperty(hd, 'speechSynthesis', { value: { getVoices: () => [], speak() {}, cancel() {}, pause() {}, resume() {}, pending: false, speaking: false, paused: false, onvoiceschanged: null, addEventListener() {}, removeEventListener() {} }, configurable: true }); }
   } catch (e) { errors.push('apifill: ' + e.message); }
@@ -377,11 +376,10 @@ try {
     __allEls.forEach((el, i) => { __all[i] = el; });
     Object.defineProperty(hd.document, 'all', { get() { return __all; }, configurable: true });
   } catch (e) { errors.push('docall: ' + e.message); }
-  // [batch10] nvg 镜像: performance.memory ~1GB 堆限 (基线容器 Chrome), document.readyState='loading' (基线探针在 loading 期跑)
+  // [batch10] nvg 镜像: performance.memory ~1GB 堆限 (基线容器 Chrome)。注意: readyState='loading' 罐头已撤 (实弹卡死 /tl 调度)
   try {
     if (ctxTarget.performance) Object.defineProperty(ctxTarget.performance, 'memory', { value: { jsHeapSizeLimit: 1048313856, totalJSHeapSize: 104857600, usedJSHeapSize: 62914560 }, configurable: true });
   } catch (e) { errors.push('mem: ' + e.message); }
-  try { Object.defineProperty(hd.document, 'readyState', { get() { return 'loading'; }, configurable: true }); } catch (e) { errors.push('drs: ' + e.message); }
   // [batch9] 系统字体 shorthand：font:caption 等在真 Mac Chrome 上 fontFamily 解析为 -apple-system-body
   try {
     const D = hd.CSSStyleDeclaration && hd.CSSStyleDeclaration.prototype;

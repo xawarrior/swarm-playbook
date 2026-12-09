@@ -225,3 +225,9 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - **esd 定位失败记录**: "reading 'bind'" 是引擎抛的 TypeError, 不经过 vm 的 TypeError 构造器 → Error 子类化捕获=0 且误伤 1 字段, 已撤。下轮思路: vm 里 Proxy 包 globalThis 记录 undefined 属性读, 或逐 API 二分。
 - **tm 线索**: timeshift 已把 setTimeout/interval 延迟 ÷SPEED 且时钟 ×SPEED (虚拟增量守恒), tm 全 0 说明探针的回调从未触发 (疑 rAF 在 vm 里不存在/不触发) — 下轮先查 vm 的 requestAnimationFrame 来源。
 - errcap/probe-calls 采集器保留 (debug-only, 对引擎抛错无效但对显式 new Error 有用)。
+
+## 实弹回归事故 (fr14-fr16, 2026-12-10 06:13-06:15): batch10 的 readyState='loading' 罐头卡死 /tl
+- fr14/15/16 (acct4): 传感器跑完 cdndex 报告但不发 /tl, intervals: 0, 8.5s 提前退出。fr13 (batch10 前) 正常。
+- 根因定位: readyState 罐头 ('loading' 恒值及延迟放行版都试了) 阻断传感器的 /tl 调度门 (实弹路径有门; 离线 debug URL 绕过此门所以离线一直能发 /tl — **离线不能验证 /tl 调度, 实弹门只可实弹验证**)。已全撤, 接受 drs=interactive 子字段 DIFF (nvg 本就因 eo/dts 时间戳 DIFF)。
+- 教训: 凡"挂住传感器调度"型罐头 (readyState/visualViewport/事件就绪态) 高危及 /tl; visualViewport 桩曾致 intervals 1→0 (已撤); 字段罐头优先选"纯值镜像"型。
+- acct4 本小时 3 会话 (fr14/15/16) 用于排障; acct3 窗 ~06:53 起。
