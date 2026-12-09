@@ -96,3 +96,32 @@
 - 严格 UA/TLS 对齐（Chrome/157 vs curl_cffi chrome142）：未验证，沙箱 curl_cffi 版本上限 142。
 - 只跑一轮（5 行），未重复。
 - 总体：zillow 对干净住宅 IP 裸请求直接放行，没有"裸 403 稳定、带 cookie 才 200"的窗口，`_px3` 目前无增益，收编建议不变。
+
+### 补轮 2：px-solver 本体（solve 判通过）+ 住宅同出口（2026-12-09 20:58-21:03 +08）
+
+**一句话结论：用 px-solver 本体铸的 `_px3`，在住宅同出口下同样不获信：降权窗口内带 `_px3` 仍 403，窗口外单带 `_px3` 也 403。上一章"住宅同出口：未验证"关闭，答案是不获信。**
+
+方法
+- Colab 新会话（CPU 12GB），px-solver 当前 main 编译 10m17s（Chrome 159 装好，root 用 wrapper 加 --no-sandbox，端口 18080）。
+- 坑：**px-server 的浏览器不能带账号密码的代理**（文档写明，带 user:pass 会被剥掉）。解法：本地无认证转发 127.0.0.1:3128 自动加 Proxy-Authorization。
+- 坑：**URnetwork 钉 provider 的边缘 by-us-fmt-5-edge-4 从 Colab 直连 CONNECT 无响应超时**（TCP 通，沙箱侧 IPv4 能通），原因未查明。绕法：沙箱起转发，`colab ssh` 反向隧道 `-R 127.0.0.1:3128`（Colab 只允许一个 ssh 连接，其余操作用 `colab exec`）。Colab 出口因此就是住宅 IP。
+- solve：POST /v1/solve，url=https://www.zillow.com/，proxy=http://127.0.0.1:3128，10.2s，审计 outcome=Solved，返回 `_px3`(651B)+`_pxvid`(36B)，solve UA=HeadlessChrome/159。
+- 同出口：铸前 A=185.241.226.196，铸后 B=185.241.226.196，A=B 有效；铸前裸请求 200（280KB）。
+- 请求端 curl_cffi chrome152，同一隧道，www.zillow.com/homes/。
+
+状态码序列（铸后，每行同时刻四组合：裸 / 仅_px3(UA 去 Headless) / _px3+solve 原 UA / 全套含_pxvid）
+| t | 裸 | 仅_px3 | _px3+solveUA | 全套 |
+|---|---|---|---|---|
+| +0s | 403 | 403 | 403 | 403 |
+| +15s | 403 | 403 | 403 | 403 |
+| +31s | 200 | 403 | 403 | 403 |
+| +53s | 200 | 403 | 403 | 403 |
+| +69s ~ +117s（共 5 行） | 200 | 403 | 403 | 403 |
+合计 8 行，降权窗口约 15-31s（与上轮一致，是 solve 的浏览器访问自伤）。
+
+判定
+- 窗口内：裸 403，带 `_px3` 也 403，没救回任何一次。窗口外：裸 200，带 solve 的 `_px3`（含不带 `_pxvid`、用 solve 原 UA）反而全 403。`_px3` 不获信，且带上有害。
+- 与普通 headless Chrome 铸的 cookie 表现一致（大小同为 651B），所以上一补轮"cookie 来自被拒页"的保留项也基本排除：solve 本体的产物也一样。
+- 与 Colab 机房 IP 那轮（仅 `_px3` 200 被忽略）略有差异：住宅出口下 `_px3` 会让请求 403，原因未查。未验证：这是否因 solve 的 HeadlessChrome 在 zillow 页被判 bot 而 `_px3` 带 bot 分数（推测，没测）。
+- 未验证：UA/TLS 严格对齐（curl_cffi 最高 chrome154，solve 是 Chrome 159）；只跑一轮，未重复；solve 页面本身是否被 PX 判 denied 没抓页面确认。
+- 总体：收编建议不变，zillow 对干净住宅 IP 裸请求放行，`_px3` 无增益，且不要在带 `_px3` 的请求上附加。
