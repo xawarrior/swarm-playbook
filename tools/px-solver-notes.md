@@ -281,3 +281,39 @@
 ### 未验证项
 - 第二个美国住宅 provider 重测同一矩阵（区分"此 IP 被标" vs "免费住宅段被标"）。
 - 干净出口下"真浏览器 vs 纯算法票"谁够：本轮无法测（出口先被否决）。
+
+## 复测第三轮：双美国住宅出口对打（2026-12-09 21:43-21:48 +08，US Verizon FiOS 住宅 98.115.41.228 Havertown PA，URnetwork 钉 provider acct5 粘性槽（第二个独立出口），全程 13 次 ipify（含浏览器内 1 次）A=B 全部一致；repo HEAD 74dc446，PerimeterX_RE HEAD ef76688）
+
+**一句话结论：第二个独立美国住宅出口（不同 ISP、不同州、不同账号槽）逐点复现第一轮（Windstream 51.194.52.150）的全部结果：totalwine 裸/带票均 403 PX captcha 5745B，字节对照只差 uuid，带票页 _pxUuid 就是所铸票的 uuid；iFood 被 CF Just-a-moment 403 挡死且 45s 不自解，GraphQL fetch 网络层失败，带票零增益。两个出口结果一致 → "这个 IP 被标"被排除，"免费住宅段被 PX/CF 信誉库标记"成立（免费路线内可收束的范围）。严格说区分不了"URnetwork 全池被标"与"一切免费住宅段被标"，但对免费路线工程结论相同：免费美国住宅出口作为一类不可用。**
+
+### 方法（与第二轮完全同矩阵）
+- patchright 1.64.4（Python），Chromium 156 headed（xvfb-run），viewport 1366x900，locale en-US；浏览器启动代理 = respool-us2.conf 的钉住 provider。
+- 出口：Verizon（AS701）FiOS，Havertown PA；与第一轮 Windstream Ashburn VA 不同 ISP 不同州；conf 标注判净 100，hosting/proxy/mobile 全 false。
+- ipify 验证：开测 5 连 + 浏览器内访问 1 次 + 每实验步骤前后 + 收尾 2 连，13 次全部 98.115.41.228（直连对照 = 沙箱机房 35.81.169.228）。
+- 票：mint.js 调 PerimeterX_RE stample 原链（totalwine _px2 3-POST，ifood _px3 2-POST），HTTPS_PROXY 同出口；铸前/铸后 ipify 一致。
+- 纪律：totalwine 显式请求 6 次（3 POST 铸票 + 3 GET），iFood 9 次（2 POST 铸票 + 5 GET + 2 GraphQL fetch），均 ≤15；站间 45s；挑战页只记录不点击。
+
+### 逐条对照（旧 = 第一/二轮 US Windstream 51.194.52.150，21:17-21:36）
+
+| 检查项 | 旧（Windstream VA） | 第三轮（Verizon PA） | 变化 |
+|---|---|---|---|
+| ipify A=B | 8/8 51.194.52.150 | 13/13 98.115.41.228 | 无（各自全程稳定） |
+| totalwine 真浏览器裸搜索页 | 403 PX captcha 5745B | 403 PX captcha 5745B（px-captcha ×4） | 无（同尺寸同页型） |
+| totalwine 铸票 | 3-POST 全 200，ttl=330，seq2 beacon 200 | 同（uuid c7c9ad30-f3d6-…，beacon 200，_px2 eyJ 格式 236 字符） | 无 |
+| totalwine 带票搜索页（_px2+_pxvid+_pxcts） | 403 5745B；与裸访问 diff 仅 12 行 uuid；页内 _pxUuid=票 uuid | 403 5745B；与裸访问 diff 仅 12 行（_pxUuid + 两条 captcha.js URL）；页内 _pxUuid=票 uuid c7c9ad30 | 无（逐点复现） |
+| totalwine 真浏览器裸首页 | 403 5868B | 403 5745B | 页型变体差异，判定相同（首请求即拦） |
+| iFood 裸首页 | 403 CF "Just a moment..." 5962B | 403 CF "Just a moment..." 5974B | 无（变体字节差） |
+| iFood 等 45s（不点）重载 | 403 Just-a-moment 45207B（挑战 bootstrap 变大） | 403 Just-a-moment 5974B（同尺寸） | 变体差异，判定相同（45s 不自解） |
+| iFood 跨域 GraphQL（浏览器 fetch，credentials:include） | FETCH-ERR（挑战源下网络层失败） | Failed to fetch（同形态） | 无 |
+| iFood 带票（_px3+_pxvid+_pxcts）同流程 | CF 挑战不退，GraphQL 不可观测 | 同（首页 5972B / 重载 5973B，fetch 仍败） | 无 |
+
+### 判定（诚实记录：免费住宅段被判死，免费路线内）
+- **"这个 IP 被标"假设排除**：两个互相独立的美国住宅出口（不同 ISP、不同州、URnetwork 不同账号槽）产出逐点相同的结果，单 IP 因素解释不了。
+- **"免费住宅段被标"成立（本实验可收束范围内）**：免费住宅出口作为一类，即使 ASN 判净 100 + 真浏览器 + 有效算法票 + 同出口会话一致，PX/CF 边缘都在首请求弹挑战。与 PerimeterX_RE 作者 10/10 用 BrightData 付费住宅互为对照：差距在 IP 信誉库的付费/免费分桶，不在国家、住宅属性、浏览器或票算法。
+- **边界（诚实）**：两个样本都来自 URnetwork 免费 guest 池（不同 provider 槽）。本实验区分了"单 IP 被标" vs "池/段级被标"，但不能区分"URnetwork 全池被标"与"一切免费住宅段被标"；对"免费路线能否过严档 PX"这个工程问题答案相同：不能。收束后一问题需付费住宅或第三家免费源，均超免费路线。
+- **三轮合订的免费路线终局**：严档（totalwine）= IP 信誉一票否决，票的内容不被读取（边缘认得 uuid 仍弹 captcha，gotcha #15 第三次复现）；宽档（iFood）= CF 信誉层在 PX 之前挡死，cookie 增益不可观察。免费路线内（URnetwork 住宅 + 纯算法票 + 真浏览器）两档均不可过。剩余路径只有付费住宅出口（花钱，先停）。
+- 证据：本轮原始响应体在任务沙箱 /home/sandbox/out/（tw_bare/tw_ticket/tw_home/ifood_bare1-2/ifood_ticket1-2.html + 两张票的 JSON）。
+
+### 未验证项
+- 付费美国住宅（BrightData 级）下同一矩阵："付费/免费分桶"假说的正向半边未验。
+- CF 对 iFood 重载页型差异（旧轮 45207B vs 本轮 5974B）的触发条件未查，不影响判定。
