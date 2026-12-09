@@ -51,6 +51,10 @@ const saveState = () => { try { fs.writeFileSync(STATE, JSON.stringify({ jar: [.
 const updateJar = (sc) => { for (const c of [].concat(sc || [])) { const m = /^([^=;]+)=([^;]*)/.exec(c); if (m) { const pm = /(?:^|;)\s*[Pp]ath=([^;]*)/.exec(c); jar.set(m[1].trim(), { v: m[2], path: pm ? pm[1] : '/' }); } } };
 const cookieHeader = (url) => { let p = '/'; try { p = new URL(url).pathname; } catch {} return [...jar.entries()].filter(([k, o]) => p.startsWith(o.path)).map(([k, o]) => `${k}=${o.v}`).join('; '); };
 const cookieHeaderLegacy = () => [...jar.entries()].map(([k, o]) => `${k}=${o.v ?? o}`).join('; ');
+const KLANG = (process.env.KLANG || 'us').toLowerCase();
+const LANG_TAG = KLANG === 'au' ? 'en-AU' : 'en-US';
+const LANG_LANGS = [LANG_TAG, 'en'];
+const LANG_HDR = KLANG === 'au' ? 'en-AU,en;q=0.9' : 'en-US,en;q=0.9';
 const nativeStr = (n) => `function ${n}() { [native code] }`;
 const MASKREG = [];
 // 宿主域 toString 补丁: 注入沙箱的宿主函数, 其 __proto__ 链指向宿主 Function.prototype,
@@ -165,7 +169,8 @@ try {
   try { Object.defineProperty(hd, 'innerWidth', { value: 1366, configurable: true }); Object.defineProperty(hd, 'innerHeight', { value: 900, configurable: true }); Object.defineProperty(hd, 'outerWidth', { value: 1374, configurable: true }); Object.defineProperty(hd, 'outerHeight', { value: 985, configurable: true }); } catch {}
   Object.defineProperty(hd.navigator, 'platform', { value: 'Linux x86_64', configurable: true });
   Object.defineProperty(hd.navigator, 'hardwareConcurrency', { value: 1, configurable: true });
-  Object.defineProperty(hd.navigator, 'languages', { value: ['en-US', 'en'], configurable: true });
+  Object.defineProperty(hd.navigator, 'languages', { value: LANG_LANGS, configurable: true });
+  try { Object.defineProperty(hd.navigator, 'language', { value: LANG_TAG, configurable: true }); } catch (e) {}
   Object.defineProperty(hd.navigator, 'deviceMemory', { value: 1, configurable: true });
 } catch {}
 const glStub = new Proxy({}, { get: (t, p) => {
@@ -838,7 +843,7 @@ if (REAL && process.env.KSTEP === 'nav') {
   const nav = await forwardReal('GET', process.env.KNAVPATH || TARGET, {
     ...(__navCt ? { 'x-kpsdk-ct': __navCt } : {}),
     'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,*/*;q=0.8',
-    'accept-language': 'en-US,en;q=0.9',
+    'accept-language': LANG_HDR,
     'sec-ch-ua': '"Not-A.Brand";v="99", "Google Chrome";v="157", "Chromium";v="157"',
     'sec-ch-ua-mobile': '?0', 'sec-ch-ua-platform': '"Linux"',
     'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'same-origin',

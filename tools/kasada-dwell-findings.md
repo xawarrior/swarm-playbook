@@ -344,3 +344,9 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 对 Kasada 线的含义: 出口类型是分水岭。我们 72/121 载荷一致仍被判, 出口维解释力上调。
 - 对 realestate 的现成对照: **rb1 本身就是云浏览器 + 住宅出口 + 真 Chrome 的一次实弹** (拿到 184KB 真页面, 429 带 662-674B 挑战体, /tl 200, 之后换页再挑战) — 即"住宅 + 真浏览器"能拿到挑战并正常走完, 而我们合成会话在同站拿 0B 判。这条把"出口/真浏览器"与"载荷"分开了: 载荷修到 72/121 不解决问题, 出口+真浏览器一次就过。
 - bootbarn (PX): fire #2 路线应重估 — 云浏览器真浏览器 + 住宅出口可能直接可用, 合成路径降为备选。
+
+## batch15: KLANG (语言环境) 支持 + AU 对照组就绪
+- 新增 KLANG 环境变量: `KLANG=au` → navigator.language/languages = en-AU, Accept-Language = "en-AU,en;q=0.9"; 默认 en-US。供 fr20 地理一致性"三件套"用 (AU 出口 + Australia/Melbourne 时区 + en-AU)。
+- 验证: KLANG=au TZ=Australia/Melbourne 离线跑 nvg 显示 tz="Australian Eastern Daylight Time" to=-660; 离线 67同/54异 (vs 马来西亚基线 72/49, 差异集中在 TZ 耦合字段 sas/nvg/tzt/cil/dfp/lsr/tn/stc/mrs/ddt3/tm — 符合预期, 实弹 TZ 应随出口)。
+- 槽位存活核验 (07:47 实测 ipify): acct4 = 74.38.13.14 (US Frontier WV) ✓ / acct3 = 116.91.213.251 (AU Starlink Melbourne) ✓ / acct0 = 123.50.143.176 (AU Swoop Canberra) ✓。acct4 仍在旧 conf (respool-pinned-slots-4ea281a1.conf), acct3/acct0 在新 conf (respool-au-db026b55.conf) — 注意 acct3 编号在新旧 conf 里指向不同国家, 取 URL 必须按文件取。
+- 实弹计划: fr19 = acct4 US (TZ=America/New_York, KLANG 默认) → fr20 = acct3 AU (TZ=Australia/Melbourne, KLANG=au)。判据: 429 带体 (659-674B) vs 429 0B; 判决一致则地理假设降权回行为墙, fr20 翻绿则结构性发现。
