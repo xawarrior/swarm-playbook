@@ -39,3 +39,11 @@ c) 逆 cdndex 上报体编码（ips.js codec），直读传感器自评。
 - JS 栈显示跳板调用链全过 ips.js:5:116 的 w()（VM 蹦床），无法直接定位上游；下一步在守卫里 dump n 的自身键（VM PC/寄存器）追上游压栈者。
 - MISSING 收敛到：Crypto(4)/GestureEvent(1)/shouldAutoSolveCaptcha(2)/safari(1)/happy-dom 内部件——Crypto 构造器和 GestureEvent 待补；safari 在 Chrome 下本就 undefined（正确不补）。
 - 待办：①补 Crypto+GestureEvent stub；②n 键 dump 追 null 上游；③20 分钟驻留复核（修复后首轮）。
+
+## 2026-12-10 00:35 灵光 A1-A8 收口报告的镜像校准（intel/lingguang-a1-a8-final-2026-12-10.md）
+
+灵光全线打穿其目标（合成会话 200+23749B 与真会话逐字节一致），A8 纠偏是核心贡献：
+**他们目标上真浏览器多出口对照显示会话标记全程不翻转——"提交后看翻转"验收标准本身失真，服务端 201 接受已是终态。**
+与我们 Kasada 模型成镜像：同一"受理"动作，灵光目标=终态放行，Kasada realestate=非终态（驻留才翻绿），PX v9 bootbarn=do:null 遥测受理。
+**规程吸收：任何厂商的验收判据必须先从真浏览器基线校准（多出口对照），禁止拿假设当判据。** 我们三条线的现行判据均有真浏览器基线支撑（Kasada: 原生~10min自过观测; PX: 真浏览器 do 字段与 cookie 下发形态; DD: t=fe/bv 双门实锤），继续保持。
+另可借：灵光的"参考实现动态加载当前脚本、参数运行时提取自动跟随轮换"——我们 PX 字典的 build 跟随机制同思路（per-bundle 重 roll 已实锤）。
