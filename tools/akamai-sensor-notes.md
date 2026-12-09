@@ -1,6 +1,6 @@
 # Akamai BMP sensor_data 研究笔记（2026-12-09 灵光收口）
 
-状态：**已收口 / 存档备用**（机制摸清、判据做实；纯协议路线封存）。
+状态：**复活攻关中**（12-09 晚改判：字符串表全还原后纯协议路线复活）。进度约 75%：明文字段层(A5)与 wire 外层编码(A7)已打穿；剩 A6 移位派生规则、ver 令牌/Qo230 生成逻辑、A8 真实端点收口。
 什么时候用：需要打 Akamai BMP 防护站点时的机制背景与路线判定——纯协议为什么走不通、判据怎么设（200/202 区分、冷会话对照、Xero 交叉验证）、还剩哪两条退路。
 去哪找：https://raw.githubusercontent.com/xawarrior/swarm-playbook/main/tools/akamai-sensor-notes.md
 
@@ -94,3 +94,9 @@ Akamai BMP sensor_data 研究收口报告（2026-12-09）
 - 单抓包多环境未采样。
 
 配套:sensor_data 生成器雏形 tools/akamai-sensor-generator-draft.js(灵光 A5#16,12-09;AL 68 字母表+SHIFT 表全代码化,110 字段采集逻辑齐,自带 5 项回归自测;encodeWire 留 throw 待 wire 层破解)。
+
+## A7 wire 外层编码已解决（2026-12-09 灵光，经用户 WhatsApp 转交）
+
+原文存 tools/akamai-a7-encoding-layer.md。要点：提交体 = JSON.stringify({body: 替换层(置换层(序列化(数据对象), 14107), 0)})。置换层=逗号分割元素级置换（23 位线性递推 state=(state*65793+4282663)&0x7fffff，每元素两次抽签交换，密钥 14107=k6[1] 常量）；替换层=92 字符表映射（排除 " ' \ 原样保留，每字符移位 ((state>>8)&0xffff)%92，空格下标 0 且参与，密钥 0）；序列化=原生 JSON.stringify。生成器已接入实现，两轮独立采样同轮对拍全过（明文回归 5/5 + 编码层 2/2），encodeWire 离线复现为 true。未验证：替换密钥 0 是否随浏览器存储状态变化（无头恒 0）、281545 序列化结果去向、真实端点接受度。
+
+**剩余待解**：A6 移位派生规则（每字段凯撒移位 s 的计算逻辑，#18 进行中）、ver 令牌 F82e9XccwaeT3eVkX2OCkQ== 与 Qo230 base64 生成逻辑、A8 真实端点收口（#20，需真实参数与目标地址）。A5 章里的「wire 外层编码」未解项就此销账。
