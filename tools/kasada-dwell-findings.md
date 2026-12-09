@@ -63,3 +63,13 @@ c) 逆 cdndex 上报体编码（ips.js codec），直读传感器自评。
   已交 /tl 的会话不再重发挑战页，空体=继续等）。正确协议：/tl 受理 → 真实 T+10min → nav 探测。
 - ips.js 已轮换：811844B（原 803197B），/tl 载荷 27010B（原 26994B）。
 - harness 当前直连沙箱 IP（impit 无 proxy）——IP 质量是未控变量，翻绿不翻先别怪传感器。
+
+## 2026-12-10 01:04 真浏览器流程重读：dwell 不是干等，是反复导航
+
+真 HAR（samples/kasada/real-browser-2026-12-09）25 条全量重读：
+/buy 429(667B) → ips.js(804372B) → /tl 200 → 29s 后 /rent 429(669B) → 新 ips.js(830044B，逐请求生成!) → /tl#2 200。
+**真实流程=每次导航都吃新挑战+跑新传感器+交新 /tl；驻留=会话随多次导航累积干净 /tl。**
+我们"一发 /tl 后干等"的协议不模仿任何真实用户。且真浏览器二次导航拿到的是 669B 挑战体，我们 KSTEP=nav 拿到 429 0B——差异候选：IP（DC vs 住宅）/会话状态/请求头。
+ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传感器必须每轮跑新脚本（不能缓存复跑）。
+下一轮设计：真实流程循环（nav→挑战→新 ips.js→/tl→间隔→再 nav）+ respool 住宅出口全程（KPROXY 已接入 harness，impit proxyUrl）。
+出口验证：acct0 hostport 后随 exit=45.59.236.90 Charter San Diego 住宅（ipinfo 实查，score 100）；URnetwork exit 偶有漫游（目击 159.54.181.57 一闪），每轮起跑前先 curl ipify 记录实际 exit。

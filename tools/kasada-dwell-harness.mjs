@@ -20,7 +20,7 @@ const OUTDIR = '/tmp/kasada-mvp';
 const errors = []; const net = [];
 process.on('uncaughtException', (e) => { errors.push('uncaught: ' + e.message); });
 process.on('unhandledRejection', (e) => { errors.push('unhandledRejection: ' + (e && e.message ? e.message : String(e)).slice(0, 200)); if (process.env.DEBUG_REJ) console.log('[rej]', e && e.stack ? e.stack.slice(0, 800) : e); });
-const impit = new Impit({ browser: 'chrome', ignoreTlsErrors: true });
+const impit = new Impit({ browser: 'chrome', ignoreTlsErrors: true, ...(process.env.KPROXY ? { proxyUrl: process.env.KPROXY } : {}) });
 const STATE = '/tmp/kasada-mvp/loop-state.json';
 const jar = new Map();
 try { const st = JSON.parse(fs.readFileSync(STATE, 'utf8')); for (const [k, v] of st.jar) jar.set(k, v); console.log('[state] jar loaded:', jar.size, 'cookies'); } catch {}
