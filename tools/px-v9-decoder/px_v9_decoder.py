@@ -6,10 +6,10 @@ Python stdlib port with v9-specific additions:
 
   1. Capture-file input: feed a dfp-style px-posts.json, a HAR file, or a
      dfp boundary.json directly; no manual payload/uuid extraction.
-  2. Pluggable signal dictionary: hashed signal names ("HwFlBVpqYTI=") are
-     mapped to semantic names via an external data file
-     (format "px-signal-dictionary/1", see dictionary/FORMAT.md). Nothing is
-     hardcoded; when the SDK ships a new bundle you swap the dictionary file.
+  2. Pluggable signal dictionary: hashed signal names ("bRdXEyt6XiQ=") are
+     mapped to semantic names via an external data file in the dictionary
+     track's format (tools/px-v9-dictionary/, see dictionary/FORMAT.md).
+     Nothing is hardcoded; a new bundle means a new dictionary file.
   3. Clean named JSON output with honest decode-completeness reporting
      (v9 shuffle-key derivation is unsolved, so long payloads garble after a
      prefix - the tool says exactly where instead of hiding it).
@@ -31,7 +31,10 @@ UUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
     r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 )
-DICT_FORMAT = "px-signal-dictionary/1"
+# Canonical dictionary format: owned by the dictionary track
+# (tools/px-v9-dictionary/, see its README). A JSON object with appId/bundle
+# metadata and an "entries" list of {hash, meaning, evidence, ...}.
+DICT_FORMAT = "px-v9-dictionary/entries"
 
 
 # ---------------------------------------------------------------- transport
@@ -128,16 +131,22 @@ def parse_ob_commands(decoded):
 # -------------------------------------------------------------- dictionary
 
 def load_dictionary(path):
-    """Load a px-signal-dictionary/1 file. Returns (signals_map, meta)."""
+    """Load a dictionary-track file (tools/px-v9-dictionary/ format:
+    top-level appId/bundle metadata + entries list of {hash, meaning, ...}).
+    Returns (signals_map, meta) where signals_map is hash -> {"name": meaning}."""
     with open(path, encoding="utf-8") as f:
         doc = json.load(f)
-    fmt = doc.get("format")
-    if fmt != DICT_FORMAT:
+    entries = doc.get("entries")
+    if not isinstance(entries, list):
         raise SystemExit(
-            f"dictionary {path}: expected format {DICT_FORMAT!r}, got {fmt!r} "
-            "(see tools/px-v9-decoder/dictionary/FORMAT.md)")
-    signals = doc.get("signals", {})
-    return signals, doc.get("meta", {})
+            f"dictionary {path}: expected the px-v9-dictionary format with an "
+            "'entries' list (see tools/px-v9-dictionary/README.md)")
+    signals = {}
+    for e in entries:
+        if isinstance(e, dict) and e.get("hash"):
+            signals[e["hash"]] = {"name": e.get("meaning")}
+    meta = {k: v for k, v in doc.items() if k != "entries"}
+    return signals, meta
 
 
 def _signal_name(signals, hashed):
@@ -369,9 +378,18 @@ def process_decoded(text_or_raw, signals):
 # ----------------------------------------------------------------- inputs
 
 def _form_params(post_data):
+    """Split a form body without '+' -> space decoding: PX payloads contain
+    literal '+' (base64 alphabet) and are NOT urlencoded. Verified on the dfp
+    bootbarn capture: treating '+' as space corrupts the payload ~282 bytes in."""
     if not isinstance(post_data, str):
         return {}
-    return dict(urllib.parse.parse_qsl(post_data, keep_blank_values=True))
+    params = {}
+    for pair in post_data.split("&"):
+        if not pair:
+            continue
+        name, _, value = pair.partition("=")
+        params[urllib.parse.unquote(name)] = urllib.parse.unquote(value)
+    return params
 
 
 def iter_capture_requests(doc):
@@ -400,22 +418,20 @@ def iter_capture_requests(doc):
 # ------------------------------------------------------------------ output
 
 def emit_skeleton(observed_hashes, source, out_path):
+    """Write unmapped hashes as a dictionary-track-format skeleton:
+    entries with meaning=null for the dictionary track to fill."""
     doc = {
-        "format": DICT_FORMAT,
-        "meta": {
-            "site": None,
-            "appId": None,
-            "bundleSha256": None,
-            "releaseDate": None,
-            "generatedAt": None,
-            "source": f"px-v9-decoder --emit-skeleton from {source}; "
-                      "names to be filled by the dictionary track "
-                      "(tools/px-v9-dictionary/)",
-        },
-        "stats": {"total": len(observed_hashes), "mapped": 0},
-        "signals": {h: {"name": None, "category": None, "confidence": None,
-                        "samples": [], "notes": None}
-                    for h in sorted(observed_hashes)},
+        "appId": None,
+        "bundle": None,
+        "bundleSha256": None,
+        "captureSource": source,
+        "note": "px-v9-decoder --emit-skeleton: hashes observed in decodes "
+                "that the loaded dictionary did not map; meanings to be "
+                "filled by the dictionary track (tools/px-v9-dictionary/)",
+        "total": len(observed_hashes),
+        "entries": [{"hash": h, "meaning": None, "evidence": None,
+                     "observedValue": None, "note": None}
+                    for h in sorted(observed_hashes)],
     }
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=2, ensure_ascii=False)
@@ -584,8 +600,8 @@ def _dict_info(dpath, dmeta, signals):
         return {"loaded": False,
                 "note": "no --dict given; signal names stay hashed"}
     return {"loaded": True, "path": dpath, "format": DICT_FORMAT,
-            "meta": dmeta, "signals": len(signals),
-            "namedSignals": sum(1 for v in signals.values()
+            "meta": dmeta, "entries": len(signals),
+            "namedEntries": sum(1 for v in signals.values()
                                 if isinstance(v, dict) and v.get("name"))}
 
 
