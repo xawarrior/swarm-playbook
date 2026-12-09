@@ -1,0 +1,71 @@
+{
+ "format": "px-v9-templates/v1",
+ "note": "字段名用语义名，和 px-v9-dictionary 的 meaning 对齐。每个模板标注来源；编造值一律标 合成未验证。",
+ "observedAnchor": {
+  "source": "dfp-redteam-human-px artifacts/boundary.json entry #1 (2026-10-31)",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/148.0.7778.96 Safari/537.36",
+  "platform": "Linux x86_64",
+  "connection": {"effectiveType": "4g", "rtt": 0},
+  "releaseDate": "v9.0.4-2026-09-29T21:22Z",
+  "warning": "这是 dfp 采集机（HeadlessChrome），只作版本号锚点（Chrome 148.0.7778.96 真实存在），不要当模板用：HeadlessChrome 字样是自动化明牌。"
+ },
+ "templates": [
+  {
+   "id": "windows-chrome-148",
+   "label": "Windows 10/11 x64, Chrome 148",
+   "source": "UA 格式：Google 官方 UA 文档惯例（桌面 Chrome 版本号写 148.0.0.0）；构建号 148 系来自真实样本锚点",
+   "verified": "格式公开文档级；整组搭配 合成未验证",
+   "values": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36",
+    "navigator.platform": "Win32",
+    "screen": {"width": 1920, "height": 1080, "availWidth": 1920, "availHeight": 1032, "colorDepth": 24, "pixelDepth": 24, "devicePixelRatio": 1},
+    "timezoneOffsetMinutes": -480,
+    "timezoneName": "Asia/Shanghai",
+    "languages": ["zh-CN", "zh", "en"],
+    "hardwareConcurrency": 8,
+    "deviceMemory": 8,
+    "maxTouchPoints": 0,
+    "connection": {"effectiveType": "4g", "rtt": 50},
+    "vendor": "Google Inc."
+   }
+  },
+  {
+   "id": "mac-chrome-148",
+   "label": "macOS (Intel 10.15.7 UA 冻结值), Chrome 148",
+   "source": "UA 格式：Google 官方惯例（macOS UA 版本冻结在 10_15_7）；构建号 148 系来自真实样本锚点",
+   "verified": "格式公开文档级；整组搭配 合成未验证",
+   "values": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36",
+    "navigator.platform": "MacIntel",
+    "screen": {"width": 1512, "height": 982, "availWidth": 1512, "availHeight": 944, "colorDepth": 24, "pixelDepth": 24, "devicePixelRatio": 2},
+    "timezoneOffsetMinutes": -480,
+    "timezoneName": "Asia/Shanghai",
+    "languages": ["zh-CN", "zh", "en"],
+    "hardwareConcurrency": 8,
+    "deviceMemory": 8,
+    "maxTouchPoints": 0,
+    "connection": {"effectiveType": "4g", "rtt": 50},
+    "vendor": "Google Inc."
+   }
+  },
+  {
+   "id": "android-chrome-148",
+   "label": "Android 15 (Pixel 8 档), Chrome 148",
+   "source": "UA 格式：Google 官方 Android UA 惯例；构建号 148.0.7778.96 = dfp 真实样本观测值",
+   "verified": "构建号真实样本级；机型搭配 合成未验证",
+   "values": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.7778.96 Mobile Safari/537.36",
+    "navigator.platform": "Linux armv8l",
+    "screen": {"width": 412, "height": 915, "availWidth": 412, "availHeight": 915, "colorDepth": 24, "pixelDepth": 24, "devicePixelRatio": 2.625},
+    "timezoneOffsetMinutes": -480,
+    "timezoneName": "Asia/Shanghai",
+    "languages": ["zh-CN", "zh"],
+    "hardwareConcurrency": 8,
+    "deviceMemory": 8,
+    "maxTouchPoints": 5,
+    "connection": {"effectiveType": "4g", "rtt": 100},
+    "vendor": "Google Inc."
+   }
+  }
+ ]
+}
