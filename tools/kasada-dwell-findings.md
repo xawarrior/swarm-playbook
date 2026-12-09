@@ -258,3 +258,16 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 流: 挑战→ips→/tl POST 200 ct! 受理 (jar x5: Country,reauid,KFC,KP_UIDz-ssn,KP_UIDz)→intervals:1→nav GET /buy → 429 0B 会话判。
 - 与 fr17 判决相同。fif/uad/ownKeys 键面罐头全到位后判决未动 → 会话判不靠静态指纹, 指向行为墙 (cpl 事件/tm 定时器 delta/ddt2/wgt WebGL 扩展数 k=78 vs 21/ddt3 驻留 72300 vs 40665)。
 - 主代理 miss 路径仪器化已加 (KDBG2 → /tmp/main-reads.log), 下轮抓 ifw/wpp.a 真实读取对象。
+
+## 验收标准校准 (rb1 HAR 全量时序分析, 响应灵光 Akamai 纠偏)
+真浏览器 (rb1) 在 realestate 的真实状态码序列:
+1. 14:58:32 GET /buy → 184817B 真页面 (暖会话直出 200 级)
+2. 14:59:38 GET /buy → 429 667B 挑战体 + x-kpsdk-ct (冷导航重挑战)
+3. 14:59:47 ips.js 804KB → 200; 14:59:51 POST /tl → 200
+4. **15:00:07 GET /rent → 429 669B 挑战体** (过 /tl 后换页仍被重挑战!) → ips+/tl 再来一轮
+结论 (判读矩阵 v2):
+- /tl 200 ct = 受理, 非放行 (不变)
+- 干净会话换页导航 = 429 **带 667B 挑战体 + ct 头** (Kasada 按页重挑战, 真浏览器也如此) — 这是我们的通过信号
+- 429 **0B 无 ct** = 会话判 (挑战被压制) — 真浏览器全程未见
+- 导航 200 = 暖会话直出
+- 纠偏: 我们曾隐含期待 "nav 200 = 过"; 正确目标 = nav 429 带挑战体 (或暖 200)。灵光式失真不适用于 0B 判读, 但适用于成功定义。
