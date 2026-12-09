@@ -292,3 +292,16 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 仪器: KDBG3 = vm toString 调用日志 (/tmp/tostring.log)。NONFN 调用 (Number/Navigator/EventTarget/Object/Array) 是传感器反篡改探针的预期形态 (真 Chrome 也抛), 不是缺陷。
 - 挂起: tm 时钟架构改造 (timeshift 实钟xSP → tm 探针全 0; 需虚拟钟平滑推进), sbi/ofc 探针目标定位, ldm2/ird 位语义, fsc 引擎错误消息内嵌源码不可罐。
 - 离线: 72同/49异。
+
+## batch13 (off64-off72): cdndex 转发放开 + tm/ldm2 阴性结果集
+**cdndex /error 转发已放开** (父批准): isSensorUrl 去掉 cdndex 排除; 新增行为面信号行 `CDNDEX: SENT-OK|SENT-FAIL|ATTEMPTED-NOT-SENT|NO-ATTEMPT | attempts=N forwarded=M statuses=[...]`。离线 (REAL=0) 显示 ATTEMPTED-NOT-SENT (传感器确实尝试发 2 次), 实弹将验证到达状态码。回滚点: 恢复 isSensorUrl 的 `&& !/cdndex/`。
+**tm 归零排查 (全部阴性, 排除法记录)**:
+- 非 timeshift 假象: KSPEED=1 (真实时钟) 下 tm 仍全 0。
+- 非 rAF: 我们 rAF 包装确有回调 (8s 内 10-11 次, 虚拟 delta 40-70ms), tm 不动。
+- 非 document.timeline / MessageChannel / scheduler.postTask: 三者我们原本全缺 (undefined), 补桩后 tm 仍全 0。
+- tm 真值形态: {n:0, s:2.7783203125, w1:8.330078125, w2:16.66015625} — 三值均为 k/1024 (2845/8530/17060), 比值 ~1:3:6, 疑似 1024 样本均值 (即 1000/360, 1000/120, 1000/60 ms)。我方全 0 说明采样路径整段未执行, 而非测得 0。
+- 结论: tm 探针依赖某个我们仍缺的测量面 (候选: PerformanceObserver 条目 / performance.getEntriesByType 资源条目 / event.timeStamp 流 / worker 时钟)。下一轮用 PerformanceObserver + getEntries 罐头试。
+**ddt3 = 真实驻留时长**: KSPEED=1 下 79307 vs 真值 72300 (接近); KSPEED=20 下 16009 — 时间压缩会污染 ddt3, 离线对 ddt3 必须 KSPEED=1。
+**ldm2/ird 定位进展**: 在 vm 内包 Function.prototype.call/apply 记录 (KDBG5) — 传感器 17/35 探针**不走 call/apply**, 只对 toString 有 110 次调用 (反篡改探针: number/Number/Object/Array/EventTarget 非函数接收者)。所以 ird (真值全 1, 我们 6/17) 与 ldm2 (真值 3 个 1, 我们 27 个) 是**未绑定/异接收者直接调用**型探针 — 修法应是把桩函数改成"接收者不对就抛 Illegal invocation"的非箭头函数, 而非包 call/apply。
+**环境补桩 (保留)**: MessageChannel (Node 原生), scheduler (postTask/yield), document.timeline (currentTime 随 Date 推进) — 真 Chrome 都有, 我们原本缺。
+离线基线: 72同/49异。

@@ -8,6 +8,29 @@ import { Window } from 'happy-dom';
 import { Impit } from 'impit';
 import crypto from 'node:crypto';
 import { CompressionStream as NodeCS, DecompressionStream as NodeDCS } from 'node:stream/web';
+const IRD_SRC = [
+  '(function(){',
+  'var mm = globalThis.__maskmap;',
+  'function tag(v){ try { if (v === undefined) return "undef"; if (v === null) return "null"; if (typeof v !== "object" && typeof v !== "function") return typeof v; var s = Object.prototype.toString.call(v); return s.slice(8, -1); } catch(e) { return "?"; } }',
+  'function log(kind, fn, thisArg){ try { if (!mm || !mm.has(fn)) return; var n = fn.name || "?"; if (globalThis.__irdlog) globalThis.__irdlog(kind + " " + n + " this=" + tag(thisArg)); } catch(e) {} }',
+  'var oc = Function.prototype.call;',
+  'var oa = Function.prototype.apply;',
+  'var pc = function call(thisArg){ var a = []; for (var i = 1; i < arguments.length; i++) a.push(arguments[i]); log("call", this, thisArg); return Reflect.apply(oc, this, [thisArg].concat(a)); };',
+  'var pa = function apply(thisArg, args){ log("apply", this, thisArg); return Reflect.apply(oa, this, [thisArg, args]); };',
+  'Function.prototype.call = pc; Function.prototype.apply = pa;',
+  'try { mm.set(pc, "function call() { [native code] }"); mm.set(pa, "function apply() { [native code] }"); } catch(e) {}',
+  '})()'
+].join('\n');
+const INSTR_SRC = [
+  '(function(){',
+  'var rp = performance.now.bind(performance); var pn = 0; var vals = [];',
+  'performance.now = function () { pn++; if (vals.length < 400) vals.push(rp()); return rp(); };',
+  'var rdn = Date.now.bind(Date); var dn = 0; var dvals = [];',
+  'Date.now = function () { dn++; if (dvals.length < 400) dvals.push(rdn()); return rdn(); };',
+  'globalThis.__tdump = function () { return { pn: pn, dn: dn, vals: vals, dvals: dvals }; };',
+  '})()'
+].join('\n');
+
 
 const REAL = !!process.env.REAL;
 const GARBAGE_CD = process.argv.includes('--garbage-cd');
@@ -174,7 +197,8 @@ function respHeadersFor(url) {
   return TL_FAKE;
 }
 const TRACE_BODY = 'fl=abc123\nh=cloudflare.com\nip=203.0.113.10\nts=' + (nowMs/1000) + '\nvisit_scheme=https\nuag=' + UA + '\ncolo=SYD\nsliver=none\nhttp=http/2\nloc=AU\ntls=TLSv1.3\nsni=plaintext\nwarp=off\ngateway=off\nrbi=off\nkex=X25519\n';
-const isSensorUrl = (u) => /^https?:|^\/149e9513|\/149e9513/.test(String(u)) && !/cdndex/.test(String(u));
+// [batch13] cdndex /error 放开转发 (父批准: 真浏览器实发; "该发未发"=行为差异, 可逆)
+const isSensorUrl = (u) => /^https?:|\/149e9513|\/149e9513/.test(String(u));
 const absUrl = (u) => (String(u).startsWith('http') ? String(u) : ORIGIN + String(u));
 
 const recordFetch = (input, init = {}) => {
@@ -296,6 +320,11 @@ try {
     }
   }
 } catch (e) { errors.push('iframehook: ' + e.message); }
+try {
+  const tl = { currentTime: 0, _t0: Date.now() };
+  Object.defineProperty(ctxTarget.document, 'timeline', { configurable: true, get() { try { tl.currentTime = Date.now() - tl._t0; } catch {} return tl; } });
+  if (!('currentTime' in tl) || tl.currentTime === undefined) tl.currentTime = 0;
+} catch (e) { errors.push('timeline: ' + e.message); }
 try { const s = origCreate('script'); s.src = pageUrl; Object.defineProperty(hd.document, 'currentScript', { get: () => s, configurable: true }); } catch {} // 不插 head: 基线 dhl=0 (探针时 head 无元素)
 
 // [a线] null 返回打点：哪个 DOM/存储 API 回了 null
@@ -622,7 +651,8 @@ const fastClearInterval = (id) => clearInterval(id);
 class OffscreenCanvasStub { constructor(w, h) { this.width = w; this.height = h; } getContext(k) { return /webgl/i.test(String(k)) ? glStub : ctx2d; } transferToImageBitmap() { return {}; } convertToBlob() { return Promise.resolve(new (ctxTarget.Blob || Object)()); } }
 regMask(OffscreenCanvasStub, 'function OffscreenCanvas() { [native code] }');
 globalThis.__OCSTUB = OffscreenCanvasStub;
-const overrides = { OffscreenCanvas: OffscreenCanvasStub, fetch: recordFetch, XMLHttpRequest: FakeXHR, setInterval: fakeSetInterval, setTimeout: fastSetTimeout, clearTimeout: fastClearTimeout, clearInterval: fastClearInterval, addEventListener: addEventListenerShim, postMessage: postMessageShim, console: { log() {}, warn() {}, error() {}, info() {}, debug() {} } };
+const __SchedStub = { postTask: mk(function (cb, opts) { return new Promise((res, rej) => { const d = (opts && opts.delay) || 0; setTimeout(() => { try { res(typeof cb === 'function' ? cb() : cb); } catch (e) { rej(e); } }, d); }); }, 'postTask'), yield: mk(function () { return new Promise((r) => setTimeout(r, 0)); }, 'yield'), currentTask: null };
+const overrides = { MessageChannel: globalThis.MessageChannel, scheduler: __SchedStub, OffscreenCanvas: OffscreenCanvasStub, fetch: recordFetch, XMLHttpRequest: FakeXHR, setInterval: fakeSetInterval, setTimeout: fastSetTimeout, clearTimeout: fastClearTimeout, clearInterval: fastClearInterval, addEventListener: addEventListenerShim, postMessage: postMessageShim, console: { log() {}, warn() {}, error() {}, info() {}, debug() {} } };
 mk(addEventListenerShim, 'addEventListener'); mk(postMessageShim, 'postMessage'); mk(fakeSetInterval, 'setInterval'); mk(fastSetTimeout, 'setTimeout'); mk(fastClearTimeout, 'clearTimeout'); mk(fastClearInterval, 'clearInterval');
 let proxyObj;
 const __MAININTR = new Set(['Object','Function','Array','Number','parseFloat','parseInt','Boolean','String','Symbol','BigInt','Promise','Map','Set','WeakMap','WeakSet','Proxy','Reflect','ArrayBuffer','DataView','Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array','Intl','RegExp','Date','Error','Math','JSON','isNaN','isFinite','decodeURI','encodeURI','decodeURIComponent','encodeURIComponent','escape','unescape','eval','undefined','NaN','Infinity']);
@@ -691,6 +721,13 @@ vm.runInContext(`(function(){
 
 
 
+if (process.env.KDBG5) {
+  try {
+    ctxTarget.__irdlog = (m) => { try { fs.appendFileSync('/tmp/ird.log', m + '\n'); } catch {} };
+    vm.runInContext(IRD_SRC, context, { filename: 'ird.js' });
+    console.log('[kdbg5] call/apply instrumentation on');
+  } catch (e) { console.error('!! kdbg5 fail:', e.message); }
+}
 if (SPEED > 1) {
   vm.runInContext(`(function(){ const SP=${SPEED};
     const rn = Date.now.bind(Date); const rp = performance.now.bind(performance);
@@ -706,6 +743,13 @@ if (SPEED > 1) {
   ctxTarget.KPSDK.now = performance.now.bind(performance);
   ctxTarget.KPSDK.start = ctxTarget.KPSDK.now();
   console.log('[timeshift] 时钟加速 x' + SPEED);
+  if (process.env.KDBG4) {
+    try {
+      vm.runInContext(INSTR_SRC, context);
+      setTimeout(function () { try { var d = vm.runInContext('__tdump()', context); fs.writeFileSync('/tmp/tmdump.json', JSON.stringify(d)); } catch (e) { console.error('tdump err', e.message); } }, 5000);
+      console.log('[kdbg4] timing hooks on');
+    } catch (e) { console.error('!! kdbg4 fail:', e.message); }
+  }
   if (process.env.KSTEP === 'debug') {
     const c1 = vm.runInContext('__clockcheck()', context);
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
@@ -721,7 +765,7 @@ try {
   try {
     vm.runInContext(`(function(){
       let __rafId = 1; const __cbs = new Map();
-      globalThis.requestAnimationFrame = function (cb) { const id = __rafId++; const t = setTimeout(() => { __cbs.delete(id); try { cb(performance.now()); } catch (e) {} }, 50 / 3); __cbs.set(id, t); return id; };
+      globalThis.__rafCount = 0; globalThis.__rafTs = []; globalThis.requestAnimationFrame = function (cb) { const id = __rafId++; const t = setTimeout(() => { __cbs.delete(id); globalThis.__rafCount++; if (globalThis.__rafTs.length < 60) globalThis.__rafTs.push(performance.now()); try { cb(performance.now()); } catch (e) {} }, 50 / 3); __cbs.set(id, t); return id; };
       globalThis.cancelAnimationFrame = function (id) { const t = __cbs.get(id); if (t !== undefined) { clearTimeout(t); __cbs.delete(id); } };
     })()`, context);
   } catch (e) { errors.push('raf: ' + e.message); }
@@ -743,6 +787,19 @@ try { fs.writeFileSync(OUTDIR + '/probe-calls-' + (process.env.KROUND || 'x') + 
 try { fs.writeFileSync(OUTDIR + '/errcap-' + (process.env.KROUND || 'x') + '.json', JSON.stringify(globalThis.__errcap || [])); } catch {}
 fs.writeFileSync(OUTDIR + '/chain-net.json', JSON.stringify(net.map((n) => ({ ...n, body: undefined })), null, 2));
 console.log('ERRORS:', errors.length); for (const e of errors.slice(0, 12)) console.log('  -', e);
+// [batch13] 行为面信号: cdndex 报告 该发而未发 / 已发 及到达状态码
+try {
+  const cdAttempt = net.filter((n) => /cdndex/.test(n.url));
+  const cdReal = realReq.filter((r) => /cdndex/.test(r.url));
+  const st = cdReal.map((r) => r.status);
+  const flag = cdAttempt.length === 0 ? 'NO-ATTEMPT' : (cdReal.length === 0 ? 'ATTEMPTED-NOT-SENT' : (st.some((x) => x >= 200 && x < 400) ? 'SENT-OK' : 'SENT-FAIL'));
+  if (process.env.KDBG4) try { const rc = vm.runInContext('({n: __rafCount, ts: __rafTs})', context); const d = rc.ts.map((x, i) => i ? +(x - rc.ts[i-1]).toFixed(2) : 0); if (process.env.KDBG4) try {
+  const q = vm.runInContext('(function(){var o={};try{o.timeline=typeof document.timeline+(document.timeline?":"+String(document.timeline.currentTime):"")}catch(e){o.timeline="ERR "+e.message}try{o.timeOrigin=typeof performance.timeOrigin+":"+performance.timeOrigin}catch(e){o.timeOrigin="ERR"}try{o.timing=typeof performance.timing+":"+(performance.timing&&performance.timing.navigationStart)}catch(e){o.timing="ERR"}try{o.idle=typeof requestIdleCallback}catch(e){o.idle="ERR"}try{o.mc=typeof MessageChannel}catch(e){o.mc="ERR"}try{o.wk=typeof Worker}catch(e){o.wk="ERR"}try{o.sched=typeof scheduler}catch(e){o.sched="ERR"}try{o.mem=typeof performance.memory+(performance.memory?":"+performance.memory.jsHeapSizeLimit:"")}catch(e){o.mem="ERR"}try{o.vis=document.visibilityState}catch(e){o.vis="ERR"}try{o.po=typeof PerformanceObserver}catch(e){o.po="ERR"}try{o.hid=document.hidden}catch(e){o.hid="ERR"}try{o.dtn=typeof document.timeline}catch(e){}try{o.raf=typeof requestAnimationFrame}catch(e){}try{o.event=typeof window.event}catch(e){}return o})()', context);
+  console.log('TIMINGAPIS:', JSON.stringify(q));
+} catch (e) { console.log('TIMINGAPIS err', e.message); }
+console.log('RAF: count=' + rc.n + ' deltas=' + JSON.stringify(d.slice(0, 12))); } catch (e) { console.log('RAF: err ' + e.message); }
+console.log('CDNDEX: ' + flag + ' | attempts=' + cdAttempt.length + ' forwarded=' + cdReal.length + ' statuses=[' + st.join(',') + ']');
+} catch (e) {}
 console.log('MISSING:', [...missing.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([k, v]) => `${k}(${v})`).join(', '));
 
 
