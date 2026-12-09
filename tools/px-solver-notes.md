@@ -64,3 +64,35 @@
 - 速率：同 IP 连续约 10 次请求后出现 429（纯限流，与 PX 无关）。
 
 复跑脚本：Colab /content/pxtest2.py ~ pxtest6.py（会话结束即丢）；关键逻辑即上面 2-4 三组对比。
+
+## 补轮：住宅同出口（2026-12-09 20:40-20:42 +08，GB Fibrenest 185.241.226.196，URnetwork 钉 provider 粘性槽）
+
+**一句话结论：住宅同出口下，没有任何证据显示 `_px3` 能让被 PX 挡的请求获信；降权窗口里 `_px3` 救不回请求，窗口外单带 `_px3` 反而 403（本轮 cookie 来自被拒页，带毒）。** 未验证项见末尾。
+
+### 方法
+- 同出口验证：铸前 ipify A=185.241.226.196，铸后立刻 B=185.241.226.196，A=B，本轮有效。粘性槽实测稳定。
+- 铸 cookie：没用 px-solver（Rust 需 ≥4GB 机器编译，本轮未重建），改用同类 harvester 路线：沙箱里 playwright + 真 Chrome（headless，UA HeadlessChrome/157）走住宅代理访问 www.zillow.com，页面标题为 "Access to this page has been denied"（即该浏览器自己被 PX 判 bot），拿到 `_px3`(651B) `_pxvid` `pxcts`。
+- 请求端：curl_cffi impersonate=chrome142（沙箱版本不支持 chrome152，指纹版本未对齐），UA 把 Headless 去掉，访问 www.zillow.com/homes/，同一代理。
+- 铸前基线：裸请求 200（280KB，`__NEXT_DATA__` 在）。
+
+### 状态码序列（每行同一时刻四种 cookie 组合：裸 / 仅_px3 / _px3+pxcts / 全套含_pxvid）
+| 铸后 | 裸 | 仅_px3 | _px3+pxcts | 全套 |
+|---|---|---|---|---|
+| +0s | 403 | 403 | 403 | 403 |
+| +17s | 403 | 403 | 403 | 403 |
+| +35s | 200 | 403 | 403 | 403 |
+| +53s | 200 | 403 | 403 | 403 |
+| +72s | 200 | 403 | 403 | 403 |
+（后续轮次因沙箱命令超时未跑完。）
+
+### 判定
+- 降权窗口约 17-35s（上一轮 Colab 为 <2 分钟）：浏览器访问确实造成同 IP 裸请求短暂 403，复现。
+- 窗口内（+0s、+17s）：裸 403，带 `_px3` 也 403，**`_px3` 没有救回任何一次**。→ 不获信。
+- 窗口外：裸 200，只要带这套 `_px3` 就 403（含不带 `_pxvid` 的两种组合）。→ 本轮的 `_px3` 是被判 bot 的 cookie，带上反而有害。这与 Colab 一轮"仅 `_px3` 200 被忽略"不同，差别可能来自 cookie 的来源（被拒页 vs solve 成功页）。
+- 同一 IP 下响应体大小：裸/px3 拦截页 5792B，全套 5900B（带 `_pxvid` 多 108B，与上一轮"`_pxvid` 有毒"一致方向）。
+
+### 未验证项
+- **px-solver 本体铸的 `_px3`（stealth Chromium，solve 判通过的那种）在住宅同出口下是否获信：未验证。** 本轮 cookie 来自普通 headless Chrome 且页面被拒，不能代表 solve 的产物。要补需 ≥4GB 机器（Colab）上跑 px-server，出口走同一粘性代理，再重复上面的表。
+- 严格 UA/TLS 对齐（Chrome/157 vs curl_cffi chrome142）：未验证，沙箱 curl_cffi 版本上限 142。
+- 只跑一轮（5 行），未重复。
+- 总体：zillow 对干净住宅 IP 裸请求直接放行，没有"裸 403 稳定、带 cookie 才 200"的窗口，`_px3` 目前无增益，收编建议不变。
