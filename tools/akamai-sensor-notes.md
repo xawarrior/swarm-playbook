@@ -1,0 +1,77 @@
+# Akamai BMP sensor_data 研究笔记（2026-12-09 灵光收口）
+
+状态：**已收口 / 存档备用**（机制摸清、判据做实；纯协议路线封存）。
+什么时候用：需要打 Akamai BMP 防护站点时的机制背景与路线判定——纯协议为什么走不通、判据怎么设（200/202 区分、冷会话对照、Xero 交叉验证）、还剩哪两条退路。
+去哪找：https://raw.githubusercontent.com/xawarrior/swarm-playbook/main/tools/akamai-sensor-notes.md
+
+---
+
+（以下为灵光收口报告，原文照存）
+
+Akamai BMP sensor_data 研究收口报告（2026-12-09）
+====================================================
+
+一、示例站点与触发证据
+------------------
+示例站点：www.walgreens.com
+- 匿名访问首页即返回 200，并下发未激活态 _abck（~-1~）、bm_sz、bm_so
+- 页面内嵌两条混淆脚本：telemetry 720KB + 主 sensor 475KB
+- 指纹探测确认：pixel 客户端版本 13，上报端点 /akam/13/4cf5813b，
+  bot 管理开启，无工作量证明（PoW）、无 IP 信誉拦截
+
+二、机制结论
+------------------
+- 脚本为字节码虚拟机保护：sensor 逻辑编译成 16575 行自定义字节码，
+  由栈式解释器执行，带完整性校验（atob+XOR）
+- 字符串表由虚拟机运行时构建（三族 XOR 表），解码偏移依赖调用栈
+  状态，静态还原已实测走不通（报告见 .tmp/akamai-wg/REPORT_decode.md）
+- sensor_data 结构 = 版本串 + ";" + 字段序列（zFL 函数，约 15930 行处）
+- 纯协议重写约等于重写整个虚拟机
+
+三、实测结果
+------------------
+1. 自研客户端样本：边缘正常接收（POST 200，无效样本为 202，可区分）
+2. 焐热后 follow-up 200，无 403 无挑战；但 _abck 始终
+   unvalidated / rejected=true，6 轮与 12 轮行为均不翻态
+3. 换住宅出口（US）结果相同，排除 IP 因素
+4. 关键页面探测（/mywalgreens/login、/cart、/prwebapi/.../cart/count）：
+   焐热会话三个全 200
+5. 冷会话对照：同样三个端点也全 200 —— GET 端点不设防，不能当判据
+6. 换站点交叉验证（login.xero.com 门禁测试）：焐热会话登录仍被 403 拒绝
+   —— 样本质量缺口是通用问题，非 Walgreens 特有
+
+四、可行性判定
+------------------
+纯协议生成在当前形态下不可行。边缘能区分真样本和无效样本（200 vs 202），
+但焐热会话始终不获信；缺口在虚拟机生成的字段值（时序、事件序列等），
+补齐需要完整虚拟机逆向提升（lift），或退一步用无头浏览器执行真脚本
+（混合方案，但已不是"纯协议"）。
+
+五、开源项目调研清单
+------------------
+- xvertile/akamai-bmp-generator（480★，Go）：已克隆并跑通本地服务
+  （127.0.0.1:1337），实测对现行版本返回 202，已失效
+- xiaoweigege/akamai2.0-sensor_data（129★）等：2020-2023 老版本或付费引流，
+  无参考价值
+
+六、可复现路径
+------------------
+- 脚本样本与还原版：.tmp/akamai-wg/script1.js、script2.deobf.js
+  （wre deobf 3 轮收敛，7569 处重写）
+- 测试程序：.tmp/wre-build/src/clients/akamai/tests/walgreens.rs
+  （含关键页面探测）与 walgreens_cold.rs（冷会话对照）
+- 日志：wg_test7.log、wg_test8.log、wg_cold.log、akamai-gate2.log
+- 编译环境变量：
+  RUSTY_V8_ARCHIVE=/root/workspace/.tmp/wre-build/librusty_v8.a
+  LIBCLANG_PATH=/usr/lib/llvm-18/lib
+  BINDGEN_EXTRA_CLANG_ARGS="-isystem /usr/lib/gcc/x86_64-linux-gnu/13/include"
+- 运行：cargo test --release -j 1 -p wre-client-akamai --test walgreens \
+        -- --ignored --nocapture
+
+七、未验证项
+------------------
+- pixel 挑战完整流程未深跑（客户端有对应操作，但翻态瓶颈不在此）
+- 虚拟机完整逆向提升未启动——唯一能推进纯协议路线的路，工作量以周计
+
+结论一句话：机制已摸清、判据已做实，纯协议路线到此为止；
+要继续只有虚拟机完整逆向或混合执行两条路。
