@@ -41,8 +41,9 @@ const regMask = (fn, str) => { if (typeof fn === 'function') { MASKREG.push([fn,
 const IPS_URL_FOR_STACK = 'https://www.realestate.com.au/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/ips.js?KP_UIDz=x&x-kpsdk-im=x';
 const mkThrow = (nm, msg) => {
   const e = new TypeError(msg);
-  e.stack = msg + '\n    at eval (eval at N (' + IPS_URL_FOR_STACK + ':1:797540), <anonymous>:3:290)\n    at w (' + IPS_URL_FOR_STACK + ':5:116)\n    at ' + IPS_URL_FOR_STACK + ':4:1129';
+  e.stack = 'TypeError: ' + msg + '\n    at eval (eval at N (' + IPS_URL_FOR_STACK + ':1:797540), <anonymous>:3:290)\n    at w (' + IPS_URL_FOR_STACK + ':5:116)\n    at ' + IPS_URL_FOR_STACK + ':4:1129';
   const f = function () { throw e; };
+  try { Object.defineProperty(f, 'name', { value: nm, configurable: true }); } catch (e2) {}
   return f;
 };
 const mk = (fn, n) => { regMask(fn, nativeStr(n)); return fn; };
@@ -207,10 +208,11 @@ try { if (ctxTarget.NaN === undefined || (typeof ctxTarget.NaN === 'number' && !
 try { if (!('undefined' in ctxTarget)) ctxTarget.undefined = undefined; } catch {}
 try { if (ctxTarget.clientInformation === undefined && ctxTarget.navigator) ctxTarget.clientInformation = ctxTarget.navigator; } catch {}
 try { if (ctxTarget.status === undefined) ctxTarget.status = ''; } catch {}
+try { Object.defineProperty(ctxTarget, 'SharedArrayBuffer', { value: undefined, configurable: true, writable: true }); } catch {}
 try { if (ctxTarget.PublicKeyCredential === undefined) { const P = function PublicKeyCredential() { throw new TypeError('Illegal constructor'); }; P.prototype = {}; mk(P, 'PublicKeyCredential'); ctxTarget.PublicKeyCredential = P; } } catch {}
 try { if (ctxTarget.MediaSource === undefined) { const M = function MediaSource() { this.readyState = 'closed'; this.sourceBuffers = []; this.activeSourceBuffers = []; }; M.isTypeSupported = () => false; M.prototype = {}; mk(M, 'MediaSource'); mk(M.isTypeSupported, 'isTypeSupported'); ctxTarget.MediaSource = M; } } catch {}
 try { if (ctxTarget.speechSynthesis === undefined) { const voices = []; ctxTarget.speechSynthesis = { paused: false, pending: false, speaking: false, onvoiceschanged: null, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; }, cancel() {}, pause() {}, resume() {}, speak() {}, getVoices() { return voices; } }; } } catch {}
-for (const name of ['Proxy','Reflect','WeakMap','WeakSet','WeakRef','Symbol','BigInt','Promise','Map','Set','ArrayBuffer','SharedArrayBuffer','DataView','Atomics','Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array','BigInt64Array','BigUint64Array','Intl','RegExp','Date','Error','Function','globalThis','TextEncoder','TextDecoder','crypto'])
+for (const name of ['Proxy','Reflect','WeakMap','WeakSet','WeakRef','Symbol','BigInt','Promise','Map','Set','ArrayBuffer','DataView','Atomics','Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array','BigInt64Array','BigUint64Array','Intl','RegExp','Date','Error','Function','globalThis','TextEncoder','TextDecoder','crypto'])
   if (ctxTarget[name] === undefined && globalThis[name] !== undefined) { try { ctxTarget[name] = globalThis[name]; } catch {} }
 mk(recordFetch, 'fetch'); mk(FakeXHR, 'XMLHttpRequest'); mk(sendBeacon, 'sendBeacon');
 
@@ -352,6 +354,16 @@ function addEventListenerShim(type, fn) {
   try { hd.window.addEventListener(type, fn); } catch {}
 }
 function postMessageShim(data, origin) {
+  // 真 Chrome structuredClone 拒克隆特定对象 (PluginArray/Plugin 等)
+  if (data && typeof data === 'object') {
+    const cn = data.constructor && data.constructor.name;
+    if (cn === 'PluginArray' || cn === 'Plugin' || cn === 'MimeTypeArray' || cn === 'MimeType') {
+      const e = new TypeError("Failed to execute 'postMessage' on 'Window': " + cn + ' object could not be cloned.');
+      e.name = 'DataCloneError';
+      e.stack = 'DataCloneError: ' + e.message + "\n    at eval (eval at N (" + IPS_URL_FOR_STACK + ":1:797540), <anonymous>:3:290)\n    at w (" + IPS_URL_FOR_STACK + ":5:116)";
+      throw e;
+    }
+  }
   setTimeout(() => {
     const ev = { data, origin: origin || '*', source: proxyObj, ports: [], type: 'message' };
     try { if (typeof ctxTarget.onmessage === 'function') ctxTarget.onmessage(ev); } catch (e) { errors.push('onmessage: ' + e.message); }
@@ -393,7 +405,8 @@ vm.runInContext(`(function(){
     for (var i = 0; i < defs.length; i++) { try { map.set(defs[i][0], defs[i][1]); } catch (e) {}
     }
     Object.defineProperty(globalThis, '__maskmap', { value: map, enumerable: false, configurable: true, writable: true });
-    var patched = function () { var m = map.get(this); return m !== undefined ? m : orig.call(this); };
+    Object.defineProperty(globalThis, '__origFPTS', { value: orig, enumerable: false, configurable: true, writable: true });
+    var patched = eval('({ toString() { /* [native code] */ var m = globalThis.__maskmap.get(this); return m !== undefined ? m : globalThis.__origFPTS.call(this); } }).toString');
     map.set(patched, 'function toString() { [native code] }');
     map.set(Function.prototype.toString, 'function toString() { [native code] }');
     Function.prototype.toString = patched;

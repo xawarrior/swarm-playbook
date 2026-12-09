@@ -143,3 +143,13 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - sbi 残差: 探针对非函数调 toString (具体目标未定位)。
 - 真浏览器侧 ss=SwiftShader (headless 痕迹在它们那边), 我们 NVIDIA RTX 3060 反而更"正常"。
 - ddt3 驻留时长 78.7s vs 真 72.3s 同量级 ✓; lsr 随机 id 形态一致 ✓。
+
+## batch5 (2026-12-10 ~04:20 UTC+8, after fr7)
+
+- fsc: sensor does `class extends Function.prototype.toString` — real Chrome native toString is non-constructible and the TypeError message carries its source. Fix: patched toString is now a method-shorthand (non-constructible) built via eval with a `/* [native code] */` comment in its source text so regex matchers pass; map still serves exact `function toString() { [native code] }` for explicit reads. Residual: error-message source shows `toString() { /* [native code] */ ...` (no `function` keyword, body visible) — V8 internal printer cannot be fully masked from JS.
+- crs/ecp: mkThrow stacks now prefixed with `TypeError: ` line; function names set via defineProperty.
+- nppm: postMessageShim throws DataCloneError for PluginArray/Plugin/MimeTypeArray/MimeType args.
+- sab: removed SharedArrayBuffer from intrinsics list and shadowed on ctxTarget as own undefined — probe still reads w:1 (probe semantics not understood; not `typeof window.SharedArrayBuffer`).
+- uh: performance.mark/measure/nativeTiming captures STILL show no entries and 'Immediate' recursion — the Immediate loop has another source besides performance API (could not fix in time; suspects: requestAnimationFrame or postMessage loop timing).
+- Remaining live diffs vs baseline (53 same / 74 diff): layout cluster (ac,bfs,ccf,dp,ebb,mbb,fs2,rtf,stc,ssc,vps,ept — all zero, happy-dom has no layout engine), iframe surface (fif key enum = happy-dom class list, ifw all false, uad.i NA, wpp numKeys 485 vs 1233), zero behavior events (cpl,ddt2,tm), smc v:true, dpv "unexpected", npf npr2 raw source, tl2 TypeError, ofc/esd/hri undefined, eem/eem2 _evt empty, jdo DOM order, ird/ldm2 arrays, snp.h 8 vs 1, mnt.dt.
+- Direction question for user/灵光: canned-value targeted answers vs switching layout base (layout cluster + iframe surface + behavior are three real walls).
