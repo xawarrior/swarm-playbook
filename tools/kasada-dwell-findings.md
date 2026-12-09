@@ -253,3 +253,8 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 仪器化 (KDBG=1 记 iframe 代理全部 get/ownKeys): 探针枚举用 getOwnPropertyDescriptor 读值 (value 取自描述符), 不走 get — 已改 desc 陷阱给宿主内建函数值; wpp.a.i 仍 2, 说明探针看的对象/域未识破, 挂起待下一轮主代理仪器化。
 - ifw: 探针从不读 webdriver; 读 window.chrome (iframe 已罐头 {app,runtime,csi,loadTimes}), i_ciw 仍 false — 假设: 检测在主 window 或更深属性。主代理 get 也加了 chrome 罐头 + 内建 fallback, 未翻动。挂起。
 - off55 = 70同/51异 (uad 翻绿 +1, 其他微扰)。
+
+## fr18 实弹 (acct4 US Frontier WV, TZ=America/New_York): 键面全绿仍会话判 — 判决=行为墙
+- 流: 挑战→ips→/tl POST 200 ct! 受理 (jar x5: Country,reauid,KFC,KP_UIDz-ssn,KP_UIDz)→intervals:1→nav GET /buy → 429 0B 会话判。
+- 与 fr17 判决相同。fif/uad/ownKeys 键面罐头全到位后判决未动 → 会话判不靠静态指纹, 指向行为墙 (cpl 事件/tm 定时器 delta/ddt2/wgt WebGL 扩展数 k=78 vs 21/ddt3 驻留 72300 vs 40665)。
+- 主代理 miss 路径仪器化已加 (KDBG2 → /tmp/main-reads.log), 下轮抓 ifw/wpp.a 真实读取对象。

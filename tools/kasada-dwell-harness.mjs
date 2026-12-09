@@ -593,6 +593,7 @@ const handler = {
     if (p in t) { const v = t[p]; return (typeof v === 'function' && BIND.has(p)) ? v.bind(t) : v; }
     if (p === 'chrome') return { app: {}, runtime: {}, csi: () => ({}), loadTimes: () => ({}) };
     if (typeof p === 'string' && __MAININTR.has(p)) { const v = globalThis[p]; if (v !== undefined) return v; }
+    if (process.env.KDBG2 && typeof p === 'string') { try { fs.appendFileSync('/tmp/main-reads.log', 'M ' + p + '\n'); } catch {} }
     if (typeof p === 'string') bump(missing, p);
     return undefined;
   },
