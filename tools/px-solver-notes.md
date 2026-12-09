@@ -152,3 +152,37 @@
 - **"10/10" 是有出口前提的营销数字**：宽档要目标国住宅 IP（BR/US），严档在此之上还看 IP 信誉。与我们 anti-bot-walls 卡片"profile 和出口都要对"一致。
 - 若未来给 zillow/bootbarn 做 per-tenant 模板，照 `skill/AI_re` 的 6 批抓包流程走，并需要目标国粘性住宅出口（免费 URnetwork 钉 provider 只有 GB，不够用）。
 - 证据：本轮日志在任务沙箱 /tmp/PerimeterX_RE（clone 自 github.com/waterbili/PerimeterX_RE，29★，2026-06 更新）。
+## bootbarn 验枪：PX-Show 拦截形态 + v1.10 标定测试（2026-12-09 21:06-21:12 +08，沙箱机房出口 18.236.178.122 / 住宅 GB Fibrenest 185.241.226.196）
+
+**一句话结论：bootbarn 确实是"裸请求即被拦"的 PX 站（机房、住宅两个出口裸请求都被 302 进 PX-Show），但 px-solver v1.10 的原生标定对它结构性不成立：bootbarn 跑的是 HUMAN 新一代 px-cloud v9 客户端，全站没有 px-native 合成所针对的经典 `[{t,d}]` sensor 语法，标定无从下手。判定：无法标定（协议代际不匹配，不是环境没建起来）。**
+
+### 拦截形态（裸 curl，每请求间隔 ≥35s，全程 4 个请求）
+
+| # | 出口 | UA | 结果 |
+|---|---|---|---|
+| 1 | 机房 | curl 默认 | **406，0 字节正文**（Varnish/Fastly 边缘直接拒，无 Location，没到 PX 层） |
+| 2 | 机房 | Chrome/131 | **302 → `/on/demandware.store/Sites-bootbarn_us-Site/default/PX-Show?url=…&frame=…`**（相对 Location），Set-Cookie 只下发 `_pxhd`（无 `_px3`/`_pxvid`） |
+| 3 | 机房 | Chrome/131 | GET PX-Show → **200，181KB 整站 HTML 外壳**：无服务端渲染的拦截文案、无 PX script 标签；PX 由 Yottaa 边缘注入（siteKey `AlF2x2KZXmxk3g`，与公开研究一致），挑战 UI 靠客户端 JS 渲染 |
+| 4 | 住宅 | Chrome/131 | 同 #2：**302 → PX-Show** + `_pxhd` |
+
+- "裸请求即被拦"在两个出口都成立——这是 zillow 线一直没有的观察窗（zillow 干净 IP 裸请求直接 200）。
+- 拦截形态 = 302 进 Salesforce Commerce 的 PX-Show controller + `_pxhd` 标记，与公开研究记录的 PX-Show 部署一致。
+
+### PX 部署实况（今日核实）
+
+- tenant app id：**PXJeSgWPZK**。`client.px-cloud.net/PXJeSgWPZK/main.min.js` 今日 206 可达（PX 自家 CDN，不计入目标请求预算）。
+- 部署与公开研究 JWally/dfp-redteam-human-px（2026-10-31，客户端 v9.0.4-2026-09-29）一致：8 个 px-cloud/px-cdn 主机，telemetry 走 `collector-pxjesgwpzk.px-cloud.net/api/v2/collector`，captcha 为 px-cdn 的 hc_embedded；拦截判定 = 服务端打分（launch 签名/UA/软件 GL/行为包），clean-launch 真 Chrome 直接拿全站。
+
+### 标定测试（px-solver v1.10，main 5fa3f61）
+
+- px-native 的标定对象是**经典 init.js 代际**的 `[{t,d},…]` sensor batch（tag `AzNweUVTcEw=`/`egoJQD9rDHs=` + ~90 base64 字段键，源自 pedidosya eT15wiaE 抓包；Bloomberg PX8FCGYgk4 的一方 init.js 属同代）。
+- bootbarn 的地面真值（公开抓包 boundary.json，JSON.stringify 边界，30 条记录逐条检查）：全部是**类型化 JSON 对象**（navigation / visitor meta / behavior bundle / risk heartbeat）+ btoa 前的 XOR 料 + WebGL 指纹对象；**没有任何 `[{t,d}]` 事件**，也没有一方 `/b/s` 式 sensor 端点。
+- 所以 capture_sensor 在此站抓不到 default_batch 可 diff 的事件流，calibrate 无输入可跑。**判定：无法标定。**给 bootbarn 出校准包 = 给 v9 px-cloud 协议重写一套合成器，超出 px-solver 现有 native 路线（v1.10 仍是经典语法 + 单 pedidosya 包）。
+- 未跑 Colab 重建/Camoufox 抓包：缺的是目标语法而不是机器，建了也抓不到 `[{t,d}]`。
+
+### 未验证/边界
+
+- 今日未实际驱动浏览器抓 bootbarn 的 v9 telemetry（遵守"只做 HTTP GET 层面观察"+ 请求预算）；代际判定基于 10-31 公开抓包 + 今日 PX-Show 存活、px-cloud 客户端 206 可达、同一 Yottaa siteKey 三项旁证。v9 客户端现行版本号未核对。
+- harvester 路线（stealth 浏览器真过 PX 铸 `_px3`）在 bootbarn 未测；按 zillow 补轮 2（solve 铸的 `_px3` 住宅同出口不获信）+ 公开研究（gate 是 launch 签名不是 cookie），预期价值低，要做是另一轮。
+- PX-Show 对 curl 返回整站外壳而非拦截文案的原因未查（候选：未带 dwsid/匿名会话 cookie；挑战本就纯客户端渲染）。
+- 步骤 3（裸 vs `_px3` 对比）未执行：标定未成功，按任务约定不进入。
