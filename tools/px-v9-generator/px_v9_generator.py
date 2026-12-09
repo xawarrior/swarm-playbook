@@ -89,19 +89,16 @@ KNOWN_SLOTS = {
 
 
 def _type_default(observed):
-    """未映射字段按观测值类型给模板值。"""
-    if isinstance(observed, bool):
-        return observed  # 布尔沿用观测值（自动化标志等，改成别的值反而是编造）
-    if isinstance(observed, (int, float)):
-        return 0
-    if observed is None:
-        return None
-    if isinstance(observed, str):
-        return ""
+    """未映射/缺参字段的模板值：沿用字典里的真实观测值（深拷贝）。
+
+    这是占位，不是伪造：字典 observedValue 来自真抓包，生成报告的
+    templateFields 里明确标注。没有观测值时退回类型零值。"""
     if isinstance(observed, dict):
-        return {k: 0 for k in observed}
+        return dict(observed)
     if isinstance(observed, list):
-        return []
+        return list(observed)
+    if observed is not None:
+        return observed
     return None
 
 
