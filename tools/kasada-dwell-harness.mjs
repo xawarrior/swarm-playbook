@@ -273,14 +273,17 @@ try {
     const ogcs = hd.getComputedStyle ? hd.getComputedStyle.bind(hd) : null;
     if (ogcs) {
       const CANNED = { 'line-height': '18px', 'font-size': '16px', 'color': 'rgb(0, 0, 0)', 'background-color': 'rgba(0, 0, 0, 0)', 'font-family': '"Times New Roman"', 'height': '18px', 'width': 'auto', 'display': 'block', 'position': 'static', 'visibility': 'visible', 'opacity': '1' };
+      const ACAN = ['rgb(0, 117, 255)', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)', 'rgb(0, 0, 0)', 'rgb(255, 255, 255)', 'rgb(0, 0, 0)', 'rgb(0, 0, 0)', 'rgb(25, 103, 210)', 'rgb(255, 255, 255)', 'rgb(255, 255, 0)', 'rgb(0, 0, 0)', 'rgb(0, 0, 238)', 'rgb(85, 26, 139)', 'rgb(255, 0, 0)'];
       hd.getComputedStyle = function (el, pseudo) {
-        if (process.env.KSTEP === 'debug') { try { (globalThis.__probeLog = globalThis.__probeLog || []).push({ op: 'gcs', tag: el && el.tagName, id: el && el.id, cls: el && el.className, style: el && el.getAttribute && el.getAttribute('style'), pseudo: String(pseudo || '') }); } catch {} }
+        let __gcsIdx = -1;
+        if (process.env.KSTEP === 'debug') { try { __gcsIdx = (globalThis.__probeLog = globalThis.__probeLog || []).length; globalThis.__probeLog.push({ op: 'gcs', tag: el && el.tagName, id: el && el.id, cls: el && el.className, style: el && el.getAttribute && el.getAttribute('style'), pseudo: String(pseudo || '') }); } catch {} }
         const st = ogcs(el, pseudo);
         try {
           const tag = el && el.tagName;
           return new Proxy(st, {
             get(t, p, recv) {
-              if (p === 'getPropertyValue') return function (prop) { const v = t.getPropertyValue(prop); if ((prop === 'width' || prop === 'height') && globalThis.__physDim) { const q = globalThis.__physDim(el, prop); if (q !== null) return globalThis.__fmt4px(q) + 'px'; } if (v === '' || v === undefined || v === null) { if (prop === 'color' && tag === 'A') return 'rgb(0, 0, 238)'; return CANNED[prop] !== undefined ? CANNED[prop] : v; } return v; };
+              if (process.env.KSTEP === 'debug' && __gcsIdx >= 0 && typeof p === 'string' && p !== 'getPropertyValue') { try { globalThis.__probeLog.push({ op: 'gcsread', gi: __gcsIdx, prop: p }); } catch {} }
+              if (p === 'getPropertyValue') return function (prop) { if (process.env.KSTEP === 'debug' && __gcsIdx >= 0) { try { globalThis.__probeLog.push({ op: 'gcsread', gi: __gcsIdx, prop: 'gpv:' + prop }); } catch {} } const v = t.getPropertyValue(prop); if ((prop === 'width' || prop === 'height') && globalThis.__physDim) { const q = globalThis.__physDim(el, prop); if (q !== null) return globalThis.__fmt4px(q) + 'px'; } if (prop === 'color' && tag === 'DIV') { const est = el.getAttribute && el.getAttribute('style'); if (est === 'color: transparent;') return 'rgba(0, 0, 0, 0)'; if (!est) { const oi = (globalThis.__acSeq = (globalThis.__acSeq || 0) + 1) - 1; if (oi >= 0 && oi < 14) return ACAN[oi]; } } if (v === '' || v === undefined || v === null) { if (prop === 'color' && tag === 'A') return 'rgb(0, 0, 238)'; return CANNED[prop] !== undefined ? CANNED[prop] : v; } return v; };
               const v = Reflect.get(t, p, recv);
               if ((p === 'width' || p === 'height') && globalThis.__physDim) { const q2 = globalThis.__physDim(el, p); if (q2 !== null) return globalThis.__fmt4px(q2) + 'px'; }
               if (v === '' && typeof p === 'string') {
@@ -321,7 +324,30 @@ try {
       }
     }
   } catch (e) { errors.push('physdim: ' + e.message); }
+  // [batch8] matchMedia resolution 罐头：dppx<=1 / dpi<=96 / dpcm<=37.98408508300781（基线 dp.r 真值）
+  try {
+    if (hd.matchMedia) {
+      const omm0 = hd.matchMedia.bind(hd);
+      const resAns = (q) => {
+        const mmin = q.match(/\(min-resolution\s*:\s*([0-9.]+)(dppx|dpi|dpcm)\s*\)/i);
+        const mmax = q.match(/\(max-resolution\s*:\s*([0-9.]+)(dppx|dpi|dpcm)\s*\)/i);
+        const m = mmin || mmax;
+        if (!m) return null;
+        const v = parseFloat(m[1]); const u = m[2].toLowerCase();
+        const lim = u === 'dppx' ? 1 : (u === 'dpi' ? 96 : 37.98408508300781);
+        return mmin ? v <= lim : v >= lim;
+      };
+      hd.matchMedia = function (q) {
+        const r = omm0(q);
+        const a = resAns(String(q));
+        if (a === null) return r;
+        try { return new Proxy(r, { get(t, p, recv) { if (p === 'matches') return a; return Reflect.get(t, p, recv); } }); } catch { r.matches = a; return r; }
+      };
+      mk(hd.matchMedia, 'matchMedia');
+    }
+  } catch (e) { errors.push('mm: ' + e.message); }
   // [batch6c] debug-only 探针调用序列采集：gBCR / measureText / createElement
+  if (process.env.KSTEP === 'debug' && hd.matchMedia) { try { const omm = hd.matchMedia.bind(hd); hd.matchMedia = function (q) { try { (globalThis.__probeLog = globalThis.__probeLog || []).push({ op: 'mm', q: String(q) }); } catch {} return omm(q); }; } catch {} }
   if (process.env.KSTEP === 'debug') {
     try {
       const EP = hd.Element && hd.Element.prototype;

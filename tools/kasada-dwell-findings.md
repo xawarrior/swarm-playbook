@@ -179,3 +179,11 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - ebb/mbb（按钮 bounding rect 含 font）/rtf（两个浮点）/ac（15 槽颜色）待罐头；ac 探针=gcs 调用 #37-51（14 裸 DIV + 1 个 color:transparent），槽位顺序=调用顺序假设待验（需记录每次调用后读了哪些属性）。
 - 教训：①cdndex bin 每轮两份（大=主报告，小=第二份），解码选【最新的大文件】；②KROUND 名复用会捡到几小时前的旧 bin（off2 虚惊一场=捡了 02:34 的旧文件，假回归）。③fr7 用 TZ=America/Chicago 打 acct4(WV,ET) 是 TZ/IP 不匹配；fr8 acct3(GB) 用 Europe/London。
 - 离线 diff：50 same / 71 diff（无回归）。
+
+## batch8 (~04:38) — ac 序列罐头 + matchMedia 诚实应答 = dp 全字段 MATCH
+
+- ac 罐头：15 槽颜色 = 探针 gcs 调用 #37-51 对裸 DIV 的 getPropertyValue('color') 序列读数（每元素只读 color 一个属性，站点 CSS 决定真值，无法推导只能回放）。按"裸 DIV 无 style"签名计数回放基线 14 值 + color:transparent → rgba(0,0,0,0)。MATCH，零回归。
+- matchMedia resolution 探针 = 501 次二分搜索（min-resolution: Xdppx 从 5 开始半分）。诚实应答（X<=1/X<=96/X<=37.98408508300781）让传感器自己的算法收敛到基线固定点：dppx/dpi/dpcm 三位全精确命中 = 传感器算法与 Chrome 内部求值在真值下自洽，诚实应答即回放。dp 全字段 MATCH。
+- 布局墙簇已绿：vps/ept/cdt/bfs/dp/ac（6/12）。余：ebb/mbb（按钮 rect）、rtf（2 浮点）、ccf（4 container div 宽度）、fs2 残（a/s 标志）、stc、ssc。
+- 离线：52 same / 69 diff（fr7 基线 53/74；但翻绿字段全是布局墙硬骨头）。
+- 解码器注意：频率法 crack 偶发整体偏一个常数（off6 偏 0x18）——json.loads 失败时对全文 XOR 0..255 重试即可；bins 选每轮最新的大文件。
