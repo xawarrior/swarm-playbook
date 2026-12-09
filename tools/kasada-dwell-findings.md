@@ -323,3 +323,9 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 判读时按档记, 不笼统说"软封"。
 **槽位存活核验 (fr19 前, 07:43)**: 直连 ipify 经代理实测 — acct4 = 74.38.13.14 ✓ (与 conf 一致), acct3 = 185.241.226.196 ✓。两个槽未换血。命令: curl --proxy "http://HOSTPORT" --proxy-user "AUTH" https://api.ipify.org。
 **注意**: URnetwork provider 在线窗口可能短于估计 (灵光池两轮间 4 出口全下线) → 每轮实弹前先跑这条 ipify 核验, 再打 realestate。
+
+## batch14 失败记录 (避免重走)
+- 在 overrides 出口包 recvWrap: 传感器对 setTimeout/clearTimeout 有 62/37 次未绑定调用 (真 Chrome 允许), 但包一层后整轮报告崩 (无 bin)。**不要把 overrides 的函数包一层。**
+- 在 glStub/ctx2d 上套 recvProxy (诊断层): 报告直接崩 (4同/117异, 字段全 None) — 传感器对 canvas/gl 桩有**对象身份/属性直读**依赖, 多一层 Proxy 就破。**桩对象不要套二层 Proxy。**
+- 结论: ird/ldm2 的接收者严格化只能改**桩函数本体** (定义处写成普通函数并检查 this), 不能在代理层加包装。
+- 已回滚到 repo 版 (f530b0e), 离线 72同/49异 复核通过。
