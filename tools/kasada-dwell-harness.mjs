@@ -268,6 +268,32 @@ try {
   if (!('undefined' in ctxTarget)) ctxTarget.undefined = undefined;
   if (ctxTarget.clientInformation === undefined && ctxTarget.navigator) ctxTarget.clientInformation = ctxTarget.navigator;
   if (ctxTarget.visualViewport === undefined) ctxTarget.visualViewport = { width: 1366, height: 900, scale: 1, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0, addEventListener() {}, removeEventListener() {}, onresize: null, onscroll: null };
+  // [batch6b] getComputedStyle 罐头默认值：happy-dom 未排版返回 '' 的属性按真 Chrome/站点 CSS 补默认
+  try {
+    const ogcs = hd.getComputedStyle ? hd.getComputedStyle.bind(hd) : null;
+    if (ogcs) {
+      const CANNED = { 'line-height': '18px', 'font-size': '16px', 'color': 'rgb(0, 0, 0)', 'background-color': 'rgba(0, 0, 0, 0)', 'font-family': '"Times New Roman"', 'height': '18px', 'width': 'auto', 'display': 'block', 'position': 'static', 'visibility': 'visible', 'opacity': '1' };
+      hd.getComputedStyle = function (el, pseudo) {
+        const st = ogcs(el, pseudo);
+        try {
+          const tag = el && el.tagName;
+          return new Proxy(st, {
+            get(t, p, recv) {
+              if (p === 'getPropertyValue') return function (prop) { const v = t.getPropertyValue(prop); if (v === '' || v === undefined || v === null) { if (prop === 'color' && tag === 'A') return 'rgb(0, 0, 238)'; return CANNED[prop] !== undefined ? CANNED[prop] : v; } return v; };
+              const v = Reflect.get(t, p, recv);
+              if (v === '' && typeof p === 'string') {
+                const hyphen = p.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
+                if (p === 'color' && tag === 'A') return 'rgb(0, 0, 238)';
+                if (CANNED[hyphen] !== undefined) return CANNED[hyphen];
+              }
+              return v;
+            }
+          });
+        } catch { return st; }
+      };
+      mk(hd.getComputedStyle, 'getComputedStyle');
+    }
+  } catch (e) { errors.push('gcs: ' + e.message); }
   // [batch6] 视口镜像真浏览器基线 1366x900 + vps(documentElement.clientWidth/Height) + ept(HTMLElement.prototype 可枚举键表=真 Chrome 143 键)
   try { Object.defineProperty(hd.document.documentElement, 'clientWidth', { get() { return 1366; }, configurable: true }); Object.defineProperty(hd.document.documentElement, 'clientHeight', { get() { return 900; }, configurable: true }); } catch {}
   try {

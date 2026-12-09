@@ -163,3 +163,9 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - Offline diff vs baseline: 49 same / 72 diff (offX). New MATCH this round: vps, iod, sos, fis, ihs, ept, cdt.
 - NOTE fr7 live run used TZ=America/Chicago over acct4 (Frontier WV = Eastern) — TZ/IP mismatch, possible verdict contributor. fr8 on acct3 (GB Fibrenest) must run with TZ=Europe/London.
 - Next canned targets: ac (color table, site-CSS-dependent values known verbatim from baseline), bfs/fs2 (line-height "18px"), ccf (fixed test strings), rtf (two floats), stc, ssc, then dp/ebb/mbb geometry (call-order canned rects).
+
+## batch6b (~04:27) — getComputedStyle 罐头默认值
+
+- Wrapped hd.getComputedStyle in a Proxy: empty-string results fall back to canned defaults (line-height 18px, font-size 16px, color rgb(0,0,0) / A-tag rgb(0,0,238), background-color rgba(0,0,0,0), font-family "Times New Roman", etc). bfs flipped to MATCH; fs2 h-fields fixed (a/s sub-flags remain).
+- ac/stc NOT flippable by universal defaults: baseline values are realestate.com.au stylesheet-dependent (link rgb(0,117,255), highlight rgb(255,255,0) etc) — happy-dom never loads site CSS. Requires call-sequence canned replay (instrument calls in debug, replay baseline values by sequence in live).
+- Offline diff: 50 same / 71 diff.
