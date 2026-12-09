@@ -1,0 +1,263 @@
+{
+  "format": "px-signal-dictionary/1",
+  "meta": {
+    "site": "bootbarn",
+    "appId": "PXJeSgWPZK",
+    "bundle": "client.px-cloud.net/PXJeSgWPZK/main.min.js",
+    "bundleSha256": "18bd5c7d6805bf05d8bd87908827d2b7b428c06c67aa5de4e5b3d7716dd28719",
+    "releaseDate": null,
+    "generatedAt": "2026-12-09",
+    "source": "px-v9-decoder skeleton from dfp boundary.json/px-posts.json; names to be filled by the dictionary track (tools/px-v9-dictionary/)"
+  },
+  "stats": {
+    "total": 35,
+    "mapped": 1
+  },
+  "signals": {
+    "BF4+GkEzMy4=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "BX9/O0Mceg8=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "Bhg8XEB2OG4=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "DFY2Eko+PCg=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "FC4uKlFEIBs=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "GCoiLl5FLB0=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "HwFlBVpqYTI=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "Ix0ZGWZ1ESs=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "JxkdHWJxESc=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "KnRQcGwYXko=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "KxUREW17GiM=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "N2kNLXEFAhw=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "O2UBIX0NDBA=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "Q305OQUfNAk=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "R3k9PQIaMAY=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "Rlh8HAA2dig=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "S3UxMQ4cPAQ=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "STszfwxTP0o=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "TTc3cwhcPEg=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "UTMrdxdQJUw=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "VihsLBBAaRc=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "YQNbByRpVjc=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "YjwYOCRSFA8=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "Z1ldXSIwVms=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "a1VRUS06WmM=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "aHoSfi0VGkQ=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "aRtTHyxyVis=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "bHYWcikbHEE=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "bRdXEyh0Wik=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "bRdXEyh0WyE=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "bRdXEyt6XiQ=": {
+      "name": "pageUrl",
+      "category": "page",
+      "confidence": "inferred-from-sample",
+      "samples": [],
+      "notes": "value is the full page URL in dfp bootbarn samples (boundary.json + px-posts.json prefix)"
+    },
+    "cRNLFzR/QCY=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "cRNLFzR7QiU=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "dggMTDNmCHk=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    },
+    "fWdHIzgLQxE=": {
+      "name": null,
+      "category": null,
+      "confidence": null,
+      "samples": [],
+      "notes": "observed in dfp boundary.json btoa batches"
+    }
+  }
+}
