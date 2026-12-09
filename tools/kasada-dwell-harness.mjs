@@ -12,7 +12,7 @@ import { CompressionStream as NodeCS, DecompressionStream as NodeDCS } from 'nod
 const REAL = !!process.env.REAL;
 const GARBAGE_CD = process.argv.includes('--garbage-cd');
 const NO_CD = process.argv.includes('--no-cd');
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36';
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36';
 const ORIGIN = 'https://www.realestate.com.au';
 const TARGET = ORIGIN + (process.env.KPATH || '/buy');
 const OUTDIR = '/tmp/kasada-mvp';
@@ -84,9 +84,9 @@ try {
     regMask(wdGet, 'function get webdriver() { [native code] }');
     try { Object.defineProperty(hd.navigator, 'vendor', { value: 'Google Inc.', configurable: true }); } catch {}
     try {
-      const uad = { brands: [{ brand: 'Not-A.Brand', version: '99' }, { brand: 'Google Chrome', version: '148' }, { brand: 'Chromium', version: '148' }], mobile: false, platform: 'Windows' };
-      const gv = (na) => Promise.resolve({ architecture: 'x86', bitness: '64', model: '', platformVersion: '15.0.0', uaFullVersion: '148.0.0.0', fullVersionList: uad.brands.map((b) => ({ brand: b.brand, version: b.brand === 'Not-A.Brand' ? '99.0.0.0' : '148.0.0.0' })), ...uad });
-      uad.getHighEntropyValues = gv; uad.toJSON = () => ({ brands: uad.brands, mobile: false, platform: 'Windows' });
+      const uad = { brands: [{ brand: 'Not-A.Brand', version: '99' }, { brand: 'Google Chrome', version: '157' }, { brand: 'Chromium', version: '157' }], mobile: false, platform: 'Linux' };
+      const gv = (na) => Promise.resolve({ architecture: 'x86', bitness: '64', model: '', platformVersion: '', uaFullVersion: '157.0.0.0', fullVersionList: uad.brands.map((b) => ({ brand: b.brand, version: b.brand === 'Not-A.Brand' ? '99.0.0.0' : '157.0.0.0' })), ...uad });
+      uad.getHighEntropyValues = gv; uad.toJSON = () => ({ brands: uad.brands, mobile: false, platform: 'Linux' });
       mk(gv, 'getHighEntropyValues');
       Object.defineProperty(hd.navigator, 'userAgentData', { value: uad, configurable: true });
     } catch {}
@@ -102,13 +102,13 @@ try {
     try { Object.defineProperty(hd.screen, 'orientation', { value: ori, configurable: true }); } catch {}
   } catch {}
   try { Object.defineProperty(hd, 'innerWidth', { value: 1366, configurable: true }); Object.defineProperty(hd, 'innerHeight', { value: 900, configurable: true }); Object.defineProperty(hd, 'outerWidth', { value: 1374, configurable: true }); Object.defineProperty(hd, 'outerHeight', { value: 985, configurable: true }); } catch {}
-  Object.defineProperty(hd.navigator, 'platform', { value: 'Win32', configurable: true });
-  Object.defineProperty(hd.navigator, 'hardwareConcurrency', { value: 8, configurable: true });
+  Object.defineProperty(hd.navigator, 'platform', { value: 'Linux x86_64', configurable: true });
+  Object.defineProperty(hd.navigator, 'hardwareConcurrency', { value: 1, configurable: true });
   Object.defineProperty(hd.navigator, 'languages', { value: ['en-US', 'en'], configurable: true });
-  Object.defineProperty(hd.navigator, 'deviceMemory', { value: 8, configurable: true });
+  Object.defineProperty(hd.navigator, 'deviceMemory', { value: 1, configurable: true });
 } catch {}
 const glStub = new Proxy({}, { get: (t, p) => {
-  if (p === 'getParameter') return (x) => ({ 37445: 'Google Inc. (NVIDIA)', 37446: 'ANGLE (NVIDIA GeForce RTX 3060)', 7936: 'WebKit', 7937: 'WebKit WebGL', 7938: 'WebGL 1.0' }[x] ?? 0);
+  if (p === 'getParameter') return (x) => ({ 37445: 'Google Inc. (Google)', 37446: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 7936: 'WebKit', 7937: 'WebKit WebGL', 7938: 'WebGL 1.0' }[x] ?? 0);
   if (p === 'getExtension') return () => ({ UNMASKED_VENDOR_WEBGL: 37445, UNMASKED_RENDERER_WEBGL: 37446 });
   if (p === 'getSupportedExtensions') return () => ['WEBGL_debug_renderer_info', 'OES_texture_float'];
   if (p === 'getShaderPrecisionFormat') return () => ({ rangeMin: 127, rangeMax: 127, precision: 23 });
@@ -239,12 +239,12 @@ try {
       const d = Object.getOwnPropertyDescriptor(IFP, prop);
       if (d && d.get) {
         const og = d.get;
-        Object.defineProperty(IFP, prop, { configurable: true, get() { const w = og.call(this); try { const win = prop === 'contentWindow' ? w : (w && w.defaultView); if (win) copyEnvStubs(win); } catch {} return w; } });
+        Object.defineProperty(IFP, prop, { configurable: true, get() { const w = og.call(this); try { const win = prop === 'contentWindow' ? w : (w && w.defaultView); if (win) { copyEnvStubs(win); try { Object.defineProperty(win, 'innerHeight', { value: 757, configurable: true }); Object.defineProperty(win, 'outerHeight', { value: 770, configurable: true }); Object.defineProperty(win, 'innerWidth', { value: 1366, configurable: true }); Object.defineProperty(win, 'outerWidth', { value: 1366, configurable: true }); } catch {} } } catch {} return w; } });
       }
     }
   }
 } catch (e) { errors.push('iframehook: ' + e.message); }
-try { const s = origCreate('script'); s.src = pageUrl; hd.document.head.appendChild(s); Object.defineProperty(hd.document, 'currentScript', { get: () => s, configurable: true }); } catch {}
+try { const s = origCreate('script'); s.src = pageUrl; Object.defineProperty(hd.document, 'currentScript', { get: () => s, configurable: true }); } catch {} // 不插 head: 基线 dhl=0 (探针时 head 无元素)
 
 // [a线] null 返回打点：哪个 DOM/存储 API 回了 null
 const __nullSeen = new Set();
@@ -330,14 +330,27 @@ try {
       }
     }
   } catch (e) { errors.push('physdim: ' + e.message); }
-  // [batch9d] 50 个空 style 元素罐头: ssc 基线 v.ss=50 (真页面 style/link 元素计数); 先每元素 3 字符测 stc.p 语义
+  // [batch10c] hri 镜像: body 补 2 元素 (ql 5→7) + innerHTML 填充至 731 (dbl 基线)
   try {
-    for (let i = 0; i < 50; i++) {
-      const __st = hd.document.createElement('style');
-      __st.textContent = 'a{}';
-      hd.document.head.appendChild(__st);
-    }
-  } catch (e) { errors.push('sscel: ' + e.message); }
+    const __d1 = origCreate('div'); hd.document.body.appendChild(__d1);
+    const __d2 = origCreate('div');
+    const __cur = () => hd.document.body.innerHTML.length;
+    __d2.setAttribute('data-p', 'x'.repeat(Math.max(0, 616 - __cur() - 24))); // 探针时传感器自加 ~115 字符, 目标含传感器=731
+    hd.document.body.appendChild(__d2);
+  } catch (e) { errors.push('hrimirror: ' + e.message); }
+  // [batch10b] document.all 补缺: happy-dom 无 document.all → hri 探针 .length 读 undefined 抛错; 基线 al=7 (早期解析 7 元素)
+  try {
+    const __allEls = [hd.document.documentElement, hd.document.head, hd.document.body].filter(Boolean);
+    while (__allEls.length < 7) __allEls.push(origCreate('meta'));
+    const __all = { length: 7, item: (i) => __allEls[i] || null, namedItem: () => null };
+    __allEls.forEach((el, i) => { __all[i] = el; });
+    Object.defineProperty(hd.document, 'all', { get() { return __all; }, configurable: true });
+  } catch (e) { errors.push('docall: ' + e.message); }
+  // [batch10] nvg 镜像: performance.memory ~1GB 堆限 (基线容器 Chrome), document.readyState='loading' (基线探针在 loading 期跑)
+  try {
+    if (ctxTarget.performance) Object.defineProperty(ctxTarget.performance, 'memory', { value: { jsHeapSizeLimit: 1048313856, totalJSHeapSize: 104857600, usedJSHeapSize: 62914560 }, configurable: true });
+  } catch (e) { errors.push('mem: ' + e.message); }
+  try { Object.defineProperty(hd.document, 'readyState', { get() { return 'loading'; }, configurable: true }); } catch (e) { errors.push('drs: ' + e.message); }
   // [batch9] 系统字体 shorthand：font:caption 等在真 Mac Chrome 上 fontFamily 解析为 -apple-system-body
   try {
     const D = hd.CSSStyleDeclaration && hd.CSSStyleDeclaration.prototype;
@@ -450,7 +463,7 @@ try {
     const nav = ctxTarget.navigator;
     if (ctxTarget.performance && !ctxTarget.performance.memory) ctxTarget.performance.memory = { jsHeapSizeLimit: 4294705152, totalJSHeapSize: 52428800, usedJSHeapSize: 33554432 };
     if (ctxTarget.performance) {
-      const navEntry = { name: String(ctxTarget.location && ctxTarget.location.href || ''), entryType: 'navigation', startTime: 0, duration: 1200, initiatorType: 'navigation', type: 'navigate', unloadEventStart: 0, unloadEventEnd: 0, domInteractive: 800, domContentLoadedEventStart: 850, domContentLoadedEventEnd: 870, domComplete: 1150, loadEventStart: 1150, loadEventEnd: 1200, responseStart: 200, responseEnd: 600, requestStart: 100, connectStart: 20, connectEnd: 80, secureConnectionStart: 30, domainLookupStart: 10, domainLookupEnd: 20, redirectStart: 0, redirectEnd: 0, fetchStart: 5, workerStart: 0, transferSize: 25000, encodedBodySize: 24000, decodedBodySize: 120000, serverTiming: [], redirectCount: 0, activationStart: 0, criticalCHRestart: 0, nextHopProtocol: 'h2', renderBlockingStatus: 'non-blocking', toJSON() { return { ...this, toJSON: undefined }; } };
+      const navEntry = { name: String(ctxTarget.location && ctxTarget.location.href || ''), entryType: 'navigation', startTime: 0, duration: 1200, initiatorType: 'navigation', type: 'navigate', unloadEventStart: 0, unloadEventEnd: 0, domInteractive: 800, domContentLoadedEventStart: 850, domContentLoadedEventEnd: 870, domComplete: 1150, loadEventStart: 1150, loadEventEnd: 1200, responseStart: 200, responseEnd: 600, requestStart: 100, connectStart: 20, connectEnd: 80, secureConnectionStart: 30, domainLookupStart: 10, domainLookupEnd: 20, redirectStart: 0, redirectEnd: 0, fetchStart: 5, workerStart: 0, transferSize: 967, encodedBodySize: 667, decodedBodySize: 667, serverTiming: [], redirectCount: 0, activationStart: 0, criticalCHRestart: 0, nextHopProtocol: 'h2', renderBlockingStatus: 'non-blocking', toJSON() { return { ...this, toJSON: undefined }; } };
       const paintEntries = [{ name: 'first-paint', entryType: 'paint', startTime: 700, duration: 0, toJSON() { return { ...this, toJSON: undefined }; } }, { name: 'first-contentful-paint', entryType: 'paint', startTime: 700, duration: 0, toJSON() { return { ...this, toJSON: undefined }; } }];
       const ogGetByType = ctxTarget.performance.getEntriesByType && ctxTarget.performance.getEntriesByType.bind(ctxTarget.performance);
       try {
@@ -650,8 +663,8 @@ if (REAL && process.env.KSTEP === 'nav') {
     ...(__navCt ? { 'x-kpsdk-ct': __navCt } : {}),
     'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,*/*;q=0.8',
     'accept-language': 'en-US,en;q=0.9',
-    'sec-ch-ua': '"Not_A Brand";v="8", "Chromium";v="148", "Google Chrome";v="148"',
-    'sec-ch-ua-mobile': '?0', 'sec-ch-ua-platform': '"Windows"',
+    'sec-ch-ua': '"Not-A.Brand";v="99", "Google Chrome";v="157", "Chromium";v="157"',
+    'sec-ch-ua-mobile': '?0', 'sec-ch-ua-platform': '"Linux"',
     'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'same-origin',
     'upgrade-insecure-requests': '1',
   });

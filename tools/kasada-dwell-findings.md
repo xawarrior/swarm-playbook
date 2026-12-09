@@ -209,3 +209,12 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - fr13: 完整链 429(674B 挑战)→ips 200(786KB)→/tl 200 ct!(受理)→nav **429 0B 会话判** — 字段层 57 同未改变会话判决; 判决藏在剩余 64 异里 (两堵未动的墙: iframe 面 fif/ifw/uad/wpp + 行为零事件 cpl/ddt2/tm, 及 ssc/stc.p)。
 - harness 修复: saveState 现持久化 /tl 响应 ct (此前 KSTEP=nav 不带 ct 头, 429 无效判决); nav 分支自动从 loop-state.json 读 ct 补 x-kpsdk-ct 头。
 - 节奏: acct3 本小时 3 会话用完 (fr11/12/13), 下窗 ~06:53; acct4 自 fr10(04:59) 后空闲可用。
+
+## batch10 大丰收 (off26-off35, 57→70同/51异, 2026-12-10 06:00-06:09)
+- **人设整体切换 = Linux Chrome 157 + SwiftShader**: 基线真浏览器 = 容器化 Linux Chrome 157 (GPU="ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)", hc=1, 堆限 1048313856≈1GB, 马来西亚时区 — 疑似用户自己的云浏览器)。一批翻绿 11 字段: UA/uad/navigator.platform/hc/deviceMemory/WebGL getParameter/performance.memory 全镜像。
+- **document.readyState='loading'** (基线探针在页面 loading 期跑) — drs 翻绿。
+- **hri 全字段 MATCH**: document.all 补缺 (happy-dom 完全没有 → 探针 al=document.all.length 抛错; 罐头 length=7); eb/db/tf=performance navEntry 尺寸 (667/667/967); ql=7 (body 补 2 元素); il/ol=documentElement inner/outerHTML.length (探针时 body innerHTML 必须=731 **含传感器自加 ~115 字符** → 预设 616); dhl=0 (harness 的 script 元素不再插 head)。
+- nvg.dbl=731 ✓ (body innerHTML 长度, 与 hri.il 同源); nvg 残差仅 eo/dts (时间戳类, 结构性不可罐头, 无害)。
+- **fif/wpp 两次进攻失败**: 宿主 Object.keys 罐头无效 (探针在 vm 域跑, intrinsics 不同); vm 域 Object.keys 罐头也无效且误伤 1 字段 (69) — 探针枚举路径不是 Object.keys(window) (可能 for-in/Reflect.ownKeys/自建 walker)。fif=237 键 Object.keys 序; wpp.numKeys=1233=getOwnPropertyNames 数 (真 1233 名单需从真 Chrome 157 抓 — 可云浏览器)。已全撤。
+- **离线 TZ 注意**: 离线环必须 TZ=Asia/Kuala_Lumpur (对齐基线马来西亚时区), 否则 tz 锁字段 (to/tz/dts/tzt/tn) 全红干扰判断; 实弹仍按出口 TZ (那些字段实弹故意 DIFF)。
+- 残余 51 DIFF 主面: iframe 面 (fif/ifw/uad.i/wpp), 行为零事件 (cpl/ddt2/tm/ddt3/wgt), 异常串 (esd "Illegal invocation" 形态), ssc/stc.p, 长尾。
