@@ -92,3 +92,5 @@ Akamai BMP sensor_data 研究收口报告（2026-12-09）
 - 移位派生规则（待 VM 反汇编 A4 产物 disasm_output.txt 收口）。
 - ver 令牌 F82e9XccwaeT3eVkX2OCkQ== 与 Qo230 base64 的生成逻辑。
 - 单抓包多环境未采样。
+
+配套:sensor_data 生成器雏形 tools/akamai-sensor-generator-draft.js(灵光 A5#16,12-09;AL 68 字母表+SHIFT 表全代码化,110 字段采集逻辑齐,自带 5 项回归自测;encodeWire 留 throw 待 wire 层破解)。
