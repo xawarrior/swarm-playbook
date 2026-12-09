@@ -285,9 +285,10 @@ ctxTarget.__fnCount = 0;
 ctxTarget.__dumpFn = (i, body) => { try { fs.appendFileSync('/tmp/genfns.log', '=== #' + i + ' ===\n' + body + '\n'); } catch {} };
 ctxTarget.__dumpEval = (src) => { try { fs.appendFileSync('/tmp/genevals.log', '=== EVAL ===\n' + String(src).slice(0, 2000) + '\n'); } catch {} };
 ctxTarget.__nullRead = (key, stack, stackArr) => {
+  try { console.log('[nullRead-jsstack] ' + String(new Error().stack).replace(/\n/g, ' || ').slice(0, 900)); } catch {}
   let snap = '?';
   try { snap = JSON.stringify(stackArr.slice(-8).map((x) => { if (x === null) return 'null'; if (x === undefined) return 'undef'; const t = typeof x; if (t === 'object') return '[' + (x.constructor && x.constructor.name || 'obj') + ']'; return t + ':' + String(x).slice(0, 40); })); } catch (e) { snap = 'snapfail'; }
-  console.log('[nullRead] key=' + String(key) + ' stack=' + snap);
+  console.log('[nullRead] key=' + String(key) + ' fn=#' + stack + ' stack=' + snap);
 };
 vm.runInContext(`(function(){
   const __ev = globalThis.eval;
@@ -299,7 +300,8 @@ vm.runInContext(`(function(){
     globalThis.__fnCount = (globalThis.__fnCount || 0) + 1;
     try { globalThis.__dumpFn(globalThis.__fnCount, args.map(String).join(' | ')); } catch {}
     if (args.length === 1 && typeof args[0] === 'string' && args[0].includes('e(n)[e(n)]') && !args[0].includes('e(n)[e(n)]=')) {
-      args[0] = args[0].split('e(n)[e(n)]').join('(function(){var O=e(n),K=e(n);if(O==null){try{globalThis.__nullRead(K,0,n.$)}catch(_){}}return O[K]})()');
+      const __idx = globalThis.__fnCount;
+      args[0] = args[0].split('e(n)[e(n)]').join('(function(){var O=e(n),K=e(n);if(O==null){try{globalThis.__nullRead(K,' + __idx + ',n.$)}catch(_){}return undefined}return O[K]})()');
     }
     const fn = __F(...args);
     return function(...a) {

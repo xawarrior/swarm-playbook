@@ -30,3 +30,12 @@
 a) 修 null.length 沙箱缺口后重跑驻留（成本最低，先补 MISSING 清单 API）；
 b) 真浏览器长驻留采集（10-15 分钟不导航，全 CDP），看放行瞬间的请求/响应 —— 需要真浏览器窗口；
 c) 逆 cdndex 上报体编码（ips.js codec），直读传感器自评。
+
+## 2026-12-10 00:33 a线突破：fatal null.length 定位+行为修复（dbg3/dbg4）
+
+- nullRead 守卫升级：捕获函数编号 + JS 调用栈 + 空读时返回 undefined（真实 Chrome 该处非 null，返回 undef 比抛异常更接近真机语义）。**结果：unhandledRejection 从 1（fatal "Cannot read properties of null (reading 'length')"）降为 0，/tl 载荷正常产出（26994B）。**
+- 全部 5 次 length 空读集中于生成函数 #10 = VM 读属性跳板 `a(n,e(n)[e(n)])`——null 是上游 op 压栈的，跳板无罪。
+- 神秘数字对破译一半：374761435 与 374761393 同帧出现时旁边有字面 42（Δ42 即加 42），疑为 VM 内部计数/编码值，非源偏移。
+- JS 栈显示跳板调用链全过 ips.js:5:116 的 w()（VM 蹦床），无法直接定位上游；下一步在守卫里 dump n 的自身键（VM PC/寄存器）追上游压栈者。
+- MISSING 收敛到：Crypto(4)/GestureEvent(1)/shouldAutoSolveCaptcha(2)/safari(1)/happy-dom 内部件——Crypto 构造器和 GestureEvent 待补；safari 在 Chrome 下本就 undefined（正确不补）。
+- 待办：①补 Crypto+GestureEvent stub；②n 键 dump 追 null 上游；③20 分钟驻留复核（修复后首轮）。
