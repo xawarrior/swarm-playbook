@@ -93,3 +93,14 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - **cdndex 自评捕获**（c 线原料）：传感器在 /tl 前向 reporting.cdndex.io/error 发 35199B 错误报告=它自评我们沙箱有问题。JSON 包 base64，解出 26389B，96 符号熵 6.25，非单字节 XOR/移位/索引异或——需从 ips.js 逆编码器。样本：samples/kasada/cdndex-2026-12-10/。
 - 已知具体沙箱破绽（FNFAIL 实锤）：Function 构造器钩被探测、navigator.plugins 不可继承构造（class Blah extends navigator.plugins 抛错）。
 - 出口治理：钉 provider 槽 Tombigbee 25min 烧毁（节奏太密）；edge-1 网关挂（acct4/acct5 死）；acct3 GB Fibrenest 稳 6h+ 接盘成功（GB 地理风险因子未控）。纪律：1 出口 ≤3 会话/小时。
+
+## 2026-12-10 02:51 — 传感器自评破绽清零 (offM)
+
+离线反馈环 (KSTEP=debug + 缓存 ips.js, 7s/轮) 迭代 12 轮, cdndex 自评报告 121 字段扫描零泄漏:
+- 统一 toString 掩码框架: registry + context bootstrap 补丁 + **宿主域同补丁** (关键: 注入函数的 __proto__ 链指向宿主 Function.prototype, 只补沙箱域会被 fn.toString() 原生链绕过; 传感器混用两域读取)
+- eval 仪器反成破绽: 自义 eval 的源码被 cnf.evts 读取且掩码不生效 (两域均注冊仍漏, 读取路径未查明), 直接拆除仪器 = 根除泄漏。教训: 沙箱里每个注入物都是攻击面, 仪器优先用不可枚举+最小化, 过保即拆
+- webdriver 原型 getter / Window 类链 / attachShadow / languages+language getter / mimeTypes+plugins toString / Notification+GestureEvent 桩 全翻 [native code]
+- 仪器 __clockcheck/__dumpEval 摘除 (sfc 枚举 count=0)
+- proxy has() 恒 true → p in t || p in overrides (原实现对任意探测都答"在", '_virtualConsole' in window 秒穿 happy-dom; MISSING 表显示传感器专探 happy-dom 内部属性名)
+- TZ 伪装: TZ env 随出口, cil 字段翻 Central Standard Time
+- 坑: happy-dom 的 __envKeys 填充 + TDZ 顺序坑两轮 (注册代码引用后定义标识符, catch{} 静默吞 → 全部注册失效无报错)

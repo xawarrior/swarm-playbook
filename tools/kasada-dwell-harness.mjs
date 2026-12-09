@@ -28,6 +28,16 @@ const saveState = () => { try { fs.writeFileSync(STATE, JSON.stringify({ jar: [.
 const updateJar = (sc) => { for (const c of [].concat(sc || [])) { const m = /^([^=;]+)=([^;]*)/.exec(c); if (m) { const pm = /(?:^|;)\s*[Pp]ath=([^;]*)/.exec(c); jar.set(m[1].trim(), { v: m[2], path: pm ? pm[1] : '/' }); } } };
 const cookieHeader = (url) => { let p = '/'; try { p = new URL(url).pathname; } catch {} return [...jar.entries()].filter(([k, o]) => p.startsWith(o.path)).map(([k, o]) => `${k}=${o.v}`).join('; '); };
 const cookieHeaderLegacy = () => [...jar.entries()].map(([k, o]) => `${k}=${o.v ?? o}`).join('; ');
+const nativeStr = (n) => `function ${n}() { [native code] }`;
+const MASKREG = [];
+// 宿主域 toString 补丁: 注入沙箱的宿主函数, 其 __proto__ 链指向宿主 Function.prototype,
+// 传感器经 fn.toString() 读到的宿主原生 toString 会吐真源码 — 必须宿主域也拦。
+const __origHostFPTS = Function.prototype.toString;
+const __hostMaskMap = new Map();
+Function.prototype.toString = function () { const m = __hostMaskMap.get(this); return m !== undefined ? m : __origHostFPTS.call(this); };
+__hostMaskMap.set(Function.prototype.toString, 'function toString() { [native code] }');
+const regMask = (fn, str) => { if (typeof fn === 'function') { MASKREG.push([fn, str]); __hostMaskMap.set(fn, str); } };
+const mk = (fn, n) => { regMask(fn, nativeStr(n)); return fn; };
 const realReq = [];
 async function forwardReal(method, absUrl, headers, body) {
   const h = { ...headers };
@@ -62,9 +72,7 @@ try {
     const np = Object.getPrototypeOf(hd.navigator);
     const wdGet = function () { return false; };
     Object.defineProperty(np, 'webdriver', { get: wdGet, configurable: true });
-    MASKREG.push([wdGet, 'function get webdriver() { [native code] }']);
-    if (hd.Window) { MASKREG.push([hd.Window, 'function Window() { [native code] }']); const wp = Object.getPrototypeOf(hd.Window); if (wp) MASKREG.push([wp, 'function EventTarget() { [native code] }']); }
-    try { const as = hd.document && hd.document.createElement('div').attachShadow; if (as) MASKREG.push([as, 'function attachShadow() { [native code] }']); } catch {}
+    regMask(wdGet, 'function get webdriver() { [native code] }');
   } catch {}
   Object.defineProperty(hd.navigator, 'platform', { value: 'Win32', configurable: true });
   Object.defineProperty(hd.navigator, 'hardwareConcurrency', { value: 8, configurable: true });
@@ -143,13 +151,20 @@ class FakeXHR {
 const sendBeacon = (url, data) => { recordNet('beacon', 'POST', url, {}, data); return true; };
 
 const ctxTarget = hd.window;
+  // happy-dom Window 类链 + 高频被读方法全注册 (宿主域+沙箱域双掩)
+  try { regMask(hd.constructor, 'function Window() { [native code] }'); const wc = Object.getPrototypeOf(hd.constructor); if (wc && wc.name) regMask(wc, `function ${wc.name}() { [native code] }`); } catch {}
+  try { const el0 = hd.document.createElement('div'); regMask(el0.attachShadow, 'function attachShadow() { [native code] }'); } catch {}
+  try { const navp = Object.getPrototypeOf(hd.navigator);
+    const lg = Object.getOwnPropertyDescriptor(navp, 'languages'); if (lg && lg.get) regMask(lg.get, 'function get languages() { [native code] }');
+    const lang0 = Object.getOwnPropertyDescriptor(navp, 'language'); if (lang0 && lang0.get) regMask(lang0.get, 'function get language() { [native code] }');
+  } catch {}
+  try { const mt = hd.navigator.mimeTypes; if (mt) { const mtp = Object.getPrototypeOf(mt); if (mtp && mtp.toString) regMask(mtp.toString, 'function toString() { [native code] }'); } } catch {}
+  try { const pl = hd.navigator.plugins; if (pl) { const plp = Object.getPrototypeOf(pl); if (plp && plp.toString) regMask(plp.toString, 'function toString() { [native code] }'); } } catch {}
+
 ctxTarget.fetch = recordFetch; ctxTarget.XMLHttpRequest = FakeXHR;
 if (ctxTarget.navigator) { try { ctxTarget.navigator.sendBeacon = sendBeacon; } catch {} }
 for (const name of ['Proxy','Reflect','WeakMap','WeakSet','WeakRef','Symbol','BigInt','Promise','Map','Set','ArrayBuffer','SharedArrayBuffer','DataView','Atomics','Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array','BigInt64Array','BigUint64Array','Intl','RegExp','Date','Error','Function','globalThis','TextEncoder','TextDecoder','crypto'])
   if (ctxTarget[name] === undefined && globalThis[name] !== undefined) { try { ctxTarget[name] = globalThis[name]; } catch {} }
-const nativeStr = (n) => `function ${n}() { [native code] }`;
-const MASKREG = [];
-const mk = (fn, n) => { MASKREG.push([fn, nativeStr(n)]); return fn; };
 mk(recordFetch, 'fetch'); mk(FakeXHR, 'XMLHttpRequest'); mk(sendBeacon, 'sendBeacon');
 
 const origCreate = hd.document.createElement.bind(hd.document);
@@ -280,7 +295,9 @@ function postMessageShim(data, origin) {
 const SPEED = parseInt(process.env.KSPEED || '1', 10);
 const fastSetTimeout = (fn, delay, ...a) => setTimeout(() => { try { typeof fn === 'function' ? fn(...a) : 0; } catch (e) { errors.push('timeout: ' + e.message); } }, Math.max(3, (delay || 0) / SPEED));
 const fastClearTimeout = (id) => clearTimeout(id);
-const overrides = { fetch: recordFetch, XMLHttpRequest: FakeXHR, setInterval: fakeSetInterval, setTimeout: fastSetTimeout, clearTimeout: fastClearTimeout, clearInterval: () => {}, addEventListener: addEventListenerShim, postMessage: postMessageShim, console: { log() {}, warn() {}, error() {}, info() {}, debug() {} } };
+const fastClearInterval = (id) => clearInterval(id);
+const overrides = { fetch: recordFetch, XMLHttpRequest: FakeXHR, setInterval: fakeSetInterval, setTimeout: fastSetTimeout, clearTimeout: fastClearTimeout, clearInterval: fastClearInterval, addEventListener: addEventListenerShim, postMessage: postMessageShim, console: { log() {}, warn() {}, error() {}, info() {}, debug() {} } };
+mk(addEventListenerShim, 'addEventListener'); mk(postMessageShim, 'postMessage'); mk(fakeSetInterval, 'setInterval'); mk(fastSetTimeout, 'setTimeout'); mk(fastClearTimeout, 'clearTimeout'); mk(fastClearInterval, 'clearInterval');
 let proxyObj;
 const missing = new Map();
 const bump = (m, k) => m.set(k, (m.get(k) || 0) + 1);
@@ -293,7 +310,7 @@ const handler = {
     return undefined;
   },
   set(t, p, v) { t[p] = v; return true; },
-  has() { return true; },
+  has(t, p) { return p in t || p in overrides; },
   defineProperty(t, p, d) { return Reflect.defineProperty(t, p, d); },
 };
 proxyObj = new Proxy(ctxTarget, handler);
@@ -320,7 +337,6 @@ vm.runInContext(`(function(){
 ctxTarget.__logFnFail = (body, err) => console.log('[FNFAIL]', err, '||', body);
 ctxTarget.__fnCount = 0;
 ctxTarget.__dumpFn = (i, body) => { try { fs.appendFileSync('/tmp/genfns.log', '=== #' + i + ' ===\n' + body + '\n'); } catch {} };
-Object.defineProperty(ctxTarget, '__dumpEval', { value: (src) => { try { fs.appendFileSync('/tmp/genevals.log', '=== EVAL ===\n' + String(src).slice(0, 2000) + '\n'); } catch {} }, enumerable: false, configurable: true, writable: true });
 ctxTarget.__nullRead = (key, stack, stackArr, vmState) => {
   try { if (vmState && !globalThis.__vmKeysDumped) { globalThis.__vmKeysDumped = 1; console.log('[nullRead-vmkeys] ' + JSON.stringify(Object.keys(vmState))); for (const k of Object.keys(vmState)) { try { const v = vmState[k]; if (typeof v === 'number' || typeof v === 'string') console.log('[nullRead-vmval] ' + k + '=' + String(v).slice(0, 60)); else console.log('[nullRead-vmval] ' + k + ' typeof=' + typeof v + ' prev=' + JSON.stringify(v, (kk, vv) => typeof vv === 'function' ? 'fn' : vv).slice(0, 300)); } catch {} } } } catch {}
   try { console.log('[nullRead-jsstack] ' + String(new Error().stack).replace(/\n/g, ' || ').slice(0, 900)); } catch {}
@@ -328,11 +344,7 @@ ctxTarget.__nullRead = (key, stack, stackArr, vmState) => {
   try { snap = JSON.stringify(stackArr.slice(-8).map((x) => { if (x === null) return 'null'; if (x === undefined) return 'undef'; const t = typeof x; if (t === 'object') return '[' + (x.constructor && x.constructor.name || 'obj') + ']'; return t + ':' + String(x).slice(0, 40); })); } catch (e) { snap = 'snapfail'; }
   console.log('[nullRead] key=' + String(key) + ' fn=#' + stack + ' stack=' + snap);
 };
-vm.runInContext(`(function(){
-  const __ev = globalThis.eval;
-  globalThis.eval = function(src) { try { globalThis.__dumpEval(src); } catch {} return __ev(src); };
-  try { if (globalThis.__maskmap) globalThis.__maskmap.set(globalThis.eval, 'function eval() { [native code] }'); } catch (e) {}
-})()`, context, { filename: 'evalhook.js' });
+
 vm.runInContext(`(function(){
   const __F = globalThis.Function;
   const wrap = function(...args) {
