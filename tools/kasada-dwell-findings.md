@@ -305,3 +305,10 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 **ldm2/ird 定位进展**: 在 vm 内包 Function.prototype.call/apply 记录 (KDBG5) — 传感器 17/35 探针**不走 call/apply**, 只对 toString 有 110 次调用 (反篡改探针: number/Number/Object/Array/EventTarget 非函数接收者)。所以 ird (真值全 1, 我们 6/17) 与 ldm2 (真值 3 个 1, 我们 27 个) 是**未绑定/异接收者直接调用**型探针 — 修法应是把桩函数改成"接收者不对就抛 Illegal invocation"的非箭头函数, 而非包 call/apply。
 **环境补桩 (保留)**: MessageChannel (Node 原生), scheduler (postTask/yield), document.timeline (currentTime 随 Date 推进) — 真 Chrome 都有, 我们原本缺。
 离线基线: 72同/49异。
+
+## 判读矩阵 v3 增补: 出口共享混杂因子 (父 07:40 转灵光交叉情报)
+- 灵光池 4 出口打 realestate: 3 个吃挑战并正常返回 ips.js, 1 个 (US Orange) 无响应 — 它判"发挑战即软封"。
+- 我方 acct5 (67.170.169.154 Comcast OR) 更脏一档: 发挑战但 ips.js 返 200 空包 (灵光是"无响应")。属同一族但不同档位, 记录档位差。
+- **共享槽检测**: 192.228.52.190 (Tombigbee) 同时在灵光池与我们池? — 已核对我方 conf: acct3=185.241.226.196 (GB Fibrenest) / acct4=74.38.13.14 (US Frontier WV) / acct5=67.170.169.154 (Comcast OR), **均非共享槽**, fr19 用 acct4 不在共享清单。
+- 判读规则 (v3): 出口被另一支队伍同时使用 = 混杂因子。判决恶化时先查该出口是否在共享清单, 再归因我方节奏/行为。fr19 若 cdndex=SENT-OK 而判决不动, 因 acct4 非共享槽, 可直接排除撞车解释, 指向行为墙或该出口本身对 realestate 脏。
+- 出口 IP 信誉权重再升一档: URnetwork 这批对 realestate 普遍半脏 (4 出 3 半脏 + 1 脏)。
