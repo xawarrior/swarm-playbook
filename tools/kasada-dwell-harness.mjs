@@ -338,6 +338,37 @@ try {
     __d2.setAttribute('data-p', 'x'.repeat(Math.max(0, 616 - __cur() - 24))); // 探针时传感器自加 ~115 字符, 目标含传感器=731
     hd.document.body.appendChild(__d2);
   } catch (e) { errors.push('hrimirror: ' + e.message); }
+  // [batch10f] 常见 window API 补缺批: rIC/Notification/visualViewport/permissions/speechSynthesis (esd/cpl 探针目标)
+  try {
+    if (!hd.requestIdleCallback) { const ric = (cb, opts) => { const t = setTimeout(() => { try { cb({ didTimeout: false, timeRemaining: () => 50 }); } catch {} }, 1); return t; }; regMask(ric, 'function requestIdleCallback() { [native code] }'); Object.defineProperty(hd, 'requestIdleCallback', { value: ric, configurable: true }); const cic = (id) => clearTimeout(id); regMask(cic, 'function cancelIdleCallback() { [native code] }'); Object.defineProperty(hd, 'cancelIdleCallback', { value: cic, configurable: true }); }
+    if (!hd.visualViewport) { Object.defineProperty(hd, 'visualViewport', { value: { width: 1366, height: 757, scale: 1, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0, onresize: null, onscroll: null, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; } }, configurable: true }); }
+    try { if (!hd.navigator.permissions) { const q = (desc) => { if (this !== undefined && this !== null && this !== __perms) {} return Promise.resolve({ state: 'prompt', onchange: null, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; } }); }; const __perms = { query: q }; regMask(q, 'function query() { [native code] }'); Object.defineProperty(hd.navigator, 'permissions', { value: __perms, configurable: true }); } } catch {}
+    if (!hd.speechSynthesis) { Object.defineProperty(hd, 'speechSynthesis', { value: { getVoices: () => [], speak() {}, cancel() {}, pause() {}, resume() {}, pending: false, speaking: false, paused: false, onvoiceschanged: null, addEventListener() {}, removeEventListener() {} }, configurable: true }); }
+  } catch (e) { errors.push('apifill: ' + e.message); }
+  // [batch10e] document.fonts 桩 v2: check/load 非法接收者抛 "Illegal invocation" (esd 探针形态); 已装=arial/times
+  try {
+    const __mkIIE = () => new TypeError('Illegal invocation');
+    const __fonts = {
+      get ready() { return Promise.resolve(__fonts); },
+      get status() { return 'loaded'; },
+      get size() { return 0; },
+      check(font, text) { if (this !== __fonts) throw __mkIIE(); const fl = String(font).toLowerCase(); return fl.includes('arial') || fl.includes('times'); },
+      load(font) { if (this !== __fonts) throw __mkIIE(); return Promise.resolve([]); },
+      add(f) { if (this !== __fonts) throw __mkIIE(); return __fonts; },
+      delete(f) { if (this !== __fonts) throw __mkIIE(); return false; },
+      clear() { if (this !== __fonts) throw __mkIIE(); },
+      forEach(cb) { if (this !== __fonts) throw __mkIIE(); },
+      keys() { return [][Symbol.iterator](); },
+      values() { return [][Symbol.iterator](); },
+      entries() { return [][Symbol.iterator](); },
+      [Symbol.iterator]() { return [][Symbol.iterator](); },
+      onloading: null, onloadingdone: null, onloadingerror: null,
+      addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; },
+    };
+    regMask(__fonts.check, 'function check() { [native code] }');
+    regMask(__fonts.load, 'function load() { [native code] }');
+    Object.defineProperty(hd.document, 'fonts', { get() { return __fonts; }, configurable: true });
+  } catch (e) { errors.push('fonts2: ' + e.message); }
   // [batch10b] document.all 补缺: happy-dom 无 document.all → hri 探针 .length 读 undefined 抛错; 基线 al=7 (早期解析 7 元素)
   try {
     const __allEls = [hd.document.documentElement, hd.document.head, hd.document.body].filter(Boolean);
@@ -622,6 +653,7 @@ console.log('top-level ok:', ranOk, '| intervals:', intervalCount, '| msg listen
 console.log('NETWORK:', net.length);
 for (const n of net) console.log('  ', n.via, n.method, n.url.slice(0, 100), 'bodyLen=' + n.bodyLen);
 try { fs.writeFileSync(OUTDIR + '/probe-calls-' + (process.env.KROUND || 'x') + '.json', JSON.stringify(globalThis.__probeLog || [])); } catch {}
+try { fs.writeFileSync(OUTDIR + '/errcap-' + (process.env.KROUND || 'x') + '.json', JSON.stringify(globalThis.__errcap || [])); } catch {}
 fs.writeFileSync(OUTDIR + '/chain-net.json', JSON.stringify(net.map((n) => ({ ...n, body: undefined })), null, 2));
 console.log('ERRORS:', errors.length); for (const e of errors.slice(0, 12)) console.log('  -', e);
 console.log('MISSING:', [...missing.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([k, v]) => `${k}(${v})`).join(', '));

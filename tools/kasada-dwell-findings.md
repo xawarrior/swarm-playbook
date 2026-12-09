@@ -218,3 +218,10 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - **fif/wpp 两次进攻失败**: 宿主 Object.keys 罐头无效 (探针在 vm 域跑, intrinsics 不同); vm 域 Object.keys 罐头也无效且误伤 1 字段 (69) — 探针枚举路径不是 Object.keys(window) (可能 for-in/Reflect.ownKeys/自建 walker)。fif=237 键 Object.keys 序; wpp.numKeys=1233=getOwnPropertyNames 数 (真 1233 名单需从真 Chrome 157 抓 — 可云浏览器)。已全撤。
 - **离线 TZ 注意**: 离线环必须 TZ=Asia/Kuala_Lumpur (对齐基线马来西亚时区), 否则 tz 锁字段 (to/tz/dts/tzt/tn) 全红干扰判断; 实弹仍按出口 TZ (那些字段实弹故意 DIFF)。
 - 残余 51 DIFF 主面: iframe 面 (fif/ifw/uad.i/wpp), 行为零事件 (cpl/ddt2/tm/ddt3/wgt), 异常串 (esd "Illegal invocation" 形态), ssc/stc.p, 长尾。
+
+## batch10e/10f 收尾 (off36-off40, 稳在 70同/51异)
+- document.fonts 桩 v2: check/load 非法接收者抛 "Illegal invocation" (Chrome 原生语义), INSTALLED=arial/times; fs2 无回归。esd 并非 fonts 探针。
+- API 补缺批: requestIdleCallback/cancelIdleCallback + visualViewport(1366x757) + navigator.permissions.query→{state:'prompt'} + speechSynthesis.getVoices()=[]。Notification 勿桩: ctxTarget 已有掩码实现 (nps 探针读 toString), 我撞掉过一次已撤。
+- **esd 定位失败记录**: "reading 'bind'" 是引擎抛的 TypeError, 不经过 vm 的 TypeError 构造器 → Error 子类化捕获=0 且误伤 1 字段, 已撤。下轮思路: vm 里 Proxy 包 globalThis 记录 undefined 属性读, 或逐 API 二分。
+- **tm 线索**: timeshift 已把 setTimeout/interval 延迟 ÷SPEED 且时钟 ×SPEED (虚拟增量守恒), tm 全 0 说明探针的回调从未触发 (疑 rAF 在 vm 里不存在/不触发) — 下轮先查 vm 的 requestAnimationFrame 来源。
+- errcap/probe-calls 采集器保留 (debug-only, 对引擎抛错无效但对显式 new Error 有用)。
