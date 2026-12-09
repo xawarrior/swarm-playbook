@@ -14,7 +14,7 @@ const GARBAGE_CD = process.argv.includes('--garbage-cd');
 const NO_CD = process.argv.includes('--no-cd');
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36';
 const ORIGIN = 'https://www.realestate.com.au';
-const TARGET = ORIGIN + '/buy';
+const TARGET = ORIGIN + (process.env.KPATH || '/buy');
 const OUTDIR = '/tmp/kasada-mvp';
 
 const errors = []; const net = [];
@@ -23,15 +23,16 @@ process.on('unhandledRejection', (e) => { errors.push('unhandledRejection: ' + (
 const impit = new Impit({ browser: 'chrome', ignoreTlsErrors: true, ...(process.env.KPROXY ? { proxyUrl: process.env.KPROXY } : {}) });
 const STATE = '/tmp/kasada-mvp/loop-state.json';
 const jar = new Map();
-try { const st = JSON.parse(fs.readFileSync(STATE, 'utf8')); for (const [k, v] of st.jar) jar.set(k, v); console.log('[state] jar loaded:', jar.size, 'cookies'); } catch {}
+try { const st = JSON.parse(fs.readFileSync(STATE, 'utf8')); for (const [k, v] of st.jar) jar.set(k, (v && typeof v === 'object') ? v : { v, path: '/' }); console.log('[state] jar loaded:', jar.size, 'cookies'); } catch {}
 const saveState = () => { try { fs.writeFileSync(STATE, JSON.stringify({ jar: [...jar.entries()] })); } catch {} };
-const updateJar = (sc) => { for (const c of [].concat(sc || [])) { const m = /^([^=;]+)=([^;]*)/.exec(c); if (m) jar.set(m[1].trim(), m[2]); } };
-const cookieHeader = () => [...jar.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+const updateJar = (sc) => { for (const c of [].concat(sc || [])) { const m = /^([^=;]+)=([^;]*)/.exec(c); if (m) { const pm = /(?:^|;)\s*[Pp]ath=([^;]*)/.exec(c); jar.set(m[1].trim(), { v: m[2], path: pm ? pm[1] : '/' }); } } };
+const cookieHeader = (url) => { let p = '/'; try { p = new URL(url).pathname; } catch {} return [...jar.entries()].filter(([k, o]) => p.startsWith(o.path)).map(([k, o]) => `${k}=${o.v}`).join('; '); };
+const cookieHeaderLegacy = () => [...jar.entries()].map(([k, o]) => `${k}=${o.v ?? o}`).join('; ');
 const realReq = [];
 async function forwardReal(method, absUrl, headers, body) {
   const h = { ...headers };
   h['user-agent'] = UA;
-  if (jar.size) h['cookie'] = cookieHeader();
+  if (jar.size) h['cookie'] = cookieHeader(absUrl);
   let payload = body;
   if (body && typeof body !== 'string') { try { payload = Buffer.from(body.buffer || body); } catch { payload = Buffer.from(String(body), 'latin1'); } }
   else if (typeof body === 'string') payload = Buffer.from(body, 'latin1');
@@ -39,7 +40,9 @@ async function forwardReal(method, absUrl, headers, body) {
   const res = await impit.fetch(absUrl, { method, headers: h, body: method === 'GET' ? undefined : payload });
   if (method !== 'GET') console.log('[dbg] fwd done', res.status);
   const respHeaders = {}; try { res.headers.forEach((v, k) => { respHeaders[k.toLowerCase()] = v; }); } catch {}
-  updateJar(respHeaders['set-cookie']); saveState();
+  let scList; try { scList = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [].concat(respHeaders['set-cookie'] || []); } catch { scList = [].concat(respHeaders['set-cookie'] || []); }
+  if (scList.length) console.log('[jar] set-cookie x' + scList.length + ':', scList.map(c => c.split('=')[0]).join(','));
+  updateJar(scList); saveState();
   let text;
   if (/ips\.js/.test(absUrl)) { const buf = Buffer.from(await res.arrayBuffer()); text = new TextDecoder('utf-8').decode(buf); }
   else { text = await res.text(); }
@@ -75,6 +78,7 @@ function makeCanvas() {
 canvasEl = makeCanvas();
 
 function recordNet(via, method, url, headers, body) {
+  if (/cdndex|reporting/.test(String(url)) && body) { try { fs.writeFileSync(OUTDIR + '/cdndex-' + (process.env.KROUND || 'x') + '-' + Date.now() + '.bin', Buffer.from(typeof body === 'string' ? body : (body.buffer || body), typeof body === 'string' ? 'latin1' : undefined)); console.log('[net] cdndex 报告落盘', (body.length ?? body.byteLength) ?? '?', 'B'); } catch (e) {} }
   if (/\/tl(\?|$)/.test(String(url)) && body) { try { globalThis.__tlN = (globalThis.__tlN || 0) + 1; fs.writeFileSync(OUTDIR + '/tl-payload-r' + (process.env.KROUND || 'x') + '-n' + globalThis.__tlN + '.bin', Buffer.from(typeof body === 'string' ? body : (body.buffer || body), typeof body === 'string' ? 'latin1' : undefined)); console.log('[net] /tl 载荷落盘 #' + globalThis.__tlN); } catch (e) { errors.push('save tl: ' + e.message); } }
   const entry = { t: Date.now() - nowMs, via, method, url: String(url), headers, bodyLen: body == null ? null : (typeof body === 'string' ? body.length : body.byteLength ?? null) };
   if (/cdndex/.test(String(url)) && body) { try { fs.writeFileSync(OUTDIR + '/error-report-' + net.length + '.txt', typeof body === 'string' ? body : Buffer.from(body.buffer || body).toString('latin1')); } catch {} }

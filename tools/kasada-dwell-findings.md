@@ -86,3 +86,10 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 钉 provider（kawaka9099-hash 逻辑，guest JWT 可用）：find-providers2 → auth-client connect_location_id.client_id。自钉 Tombigbee 192.228.52.190（住宅）18min+ 零漫游。池子 agent 钉死槽 acct3 GB Fibrenest / acct4 Frontier WV / acct5 Comcast Portland。
 - ips.js 间歇 0B（~5min 振荡）→ harness 已加 4 次重试。
 - 免费档 1 活跃代理/账号；钉死槽寿命=provider 在线时长（4-5h 会掉线重抽）。
+
+## 2026-12-10 02:29 0B 重定性 + 链修复三连 + cdndex 自评捕获
+- **429 0B 重定性**：全头档 curl 复刻真浏览器 /rent 请求仍 0B → 不是请求头问题；会话交付我们的 /tl 后全路径 0B；且 Tombigbee 出口连跑 6 会话 25 分钟后**全新会话也 0B（IP 被烧）**。结论：0B=会话或 IP 被判后的挑战压制，非"在候"。此前"在候"解读建立在从未交付 /tl 的假会话上，全部作废。
+- 链修复三连：①mint 轮必须 REAL=1（/tl 才真交付）②impit headers.forEach 合并多个 set-cookie 丢 KP_UIDz-ssn → 改 getSetCookie() ③jar 加 path 作用域（后证伪：KP_UIDz-ssn Path=/，真浏览器 /rent 也带全套 cookie；真正差异在会话判定）。
+- **cdndex 自评捕获**（c 线原料）：传感器在 /tl 前向 reporting.cdndex.io/error 发 35199B 错误报告=它自评我们沙箱有问题。JSON 包 base64，解出 26389B，96 符号熵 6.25，非单字节 XOR/移位/索引异或——需从 ips.js 逆编码器。样本：samples/kasada/cdndex-2026-12-10/。
+- 已知具体沙箱破绽（FNFAIL 实锤）：Function 构造器钩被探测、navigator.plugins 不可继承构造（class Blah extends navigator.plugins 抛错）。
+- 出口治理：钉 provider 槽 Tombigbee 25min 烧毁（节奏太密）；edge-1 网关挂（acct4/acct5 死）；acct3 GB Fibrenest 稳 6h+ 接盘成功（GB 地理风险因子未控）。纪律：1 出口 ≤3 会话/小时。
