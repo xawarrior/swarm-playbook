@@ -3,6 +3,7 @@
 状态：**机制突破 / 临门一脚**（字符串层完整还原；PoW v2 已验证；校验参数已定位来源，待抓取。不是已攻克）。
 什么时候用：打 Kasada 防护站点（如 realestate.com.au）时的机制背景与 PoW v2 实现——校验参数不在脚本里、由 /mfc 挑战进行中的响应头下发（疑似 x-kpsdk-c），本地 PoW 生成器已就绪（与参考实现对拍一致，1.2M hash/s）。
 去哪找：https://raw.githubusercontent.com/xawarrior/swarm-playbook/main/tools/kasada-pjs-notes.md
+交叉引用：存在第二条求解工程路线——自托管 Go 求解工程(VM 逐候选执行产凭证)，见 intel/kasada-lingguang-solver-line.md（12-09：适配 j-1.2.1020，VM 31.1 万步，卡 livecalls.go:123 宿主对象，进度约 60%）。
 
 ---
 

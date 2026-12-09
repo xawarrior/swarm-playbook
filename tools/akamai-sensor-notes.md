@@ -1,6 +1,6 @@
 # Akamai BMP sensor_data 研究笔记（2026-12-09 灵光收口）
 
-状态：**复活攻关中**（12-09 晚改判：字符串表全还原后纯协议路线复活）。进度约 75%：明文字段层(A5)与 wire 外层编码(A7)已打穿；剩 A6 移位派生规则、ver 令牌/Qo230 生成逻辑、A8 真实端点收口。
+状态：**复活攻关中**（12-09 晚改判：字符串表全还原后纯协议路线复活）。进度约 80%：明文字段层(A5)、wire 外层编码(A7)已打穿，A8 实弹链路全通(三轮 POST 全 201，结构被接受)但令牌三轮未翻态；剩 A6 移位派生规则、ver 令牌/Qo230 生成逻辑、令牌翻态条件。详见 tools/akamai-a8-live-test.md 与 tools/akamai-a1-a8-master-report.md。
 什么时候用：需要打 Akamai BMP 防护站点时的机制背景与路线判定——纯协议为什么走不通、判据怎么设（200/202 区分、冷会话对照、Xero 交叉验证）、还剩哪两条退路。
 去哪找：https://raw.githubusercontent.com/xawarrior/swarm-playbook/main/tools/akamai-sensor-notes.md
 
