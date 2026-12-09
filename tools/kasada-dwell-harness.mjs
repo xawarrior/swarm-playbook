@@ -223,7 +223,7 @@ const copyEnvStubs = (w) => {
     for (const k of __envKeys) { try { if (w[k] === undefined && ctxTarget[k] !== undefined) w[k] = ctxTarget[k]; } catch {} }
     try { if (w.performance && !w.performance.memory) w.performance.memory = ctxTarget.performance.memory; } catch {}
     try { if (w.performance && ctxTarget.performance.getEntriesByType) { w.performance.getEntriesByType = ctxTarget.performance.getEntriesByType; w.performance.getEntriesByName = ctxTarget.performance.getEntriesByName; w.performance.getEntries = ctxTarget.performance.getEntries; } } catch {}
-    try { if (w.navigator) { for (const nk of ['mediaDevices', 'storage', 'serviceWorker']) { try { if (!w.navigator[nk] && ctxTarget.navigator[nk]) w.navigator[nk] = ctxTarget.navigator[nk]; } catch {} } } } catch {}
+    try { if (w.navigator) { for (const nk of ['mediaDevices', 'storage', 'serviceWorker', 'userAgentData']) { try { if (!w.navigator[nk] && ctxTarget.navigator[nk]) w.navigator[nk] = ctxTarget.navigator[nk]; } catch {} } try { if (!('webdriver' in w.navigator)) Object.defineProperty(w.navigator, 'webdriver', { value: false, configurable: true }); } catch {} } } catch {}
   } catch {}
 };
 hd.document.createElement = (tag, ...r) => {
@@ -242,10 +242,15 @@ try {
         Object.defineProperty(IFP, prop, { configurable: true, get() { const w = og.call(this); try { const win = prop === 'contentWindow' ? w : (w && w.defaultView); if (win) { copyEnvStubs(win); try { Object.defineProperty(win, 'innerHeight', { value: 757, configurable: true }); Object.defineProperty(win, 'outerHeight', { value: 770, configurable: true }); Object.defineProperty(win, 'innerWidth', { value: 1366, configurable: true }); Object.defineProperty(win, 'outerWidth', { value: 1366, configurable: true }); } catch {} } } catch {}
         // [batch11b] iframe window 键面代理: fif/ifw/wpp/uad.i 探针读的是 iframe 的 window, 与主 proxy 同款 ownKeys 罐头
         if (w && prop === 'contentWindow' && w.__fifproxy) return w.__fifproxy;
-        if (w && prop === 'contentWindow' && !w.__fifwrapped) { try { Object.defineProperty(w, '__fifwrapped', { value: true }); const __INTR = new Set(['Object','Function','Array','Number','parseFloat','parseInt','Boolean','String','Symbol','BigInt','Promise','Map','Set','WeakMap','WeakSet','WeakRef','Proxy','Reflect','ArrayBuffer','SharedArrayBuffer','DataView','Atomics','Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array','BigInt64Array','BigUint64Array','Intl','RegExp','Date','Error','TypeError','RangeError','SyntaxError','ReferenceError','EvalError','URIError','AggregateError','Math','JSON','isNaN','isFinite','decodeURI','encodeURI','decodeURIComponent','encodeURIComponent','escape','unescape','eval','globalThis','undefined','NaN','Infinity','TextEncoder','TextDecoder','URL','URLSearchParams','crypto','queueMicrotask','structuredClone','atob','btoa']); const __px = new Proxy(w, {
-          get(tt, p, r) { if (typeof p === 'string' && __INTR.has(p) && !(p in tt)) { const v = globalThis[p]; if (v !== undefined) return v; } return Reflect.get(tt, p, r); },
-          ownKeys(tt) { const req = Reflect.ownKeys(tt).filter((k) => { const d = Reflect.getOwnPropertyDescriptor(tt, k); return d && d.configurable === false; }); return [...new Set([...req, ...__OWN1233])]; },
-          getOwnPropertyDescriptor(tt, p) { const d = Reflect.getOwnPropertyDescriptor(tt, p); if (__FIFSET.has(p)) { if (d) return { ...d, enumerable: true }; return { value: undefined, writable: true, enumerable: true, configurable: true }; } if (__OWNSET.has(p)) { if (d) return { ...d, enumerable: false }; return { value: undefined, writable: true, enumerable: false, configurable: true }; } return d; },
+        if (w && prop === 'contentWindow' && !w.__fifwrapped) { try { Object.defineProperty(w, '__fifwrapped', { value: true }); const __CHROME = { app: {}, runtime: {}, csi: () => ({}), loadTimes: () => ({}) }; const __INTR = new Set(['Object','Function','Array','Number','parseFloat','parseInt','Boolean','String','Symbol','BigInt','Promise','Map','Set','WeakMap','WeakSet','WeakRef','Proxy','Reflect','ArrayBuffer','SharedArrayBuffer','DataView','Atomics','Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array','BigInt64Array','BigUint64Array','Intl','RegExp','Date','Error','TypeError','RangeError','SyntaxError','ReferenceError','EvalError','URIError','AggregateError','Math','JSON','isNaN','isFinite','decodeURI','encodeURI','decodeURIComponent','encodeURIComponent','escape','unescape','eval','globalThis','undefined','NaN','Infinity','TextEncoder','TextDecoder','URL','URLSearchParams','crypto','queueMicrotask','structuredClone','atob','btoa']); const __px = new Proxy(w, {
+          get(tt, p, r) {
+            if (process.env.KDBG && typeof p === 'string') { try { fs.appendFileSync('/tmp/ifr-reads.log', 'W ' + p + '\n'); } catch {} }
+            if (typeof p === 'string' && __INTR.has(p) && !(p in tt)) { const v = globalThis[p]; if (v !== undefined) return v; }
+            if (p === 'chrome' && !(p in tt)) return __CHROME;
+            return Reflect.get(tt, p, r);
+          },
+          ownKeys(tt) { if (process.env.KDBG) { try { fs.appendFileSync('/tmp/ifr-reads.log', 'OWNKEYS\n'); } catch {} } const req = Reflect.ownKeys(tt).filter((k) => { const d = Reflect.getOwnPropertyDescriptor(tt, k); return d && d.configurable === false; }); return [...new Set([...req, ...__OWN1233])]; },
+          getOwnPropertyDescriptor(tt, p) { const d = Reflect.getOwnPropertyDescriptor(tt, p); if (__FIFSET.has(p)) { if (d) return { ...d, enumerable: true }; let v; if (typeof p === 'string' && __INTR.has(p)) v = globalThis[p]; if (p === 'chrome') v = __CHROME; return { value: v, writable: true, enumerable: true, configurable: true }; } if (__OWNSET.has(p)) { if (d) return { ...d, enumerable: false }; let v; if (typeof p === 'string' && __INTR.has(p)) v = globalThis[p]; return { value: v, writable: true, enumerable: false, configurable: true }; } return d; },
         }); Object.defineProperty(w, '__fifproxy', { value: __px }); return __px; } catch {} }
         return w; } });
       }
@@ -578,6 +583,7 @@ const fastClearInterval = (id) => clearInterval(id);
 const overrides = { fetch: recordFetch, XMLHttpRequest: FakeXHR, setInterval: fakeSetInterval, setTimeout: fastSetTimeout, clearTimeout: fastClearTimeout, clearInterval: fastClearInterval, addEventListener: addEventListenerShim, postMessage: postMessageShim, console: { log() {}, warn() {}, error() {}, info() {}, debug() {} } };
 mk(addEventListenerShim, 'addEventListener'); mk(postMessageShim, 'postMessage'); mk(fakeSetInterval, 'setInterval'); mk(fastSetTimeout, 'setTimeout'); mk(fastClearTimeout, 'clearTimeout'); mk(fastClearInterval, 'clearInterval');
 let proxyObj;
+const __MAININTR = new Set(['Object','Function','Array','Number','parseFloat','parseInt','Boolean','String','Symbol','BigInt','Promise','Map','Set','WeakMap','WeakSet','Proxy','Reflect','ArrayBuffer','DataView','Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array','Intl','RegExp','Date','Error','Math','JSON','isNaN','isFinite','decodeURI','encodeURI','decodeURIComponent','encodeURIComponent','escape','unescape','eval','undefined','NaN','Infinity']);
 const missing = new Map();
 const bump = (m, k) => m.set(k, (m.get(k) || 0) + 1);
 const handler = {
@@ -585,6 +591,8 @@ const handler = {
     if (p in overrides) return overrides[p];
     if (p === 'window' || p === 'self' || p === 'globalThis' || p === 'top' || p === 'parent' || p === 'frames') return proxyObj;
     if (p in t) { const v = t[p]; return (typeof v === 'function' && BIND.has(p)) ? v.bind(t) : v; }
+    if (p === 'chrome') return { app: {}, runtime: {}, csi: () => ({}), loadTimes: () => ({}) };
+    if (typeof p === 'string' && __MAININTR.has(p)) { const v = globalThis[p]; if (v !== undefined) return v; }
     if (typeof p === 'string') bump(missing, p);
     return undefined;
   },

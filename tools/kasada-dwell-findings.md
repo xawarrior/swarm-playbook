@@ -247,3 +247,9 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - ifw: i_ciw/i_nwd/i_cwwd 全 false vs 基线 3 true — iframe window 特性检测未过, 特性名待查。
 - uad.i="NA" vs 基线对象 — iframe navigator.userAgentData 缺失。
 - off 计数: off44=69, off46=70, off47=70, off50=71, off51=70。
+
+## batch11b (off52-off55): uad.i 修复 + wpp.a/ifw 仪器化勘察
+- uad.i MATCH: copyEnvStubs 给 iframe navigator 补 userAgentData (直拷主 navigator 对象)。
+- 仪器化 (KDBG=1 记 iframe 代理全部 get/ownKeys): 探针枚举用 getOwnPropertyDescriptor 读值 (value 取自描述符), 不走 get — 已改 desc 陷阱给宿主内建函数值; wpp.a.i 仍 2, 说明探针看的对象/域未识破, 挂起待下一轮主代理仪器化。
+- ifw: 探针从不读 webdriver; 读 window.chrome (iframe 已罐头 {app,runtime,csi,loadTimes}), i_ciw 仍 false — 假设: 检测在主 window 或更深属性。主代理 get 也加了 chrome 罐头 + 内建 fallback, 未翻动。挂起。
+- off55 = 70同/51异 (uad 翻绿 +1, 其他微扰)。
