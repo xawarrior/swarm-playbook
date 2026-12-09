@@ -235,3 +235,15 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 ## batch10g: vm rAF 包装 (未验证, 待 fr17 实弹)
 - tm 全 0 假设: happy-dom rAF 首帧 ~160ms 太晚, 探针异步段量不到 → 包装 vm rAF = setTimeout(50/3ms, timeshift 自动 ÷SPEED) + 虚拟时钟戳。离线 tm 仍全 0 (探针机制不是 rAF 或读的不是这路径) — 包装本身无害 (70/51 不变), 保留待实弹观察; 若 fr17 的 /tl 调度受影响则回退。
 - tm/ddt2 机制未识破: s/w1/w2 (2.778/8.33/16.66) 像多种定时器 delta, 我们的回调链在探针测量窗口内可能根本没跑 (传感器同步段就结束了?)。待查: 探针是否用 MessageChannel/queueMicrotask 计时。
+
+
+## batch11 (off44-off51): 键面定向应答 — fif EXACT, wpp.numKeys EXACT
+- 云浏览器 config-a 真值采集 (Chrome 158): window keys 241 / ownNames 1248。rb1 基线 237 键 = config-a 241 - 4 (oninstallresult/B/P/p), 前 230 键同序。
+- __OWN1233 名单 = config-a ownNames[:1225] ∪ FIF237 补缺 = 1228, +5 不可配置必需键 = 1233。
+- wpp.numKeys=1233 EXACT: iframe contentWindow 包同款 ownKeys 代理 (__fifproxy 缓存返回)。
+- fif MATCH (237 键全同序): 修尾差 3 键 (requestResize/webkitRequestFileSystem/webkitResolveLocalFileSystemURL 曾被砍尾误删) + getOwnPropertyDescriptor 陷阱对 FIFSET 合成 enumerable:true。
+- 重要机制发现: vm 内 Object.getOwnPropertyNames(this) 走 V8 contextify 内建安装序, 绕过 ownKeys 陷阱; 探针须通过 window 引用读才走陷阱。
+- wpp.a.i=2 vs 基线 4 未解: 推测探针=函数过滤名单中 Number 的索引; iframe (happy-dom) 缺 Object/parseFloat 内建, 宿主内建 fallback 未生效。下轮: iframe 代理 get 陷阱加枚举读日志, 抓探针实际访问序列。
+- ifw: i_ciw/i_nwd/i_cwwd 全 false vs 基线 3 true — iframe window 特性检测未过, 特性名待查。
+- uad.i="NA" vs 基线对象 — iframe navigator.userAgentData 缺失。
+- off 计数: off44=69, off46=70, off47=70, off50=71, off51=70。
