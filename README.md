@@ -42,6 +42,16 @@ A practical playbook for running a swarm of short-lived agents under one coordin
 | R10 | 抓取类 swarm | 并行太多会压垮机器 |
 | R11 到 R18 | LangGraph、OpenAI Agents SDK、CrewAI、Microsoft Agent Framework、AutoGen（已归档）、ruflo、OpenAI Swarm、小型黑板式和 worktree 式项目 | 见 [research/repos.md](research/repos.md) |
 
+## 工具（tools/）
+
+下属沙箱直接取货的小工具，raw 下载即可用：
+
+| 工具 | 一句话 | 用法 |
+|------|--------|------|
+| [tools/sandbox-check.sh](tools/sandbox-check.sh) | 沙箱开工体检：内存/磁盘/负载不达标先报告，别硬开工 | `sandbox-check.sh [--json] [--no-clean] [--need-mb N]`，退出码 0=能开工 1=勉强 2=别开工 |
+| [tools/handoff.sh](tools/handoff.sh) | 成品自动回收：扫描产物目录、生成清单、打包 tar.gz 落到交接目录，幂等 | `handoff.sh <任务名> [--src 产物目录] [--dest 交接目录]`，取货认 `<任务名>-latest.tar.gz` |
+| [tools/HANDOFF-PROTOCOL.md](tools/HANDOFF-PROTOCOL.md) | 交接协议：目录约定和下属完工时的一条命令 | 给下属的派活简报里引用即可 |
+
 ## 诚实说明
 
 - 调研日期是 2026-12-09。星数、版本、许可证以各仓库当前页面为准。
