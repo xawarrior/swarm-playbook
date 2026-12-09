@@ -231,3 +231,7 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 根因定位: readyState 罐头 ('loading' 恒值及延迟放行版都试了) 阻断传感器的 /tl 调度门 (实弹路径有门; 离线 debug URL 绕过此门所以离线一直能发 /tl — **离线不能验证 /tl 调度, 实弹门只可实弹验证**)。已全撤, 接受 drs=interactive 子字段 DIFF (nvg 本就因 eo/dts 时间戳 DIFF)。
 - 教训: 凡"挂住传感器调度"型罐头 (readyState/visualViewport/事件就绪态) 高危及 /tl; visualViewport 桩曾致 intervals 1→0 (已撤); 字段罐头优先选"纯值镜像"型。
 - acct4 本小时 3 会话 (fr14/15/16) 用于排障; acct3 窗 ~06:53 起。
+
+## batch10g: vm rAF 包装 (未验证, 待 fr17 实弹)
+- tm 全 0 假设: happy-dom rAF 首帧 ~160ms 太晚, 探针异步段量不到 → 包装 vm rAF = setTimeout(50/3ms, timeshift 自动 ÷SPEED) + 虚拟时钟戳。离线 tm 仍全 0 (探针机制不是 rAF 或读的不是这路径) — 包装本身无害 (70/51 不变), 保留待实弹观察; 若 fr17 的 /tl 调度受影响则回退。
+- tm/ddt2 机制未识破: s/w1/w2 (2.778/8.33/16.66) 像多种定时器 delta, 我们的回调链在探针测量窗口内可能根本没跑 (传感器同步段就结束了?)。待查: 探针是否用 MessageChannel/queueMicrotask 计时。

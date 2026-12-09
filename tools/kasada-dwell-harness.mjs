@@ -636,6 +636,14 @@ if (SPEED > 1) {
 console.log('[boot] loading ips.js (' + ipsSrc.length + ' bytes) into sandbox...');
 let ranOk = true; net.length = 0; errors.length = 0;
 try {
+  // [batch10g] vm rAF 包装: happy-dom rAF 首帧 ~160ms 太晚 (tm 探针异步段量不到→全 0); 改用 vm setTimeout(16ms 帧, 已被 timeshift ÷SPEED) + 虚拟时钟戳
+  try {
+    vm.runInContext(`(function(){
+      let __rafId = 1; const __cbs = new Map();
+      globalThis.requestAnimationFrame = function (cb) { const id = __rafId++; const t = setTimeout(() => { __cbs.delete(id); try { cb(performance.now()); } catch (e) {} }, 50 / 3); __cbs.set(id, t); return id; };
+      globalThis.cancelAnimationFrame = function (id) { const t = __cbs.get(id); if (t !== undefined) { clearTimeout(t); __cbs.delete(id); } };
+    })()`, context);
+  } catch (e) { errors.push('raf: ' + e.message); }
   vm.runInContext(ipsSrc, context, { filename: 'ips.js', timeout: 30000 });
 } catch (e) {
   ranOk = false;
