@@ -104,3 +104,20 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - proxy has() 恒 true → p in t || p in overrides (原实现对任意探测都答"在", '_virtualConsole' in window 秒穿 happy-dom; MISSING 表显示传感器专探 happy-dom 内部属性名)
 - TZ 伪装: TZ env 随出口, cil 字段翻 Central Standard Time
 - 坑: happy-dom 的 __envKeys 填充 + TDZ 顺序坑两轮 (注册代码引用后定义标识符, catch{} 静默吞 → 全部注册失效无报错)
+
+## 2026-12-10 02:59 — 实弹验证 + 仪器全拆 (fr2/fr3, acct4 Frontier WV)
+
+实弹 (REAL=1, acct4 74.38.13.14):
+- 全新会话探针 669B (非 0B) → acct4 IP 干净; ips.js 834889B; /tl 200 ct
+- /tl 受理后同会话 GET /buy 与 /rent 均 0B (挑战压制) → 会话级被判
+- **fr3 同出口再开全新会话: 又是 669B → IP 级未被判! 判决只落在会话上** → 出口不被 /tl 连累, 一个槽可多次试射 (节奏内), 经济学大好
+- 与真浏览器基线差: 真浏览器 /tl#1 后换路径拿 669B 新挑战 (可续命), 我们 0B (直接压制) → 载荷质量仍差一截
+
+仪器反噬三连拆 (全是自伤):
+1. eval 钩子: cnf.evts 读取路径绕过双域掩码 (未查明), 拆除 = 根除
+2. fnhook Function 重写: 吞掉 undefined 属性读取的 TypeError → 传感器 try/catch 探针收不到真浏览器该有的异常 = 致命语义差异; 108 次 toString nullRead 全是它压出来的。拆除后语义回原生, /tl 载荷 11698B→23722B (完整代码路径解锁)
+3. __nullRead/__dumpFn/__logFnFail 一并拆
+
+残余缺口 (下轮): 行为数据为零 (60s 驻留无鼠标/键盘/滚动事件 — 合成事件 isTrusted=false 未必更好, 待与灵光 headless 方案对照); performance.timing 桩+MimeTypeArray/PluginArray toStringTag 已补未验证; 传感器自身 bug 致 unhandledRejection (null.length, 真浏览器同样会发生, 无害)。
+
+判据矩阵 (下次实弹解读): 探针 669B=IP 活; 0B=IP 判; /tl 后 GET 669B=会话可续 (真浏览器基线); 0B=会话判; 200=打穿。

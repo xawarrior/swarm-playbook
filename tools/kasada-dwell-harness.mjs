@@ -158,8 +158,8 @@ const ctxTarget = hd.window;
     const lg = Object.getOwnPropertyDescriptor(navp, 'languages'); if (lg && lg.get) regMask(lg.get, 'function get languages() { [native code] }');
     const lang0 = Object.getOwnPropertyDescriptor(navp, 'language'); if (lang0 && lang0.get) regMask(lang0.get, 'function get language() { [native code] }');
   } catch {}
-  try { const mt = hd.navigator.mimeTypes; if (mt) { const mtp = Object.getPrototypeOf(mt); if (mtp && mtp.toString) regMask(mtp.toString, 'function toString() { [native code] }'); } } catch {}
-  try { const pl = hd.navigator.plugins; if (pl) { const plp = Object.getPrototypeOf(pl); if (plp && plp.toString) regMask(plp.toString, 'function toString() { [native code] }'); } } catch {}
+  try { const mt = hd.navigator.mimeTypes; if (mt) { const mtp = Object.getPrototypeOf(mt); if (mtp && mtp.toString) regMask(mtp.toString, 'function toString() { [native code] }'); try { Object.defineProperty(mtp, Symbol.toStringTag, { value: 'MimeTypeArray', configurable: true }); } catch {} } } catch {}
+  try { const pl = hd.navigator.plugins; if (pl) { const plp = Object.getPrototypeOf(pl); if (plp && plp.toString) regMask(plp.toString, 'function toString() { [native code] }'); try { Object.defineProperty(plp, Symbol.toStringTag, { value: 'PluginArray', configurable: true }); } catch {} } } catch {}
 
 ctxTarget.fetch = recordFetch; ctxTarget.XMLHttpRequest = FakeXHR;
 if (ctxTarget.navigator) { try { ctxTarget.navigator.sendBeacon = sendBeacon; } catch {} }
@@ -244,6 +244,11 @@ try {
       const navEntry = { name: String(ctxTarget.location && ctxTarget.location.href || ''), entryType: 'navigation', startTime: 0, duration: 1200, initiatorType: 'navigation', type: 'navigate', unloadEventStart: 0, unloadEventEnd: 0, domInteractive: 800, domContentLoadedEventStart: 850, domContentLoadedEventEnd: 870, domComplete: 1150, loadEventStart: 1150, loadEventEnd: 1200, responseStart: 200, responseEnd: 600, requestStart: 100, connectStart: 20, connectEnd: 80, secureConnectionStart: 30, domainLookupStart: 10, domainLookupEnd: 20, redirectStart: 0, redirectEnd: 0, fetchStart: 5, workerStart: 0, transferSize: 25000, encodedBodySize: 24000, decodedBodySize: 120000, serverTiming: [], redirectCount: 0, activationStart: 0, criticalCHRestart: 0, nextHopProtocol: 'h2', renderBlockingStatus: 'non-blocking', toJSON() { return { ...this, toJSON: undefined }; } };
       const paintEntries = [{ name: 'first-paint', entryType: 'paint', startTime: 700, duration: 0, toJSON() { return { ...this, toJSON: undefined }; } }, { name: 'first-contentful-paint', entryType: 'paint', startTime: 700, duration: 0, toJSON() { return { ...this, toJSON: undefined }; } }];
       const ogGetByType = ctxTarget.performance.getEntriesByType && ctxTarget.performance.getEntriesByType.bind(ctxTarget.performance);
+      try {
+        const t0 = Date.now() - 1300;
+        ctxTarget.performance.timing = { navigationStart: t0, unloadEventStart: 0, unloadEventEnd: 0, redirectStart: 0, redirectEnd: 0, fetchStart: t0 + 5, domainLookupStart: t0 + 10, domainLookupEnd: t0 + 20, connectStart: t0 + 20, connectEnd: t0 + 80, secureConnectionStart: t0 + 30, requestStart: t0 + 100, responseStart: t0 + 200, responseEnd: t0 + 600, domLoading: t0 + 650, domInteractive: t0 + 800, domContentLoadedEventStart: t0 + 850, domContentLoadedEventEnd: t0 + 870, domComplete: t0 + 1150, loadEventStart: t0 + 1150, loadEventEnd: t0 + 1200 };
+        ctxTarget.performance.navigation = { type: 0, redirectCount: 0 };
+      } catch {}
       ctxTarget.performance.getEntriesByType = (t) => (t === 'navigation' ? [navEntry] : t === 'paint' ? paintEntries : t === 'resource' ? [] : t === 'mark' || t === 'measure' ? (ogGetByType ? ogGetByType(t) : []) : []);
       const resEntryFor = (n) => ({ name: String(n), entryType: 'resource', startTime: 300, duration: 250, initiatorType: 'script', nextHopProtocol: 'h2', workerStart: 0, redirectStart: 0, redirectEnd: 0, fetchStart: 300, domainLookupStart: 300, domainLookupEnd: 300, connectStart: 300, connectEnd: 300, secureConnectionStart: 0, requestStart: 320, responseStart: 520, responseEnd: 550, transferSize: 800000, encodedBodySize: 790000, decodedBodySize: 790000, serverTiming: [], renderBlockingStatus: 'blocking', toJSON() { return { ...this, toJSON: undefined }; } });
       ctxTarget.performance.getEntriesByName = (n, t) => (t === 'navigation' ? [navEntry] : (typeof n === 'string' && /^https?:|^\//.test(n) ? [resEntryFor(n)] : []));
@@ -334,53 +339,9 @@ vm.runInContext(`(function(){
 })()`, context, { filename: 'mask.js', timeout: 5000 });
 } catch (e) { console.error('!! mask bootstrap fail:', e.message); }
 
-ctxTarget.__logFnFail = (body, err) => console.log('[FNFAIL]', err, '||', body);
-ctxTarget.__fnCount = 0;
-ctxTarget.__dumpFn = (i, body) => { try { fs.appendFileSync('/tmp/genfns.log', '=== #' + i + ' ===\n' + body + '\n'); } catch {} };
-ctxTarget.__nullRead = (key, stack, stackArr, vmState) => {
-  try { if (vmState && !globalThis.__vmKeysDumped) { globalThis.__vmKeysDumped = 1; console.log('[nullRead-vmkeys] ' + JSON.stringify(Object.keys(vmState))); for (const k of Object.keys(vmState)) { try { const v = vmState[k]; if (typeof v === 'number' || typeof v === 'string') console.log('[nullRead-vmval] ' + k + '=' + String(v).slice(0, 60)); else console.log('[nullRead-vmval] ' + k + ' typeof=' + typeof v + ' prev=' + JSON.stringify(v, (kk, vv) => typeof vv === 'function' ? 'fn' : vv).slice(0, 300)); } catch {} } } } catch {}
-  try { console.log('[nullRead-jsstack] ' + String(new Error().stack).replace(/\n/g, ' || ').slice(0, 900)); } catch {}
-  let snap = '?';
-  try { snap = JSON.stringify(stackArr.slice(-8).map((x) => { if (x === null) return 'null'; if (x === undefined) return 'undef'; const t = typeof x; if (t === 'object') return '[' + (x.constructor && x.constructor.name || 'obj') + ']'; return t + ':' + String(x).slice(0, 40); })); } catch (e) { snap = 'snapfail'; }
-  console.log('[nullRead] key=' + String(key) + ' fn=#' + stack + ' stack=' + snap);
-};
 
-vm.runInContext(`(function(){
-  const __F = globalThis.Function;
-  const wrap = function(...args) {
-    globalThis.__fnCount = (globalThis.__fnCount || 0) + 1;
-    try { globalThis.__dumpFn(globalThis.__fnCount, args.map(String).join(' | ')); } catch {}
-    if (args.length === 1 && typeof args[0] === 'string' && args[0].includes('e(n)[e(n)]') && !args[0].includes('e(n)[e(n)]=')) {
-      const __idx = globalThis.__fnCount;
-      args[0] = args[0].split('e(n)[e(n)]').join('(function(){var O=e(n),K=e(n);if(O==null){try{globalThis.__nullRead(K,' + __idx + ',n.$,n)}catch(_){}return undefined}return O[K]})()');
-    }
-    const fn = __F(...args);
-    return function(...a) {
-      const tag = () => { try { return args.map(String).join(' | ').slice(0, 600); } catch { return '?'; } };
-      const wrapInner = (inner, depth) => {
-        if (typeof inner !== 'function' || inner.__kw || depth > 2) return inner;
-        const w2 = function(...aa) {
-          try {
-            const r2 = inner.apply(this, aa);
-            if (r2 && typeof r2.then === 'function') return r2.catch((e) => { try { globalThis.__logFnFail(tag(), 'ASYNC-INNER: ' + String(e && e.message || e)); } catch {} throw e; });
-            return r2;
-          } catch (e) { try { globalThis.__logFnFail(tag(), 'INNER: ' + String(e && e.message || e)); } catch {} throw e; }
-        };
-        w2.__kw = 1; try { w2.prototype = inner.prototype; } catch {}
-        return w2;
-      };
-      try {
-        const ret = fn.apply(this, a);
-        if (ret && typeof ret.then === 'function') return ret.catch((e) => { try { globalThis.__logFnFail(tag(), 'ASYNC: ' + String(e && e.message || e)); } catch {} throw e; });
-        return wrapInner(ret, 0);
-      } catch (e) { try { globalThis.__logFnFail(tag(), String(e && e.message || e)); } catch {} throw e; }
-    };
-  };
-  wrap.prototype = __F.prototype;
-  try { __F.prototype.constructor = wrap; } catch {}
-  globalThis.Function = wrap;
-  try { if (globalThis.__maskmap) { globalThis.__maskmap.set(wrap, 'function Function() { [native code] }'); } } catch (e) {}
-})()`, context, { filename: 'fnhook.js' });
+
+
 if (SPEED > 1) {
   vm.runInContext(`(function(){ const SP=${SPEED};
     const rn = Date.now.bind(Date); const rp = performance.now.bind(performance);
@@ -457,7 +418,7 @@ if (process.env.KSTEP !== 'nav') {
 if (process.env.KSTEP !== 'nav') { await runSandbox(ipsSrc0, pageUrl0); }
 // ---------- 阶段 C: 单轮 nav（dwell 由调用方 sleep 负责） ----------
 if (REAL && process.env.KSTEP === 'nav') {
-  const nav = await forwardReal('GET', TARGET, {
+  const nav = await forwardReal('GET', process.env.KNAVPATH || TARGET, {
     'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,*/*;q=0.8',
     'accept-language': 'en-US,en;q=0.9',
     'sec-ch-ua': '"Not_A Brand";v="8", "Chromium";v="148", "Google Chrome";v="148"',
@@ -465,7 +426,7 @@ if (REAL && process.env.KSTEP === 'nav') {
     'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'same-origin',
     'upgrade-insecure-requests': '1',
   });
-  console.log(`[nav] GET /buy -> ${nav.status} (${nav.text.length}B)`);
+  console.log(`[nav] GET ${process.env.KNAVPATH || TARGET} -> ${nav.status} (${nav.text.length}B)`);
   if (nav.status === 200 && nav.text.length > 2000) {
     console.log('[PASS] 打穿！受保护页 200');
     fs.writeFileSync(OUTDIR + '/passed-page.html', nav.text);
