@@ -1,0 +1,36 @@
+2026-12-09T14:58:31.929809+00:00 launch: local google-chrome (NOT cloud browser), headed under Xvfb; proxy=by-us-fmt-5-edge-3.bringyour.com:7118 pinned respool-us acct4 expected exit 51.194.52.150
+2026-12-09T14:58:31.983271+00:00 UA=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36
+2026-12-09T14:58:31.994331+00:00 GOTO https://www.realestate.com.au/buy
+2026-12-09T14:58:32.011051+00:00 DOC GET https://www.realestate.com.au/buy
+2026-12-09T14:59:02.093926+00:00 goto exception (continuing): Page.goto: net::ERR_TIMED_OUT at https://www.realestate.com.au/buy
+Call log:
+  - navigating to "https://www.realestate.com.au/buy", waiting until "commit"
+
+2026-12-09T14:59:07.095617+00:00 NAV frameNavigated url=chrome-error://chromewebdata/
+2026-12-09T14:59:07.098845+00:00 LOAD domContentEventFired
+2026-12-09T14:59:07.099972+00:00 LOAD loadEventFired
+2026-12-09T14:59:07.100273+00:00 DOC GET https://www.realestate.com.au/buy
+2026-12-09T14:59:38.997168+00:00 DOC GET https://www.realestate.com.au/buy
+2026-12-09T14:59:52.134309+00:00 NAV frameNavigated url=https://www.realestate.com.au/buy
+2026-12-09T14:59:52.146443+00:00 LOAD domContentEventFired
+2026-12-09T14:59:52.146626+00:00 LOAD loadEventFired
+2026-12-09T14:59:52.150146+00:00 NAV frameNavigated url=about:blank
+2026-12-09T14:59:52.152161+00:00 NAV frameNavigated url=about:blank
+2026-12-09T15:00:07.186924+00:00 FIRST PAGE LOADED after 95s; final_url=https://www.realestate.com.au/buy; title=''
+2026-12-09T15:00:07.186985+00:00 GOTO2 https://www.realestate.com.au/rent
+2026-12-09T15:00:07.195653+00:00 DOC GET https://www.realestate.com.au/rent
+2026-12-09T15:02:08.190924+00:00 NAV frameNavigated url=https://www.realestate.com.au/rent
+2026-12-09T15:02:08.207618+00:00 LOAD domContentEventFired
+2026-12-09T15:02:08.207756+00:00 LOAD loadEventFired
+2026-12-09T15:02:08.208559+00:00 NAV frameNavigated url=about:blank
+2026-12-09T15:02:08.211538+00:00 NAV frameNavigated url=about:blank
+2026-12-09T15:02:08.226558+00:00 SECOND PAGE done; final_url=https://www.realestate.com.au/rent; title=''
+2026-12-09T15:02:11.226620+00:00 END; leftover inflight=6
+2026-12-09T15:02:11.241178+00:00 exit IP check from page failed: Page.evaluate: TypeError: Failed to fetch
+    at eval (eval at evaluate (:370:30), <anonymous>:1:1)
+    at eval (<anonymous>)
+    at UtilityScript.evaluate (<anonymous>:370:30)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+2026-12-09T15:02:11.398661+00:00 CAPTURE_DONE
+2026-12-09T15:03:30+00:00 post-run exit A/B: curl via same respool-us proxy = 51.194.52.150 (matches pin; page-context ipify fetch failed with 'Failed to fetch', noted)
+note: both /buy and /rent documents answered 429 (Kasada challenge pages, empty title is expected); challenge then ran ips.js and posted /tl with 200. Deviations from spec: local google-chrome 157 headed (Xvfb), NOT cloud browser; UA is Linux X11 (Mozilla/5.0 (X11; Linux x86_64) ... Chrome/157.0.0.0); realestate variant issues no /mfc or /fp fetches (ct/im arrive another way; ips.js fetched as separate script, 2 copies saved, sizes differ = per-request generation); /tl response body empty in capture (status 200, headers captured); responseReceivedExtraInfo carried header dicts, no raw headersText.
