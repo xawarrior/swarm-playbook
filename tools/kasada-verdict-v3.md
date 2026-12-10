@@ -40,6 +40,27 @@
 6. 这个出口是不是已知被封？（`/downloads/respool-*.conf` 里写着 acct5 被 realestate 软封）
 7. 读数前先问：这一发的对照是什么？如果对照组也在同一个可疑出口上，结论只能写成"在该出口上"。
 
+## 3.4 「过没过」的判据：状态码不算，渲染后的内容才算（2026-12-10 11:13，写死为规则）
+
+**教训**：otto.de 挑战页回 **HTTP 400**，而解完挑战后正常页面同样以 400 起手（JS 解完再渲染）。今天我已经被状态码骗过一次（把已通过的 A 阶段判成没过）。**任何"看状态码判断过没过"的写法都是错的**，与 v3 #1（`/tl` 无条件 200）是同一类错误。
+
+**过 = 下面三条同时满足（缺一不算）**
+1. **渲染后 DOM ≥ 100,000 字符**。实测锚点：otto 正常页 1,005,537 / 1,294,133 / 2,494,015 / 2,550,101 字符；挑战页 **740 字符**。阈值取 100,000 留了两个数量级余量。
+2. **标题非空且长度 ≥ 5**，且不等于挑战页标题（挑战页标题为空字符串）。
+3. **不残留未执行的挑战脚本**：`document.querySelector('script[src*="ips.js"]')` 为 null，且 `document.body.innerText.length ≥ 1,000`。
+
+**反例对照（同一次运行内）**：B/C 两个 headless 阶段 DOM = 740、标题空 → 三条全不满足；A 阶段 DOM = 2,494,015、标题 "Gefunden auf Otto.de" → 三条全满足，尽管它的初始状态码和 B/C 一样是 400。
+
+## 3.45 「有头能过、无头不过」——并注明它推翻了外部那条结论
+
+**结论**：在 otto.de 上，**有头真 Chrome 必过（3/3），无头一律不过（2/2，冷热 profile 无差别）**。分水岭是 **headed / headless**，不是 profile 预热。
+
+**与 ErrolMc/RealEstateMCP 的分歧点（写清楚，别以为谁错了）**：
+- 他们：「patchright driving your real installed Chrome with a persistent profile, warmed up headed once … **Headless works from then on**」
+- 我们：「真 Chrome + 持久化 profile + 有头热身一次 → 同 profile 重开 **headless 仍然不过**」
+- 差异在于**他们用 patchright 打了指纹补丁，我们没打**。所以两种可能并存：① headless 本身被检测，patchright 的补丁把它抹掉了；② profile 里的 token 与 headed 会话的指纹绑定，headless 指纹一变就失效。**两种解释都还没排除**，要区分得做「headless + patchright 补丁」的对照。
+- 实践结论不受影响：**我们这条线用有头 + xvfb，比依赖补丁更稳、更好维护。**
+
 ## 3.5 协议侧路线：已降级为资产，不再是主线（2026-12-10 11:11）
 
 **降级依据（三条独立证据同向）**
