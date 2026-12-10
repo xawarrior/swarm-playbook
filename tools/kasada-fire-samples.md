@@ -51,4 +51,30 @@
 - 配置：en-AU / Australia/Melbourne / 1366x768（与出口国别自洽）。
 - 观察窗 60s，`elapsed` 70.0s，无第二次导航，页面未提前关，pageerror 0。
 - 只打一次，不重连不重试（session TTL 240min，预算 250MB 共用）。
-- **结论**：与前四发同签名（/tl 200 + 0B + 零后续）。出口信誉与客户端配置双双出局。
+- **结论**：与前四发同签名（/tl 200 + 0B + 零后续）。
+- **口径更正（父 11:31 驳回原写法）**：这一发**不能**推出"与 IP 无关"。共享住宅出口只排掉"地理不一致"和"数据中心 ASN"，排不掉"这个 IP 被 realestate 拉黑过"。结论等 8.2 的交叉检验。
+
+## batch37 交叉检验 A + B1/B2/B3（2026-12-10 11:31-11:36）—— 判据满足
+
+**A. 同 IP 打 otto.de（IP 健康度对照）**
+
+| # | 目标站 | 出口 | nav | dom_chars | title | ips.js | 第二次导航 | after_tl |
+|---|---|---|---|---|---|---|---|---|
+| #8 | otto.de/suche/schuhe/ | 203.220.144.109（与 #7 同 IP、同三件套、同窗口、同冷启动） | **400** | **1,404,133** | Gefunden auf Otto.de | false | 2（15.5s / 28.5s） | 10+ |
+
+→ **IP 健康**：#7 有效，失败在站。400 状态码配正常页面，印证"不看状态码"。
+
+**B. 三发新住宅 IP 打 realestate**
+
+| # | 出口 IP | ASN / ISP | 城市 / tz | nav | dom_chars | KFC | ips.js | 第二次导航 | after_tl | elapsed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| #9 | 120.149.54.233 | Telstra AS1221 | Perth / Australia/Perth | 429 | 728 | 无 | true | 0 | 1（cdndex error 信标） | 67.5s |
+| #10 | 121.45.80.71 | TPG AS7545 | Adelaide / Australia/Adelaide | 429 | 725 | 无 | true | 0 | 2（同信标） | 66.4s |
+| #11 | 116.240.154.128 | Vocus AS9443 | Melbourne / Australia/Melbourne | 429 | 729 | 无 | true | 0 | 0 | 70.4s |
+
+- 三发 `/tl` 全部 200 / body_len **0** / `cr: true`，请求体 19,296-19,407B，`t` 7.5-11.5s。
+- 三发 IP 核对：ipify 实值 = conf 的 EXPECTED_EXIT_IP（121.45.80.71 / 116.240.154.128 / 120.149.54.233），全部有效发。
+- cookie 三发一致：Country / KP_UIDz / KP_UIDz-ssn / ew_bkt / reauid，**KFC 全程未出现**。
+- `after_tl` 里的 `reporting.cdndex.io/error` 是 CDN 侧错误上报信标，不是页面请求；有它没它都是"零页面级后续"。
+
+**判读**：六发 realestate（四 IP / 三 ISP 段）全部同款 → **站点特性成立**：非登录会话一律拦。同 IP 在 otto.de 干净 → 不是 IP 坏、不是客户端配置错。仍不写"站点不可破"（缺通过样本）。
