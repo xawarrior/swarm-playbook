@@ -22,3 +22,25 @@
 
 ## 背景
 "免费 + 不绑卡 + 不实名"条件下这类服务已接近枯竭，是市场结构决定的；两条专门猎捕线已于 12-10 关闭，改由日常雷达顺带盯，成本压到最低，命中才报。
+
+---
+
+# 日常扫描优先级（main 2026-12-10 定）
+**"下架、改名、限流收紧"的优先级高于"发现新工具"。** 新工具是加法，下架是会让现有东西直接坏掉的减法。
+每轮扫描顺序：① 先查已知在用的有没有变（OpenRouter 免费清单、Groq 限额、CF Workers AI / AI Studio 定价、已在雷达页的免费入口）② 再看有没有新的。
+发现下架/改名/收紧时，先在自己的 repo 和能读到的项目里 grep 该 id（只看引用，不改文件），按三种结果报：有引用且在跑（附路径行号）/ 有引用但只是文档或页面文案（标非生产）/ 无引用（一句"已查，无引用"）。
+
+## OpenRouter 免费清单基线（2026-12-10 12:30 直查 /api/v1/models，共 11 个 :free）
+- google/gemma-4-26b-a4b-it:free
+- google/gemma-4-31b-it:free
+- liquid/lfm-3-1.7b:free
+- meta/muse-ember-1.1:free
+- nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
+- nvidia/nemotron-3-ultra-550b-a55b:free
+- nvidia/nemotron-3.5-lightning:free
+- nvidia/nemotron-3.5-super-vl:free
+- recursive/flint-v1.1:free
+- scaledown/toolcall:free
+- ~recursive/flint-latest:free
+
+（12-10 12:30 本次变化：particle-ai/particle-1:free 已从清单消失，1M 上下文那款，用户代码若挂着该 id 会 404。）
