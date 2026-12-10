@@ -514,3 +514,17 @@ acct4 (108.51.175.222) 08:21 起不可达, 原样复现做不了。改用 **acct
 - 裸 GET `https://sso.secureserver.net/`：机房出口 **403 / 374B**，`Server: AkamaiGHost`，"Access Denied"，Reference #18.a3672817.1796868868.1271afd7。
 - 换池子 acct0（123.50.143.176 Swoop Canberra，ipify A/B 双确认）**同样 403 / 374B**，同一个 AkamaiGHost 形态。
 - 结论：挡它的是 Akamai 边缘规则，不是 IP 门、也不是 Kasada。sso.secureserver.net 的页面 follow-up 不能用来做 Kasada 判决，别再在这条上花会话。
+## batch22: 10:45 判决发结果 —— 到了判决位, 被判, 没过 (429 0B)
+设计 (父 10:15:40 + 10:34): 出口固定 acct3 (116.91.213.251), jar 全程同一份, 两发制。第一发 MODE=fresh。
+- 存活核验: ipify = 116.91.213.251 (10:46:00)。
+- `POST /tl` (空 body): **status=200, body=0B, newCt_len=162, newSt=1796870761764, x-kpsdk-cr: true** —— 再次印证 /tl 无条件 200, 状态码无信号。
+- 铸 cd: workTime = 新鲜 st, answers=[2,2], cd_len=158, 0ms。
+- **`GET /buy` (带 ct + cd) → 429, body = 0 字节 → 三档中的「429 0B = 产生 cd、被判、没过」。**
+- 判决响应 set-cookie 里**出现 KFC** (`Country,reauid,KFC,KP_UIDz-ssn,KP_UIDz`), 而请求前 jar 里没有 → 支持父 09:24 的判断: **KFC 是"被判之后"的结果标记, 不是原因标记**, 不能当硬门槛。
+- 第二发 (aged, 用 09:22 的 st) 按口径**未打** —— 只有第一发落在 429 带体才打。
+
+判读 (严格按口径):
+1. **cd 路径成立**: 带 cd 的请求得到 0B, 而不是 659-674B 带体 —— 说明请求进到了判决位, cd 被接受。所以"cd 是否被服务端接受"这条不需要再查。
+2. **结论 = 不能过**: 用当轮新鲜 ct + 新鲜 st + 新鲜 cd, 仍被判。**老化 profile 不是决定变量** (至少不足以翻盘) —— 这一发本身带的还是 09:22 那份 jar 的 cookie 集, 所以更准确的说法是"新鲜 cd + 老化 profile = 不过"。
+3. 剩余解释收敛到 **载荷/行为质量** (行为墙: tm 虚拟钟 / ldm2 位语义等), 以及"全新 profile + 新鲜 cd"这个尚未测的组合。
+- 未测组合 (留给下一步): 全新 profile (新 jar, 冷启动) + 新鲜 cd。
