@@ -433,3 +433,20 @@ acct4 (108.51.175.222) 08:21 起不可达, 原样复现做不了。改用 **acct
 任何预检、判读、打分脚本, 上生产前先拿**一个已知活槽 + 一个已知死槽各跑一次**, 两端都对得上才算能用。
 - 起因: kasada-slot-preflight.sh 写死 `https://` 前缀 + 不还原 `&amp;`, 对真挑战体 (相对 src) 永远输出 NO_IPS_URL → 把活槽判成假死。09:15 若直接上生产, acct3 会被误杀。
 - **"工具本身错了"比实验失败更值得记**: 实验失败只是丢一个数据点, 判读工具错了会把整条台账 (72 条黑名单) 一起带偏, 而且错得很安静 (输出看起来像个正常结论)。
+
+## batch18: 09:22 老化预热**成功** (acct3 新窗口) + KFC cookie 线索
+新小时窗口, acct3 (116.91.213.251, AU Starlink Melbourne) 复跑预热:
+- 存活核验通过; 预检 (修好的脚本) → nav 429 带 **669B** 挑战体 + ct 头; ips.js [with-cookie] **791201B** / [no-cookie] **828351B** → **VERDICT=ALIVE** (四项复验在 acct3 上同样成立: 复用 cookie 不导致 0B / 纯 GET / chunked 无 content-length / 非缓存)。
+- 清 jar → 只 dwell 不追加 nav → 429 669B → ips.js 781018B → cdndex /error 200 SENT-OK → **/tl POST 200 + 新 ct** → **jar 落盘 ct_len=162** (st=09:22:04), cookies = Country=AU, ew_bkt, KP_UIDz-ssn, KP_UIDz, reauid。
+- 备份: `/tmp/kasada-mvp/loop-state-fr21-warm-0923.json` (730B, ct_len=162)。**这份 jar 不许被任何流程覆盖。**
+- 注: 进程 exit=124 是 timeout 110s 杀掉的, jar 早已在 09:22:04 写完, 不是预热失败。
+
+**与 08:16 那次失败的对比 (关键线索)**:
+| | 08:16 失败 | 09:22 成功 |
+|---|---|---|
+| 同小时已烧会话 | 是 (fr20 + 两次预热) | 否 (新窗口) |
+| jar cookies | 多一个 **KFC** | **无 KFC** |
+| ct_len | 0 | 162 |
+
+→ **KFC cookie 疑似 Kasada 的"已被判"标记**: 08:16 那次是紧接着 fr20 被判后同小时复用同一出口, 冷 nav 就带回了 KFC, 之后 /tl 拿不到 ct。09:22 新窗口干净, 没有 KFC, ct 正常落盘。
+→ 判读规则修正: **jar 里出现 KFC = 该出口这一小时已被判, 不要再打**, 直接换槽或等下一个小时窗口。这比"ct 拿不到再判死"早一步。
