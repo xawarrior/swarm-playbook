@@ -1,41 +1,41 @@
 {
  "acct1": {
-  "ip": "74.38.13.14",
-  "hostport": "by-us-fmt-5-edge-7.bringyour.com:7124",
-  "token": "06H5NLRB0HK9ISP4KGMP0EO64TO4LANCG3K9PIJ6NK9ASN4N9OBL1CL8NO",
-  "client_id": "01a25bd7-6b00-9fb3-e114-26d5ccb546ac",
+  "ip": "46.217.95.186",
+  "hostport": "by-us-fmt-5-edge-3.bringyour.com:7124",
+  "token": "06H5S4MVNTBKOPVN25IDUI4AG3IDQOHJFPP77448V33AAQRDLH7I8G3TI0",
+  "client_id": "01a25e12-dfbb-5081-8edd-2177c6dcf3ee",
   "verdict": {
    "score": 100,
    "why": [],
-   "isp": "Frontier Communications Solutions",
-   "asn": "AS5650",
-   "country": "US",
-   "city": "Madison",
+   "isp": "MTNET",
+   "asn": "AS6821",
+   "country": "MK",
+   "city": "Skopje",
    "mobile": false,
    "g2": "403",
    "reddit": "200"
   },
-  "since": 1796837184.1374302,
+  "since": 1796874633.7707584,
   "strikes": 0,
   "uses": 0
  },
  "acct2": {
-  "ip": "73.15.0.235",
-  "hostport": "by-us-fmt-5-edge-4.bringyour.com:7124",
-  "token": "06H5NLSJJHH6Q3ADM9G49E6UEDPHKDK7EUQBVTGA5BL3OBG2F2LLD0EBUG",
-  "client_id": "01a25bd7-939a-4afe-4465-52d1e0cc9a4e",
+  "ip": "51.194.52.156",
+  "hostport": "by-us-fmt-5-edge-0.bringyour.com:7130",
+  "token": "06H5S4QELNF4MF026JSBPISTHCD9UNS9RP2K7VSN6H5AJDSBKQJVSVERE8",
+  "client_id": "01a25e13-4ea8-487a-9a20-e68a4630442e",
   "verdict": {
    "score": 100,
    "why": [],
-   "isp": "Comcast Cable Communications",
-   "asn": "AS7922",
+   "isp": "Windstream Communications LLC",
+   "asn": "AS7029",
    "country": "US",
-   "city": "Los Gatos",
+   "city": "Ashburn",
    "mobile": false,
    "g2": "403",
    "reddit": "200"
   },
-  "since": 1796837190.843694,
+  "since": 1796874666.217067,
   "strikes": 0,
   "uses": 0
  }
