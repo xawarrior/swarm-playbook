@@ -126,3 +126,25 @@
 
 ### 记账口径（父 11:41 定）
 不带 Kasada 的面（RSS 62 万字节、`api.realestate.com.au` JSON 404）记作：**"技术上可达、站方声明明确禁止，不作候选"**。不写"能拿下"，不写"破不了"。
+
+## batch39 U2 / U4（otto 实验台，2026-12-10 11:48-11:49）
+
+**U2 访问次数是否产生 KFC**（唯一变量 = 访问次数；出口 203.220.144.109、同 profile、同配置、16s 窗、同 URL）
+
+| 次 | 状态码 | dom_chars | 标题 | ips.js | innerText | navs | KFC |
+|---|---|---|---|---|---|---|---|
+| 1 | 400 | 602,544 | Gefunden auf Otto.de | false | 12,462 | 2 | 无 |
+| 2 | 200 | 1,352,517 | 同上 | false | 12,897 | 2 | 无 |
+| 3 | 200 | 1,407,807 | 同上 | false | 15,354 | 2 | 无 |
+| 4 | 200 | 1,351,725 | 同上 | false | 12,897 | 2 | 无 |
+
+→ **4/4 全过，全无 KFC**。KFC 不是"访问次数"的函数；仍未拿到"有 KFC 且通过"的正样本。
+
+**U4 headless + patchright**（唯一变量 = headless + patchright 驱动；其余同 U2 第 1 发）
+
+| 组 | 驱动 | headless | 状态码 | dom_chars | 标题 | ips.js | innerText | navs | 判 |
+|---|---|---|---|---|---|---|---|---|---|
+| 对照 | Playwright + 系统 Chrome | 否 | 400 | **603,798** | Gefunden auf Otto.de | false | 12,572 | 2 | **过** |
+| 实验 | **patchright 1.64.4** + 系统 Chrome | 是 | 400 | **740** | 空 | **true** | 0 | 1 | **不过** |
+
+→ **patchright 没救回 headless**；"必须 headed"可写为硬约束。caveat：未测 patchright 自带 chromium 构建。
