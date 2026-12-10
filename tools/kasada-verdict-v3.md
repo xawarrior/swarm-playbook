@@ -53,7 +53,18 @@
 
 ## 3.45 「有头能过、无头不过」——并注明它推翻了外部那条结论
 
-**结论**：在 otto.de 上，**有头真 Chrome 必过（3/3），无头一律不过（2/2，冷热 profile 无差别）**。分水岭是 **headed / headless**，不是 profile 预热。
+**结论**：在 otto.de 上，**有头真 Chrome 必过（3/3），无头一律不过（2/2，冷热 profile 无差别）**。
+
+**跨防护厂商的共同下限（两条线的硬数字）**
+
+| 厂商 | 站点 | 配置 | 冷启动第一发 | 结果 |
+|---|---|---|---|---|
+| PerimeterX | zillow | **冷 profile + 机房出口 + headed** | **403 / 5,776 B** | **200 / 490,677 B**（第一发就过） |
+| Kasada | otto.de | 有头 + 新 profile（住宅 GB） | 400 / 685 B（挑战页） | **2,494,015 B** 正常页（3/3） |
+| Kasada | otto.de | **headless** + 冷/热 profile | 400 / 740 B | **740 B 挑战页（2/2 挂）** |
+
+注：PX 那条的 tenant 与 totalwine 不是同一个客户，所以这不是"同一个配置在同一个站上的重复"，而是**两个不同客户、两套机制**上的独立结果。
+→ **共同下限：headed 是必要条件；headless 即使 profile 是热的也不成立。** 有数字的两条线同向，比单站形容词结论可靠。分水岭是 **headed / headless**，不是 profile 预热。
 
 **与 ErrolMc/RealEstateMCP 的分歧点（写清楚，别以为谁错了）**：
 - 他们：「patchright driving your real installed Chrome with a persistent profile, warmed up headed once … **Headless works from then on**」
