@@ -1,0 +1,622 @@
+[
+ {
+  "step": "GET /",
+  "code": "HTTP/1.0 200 Connection established",
+  "bytes": 376036,
+  "abck": {
+   "n": 8,
+   "s": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "0199F345D9177299BD15E1E8B1149F91"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 464,
+     "v": "YAAQzbQuF5qEXVmiAQAAcjO8XRG2OBPM+/01F9Rt63Pb/FGq32nYbWZa9PwtkOKIlhKcM8sl4SmB4JFU1Nxc1ZyCo4I6NbN17FpqskV1zf8OpTNz9Dlw4MDiaOzslIUEIfa3gvkZ2kRgPS9yO44SHZVWVJjkqTccVTZBFhCV3j8iIce1y3rEGwrMVlB67QxjMvO77os9BKkAYDzTIOHr5k5QAFlJVEUCtnnCAqrCRnuR5ahBfO7CrvGJ9ID7AsS17TVgw+clmJpfskIYrth2BZFNySGwQ/u+mMv2ZulCfCG0AZUcXthOP3CAXbm+G+FGr48TX1FeiGUJQAq3LluI+V+vGUgBToth4Kf5Ea9N8m5x7JmwiTrdq7Dr68l36iNwYMpVNEN3WnqwvMml/oLrcxx4t+bIUp9Vt5KY/IDA+7e84TqkVqdYBO2nhvPNMajE23b1fk10r/s8ug=="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "curl_err": "",
+  "t": "10:15:45"
+ },
+ {
+  "step": "paths",
+  "found": [
+   "/content/dam/connectedassets/walgreens/us/en/homepage/image-renditions/20261108_HP_Vaccination_Image_SlimBanner.jpg",
+   "/content/dam/connectedassets/walgreens/us/en/homepage/image-renditions/20261206_HP_Holiday_Image_Card1_3up.jpg",
+   "/content/dam/connectedassets/walgreens/us/en/homepage/image-renditions/20261206_HP_Holiday_Image_Card2_3up.jpg",
+   "/content/dam/connectedassets/walgreens/us/en/homepage/image-renditions/20261206_HP_Holiday_Image_Card3_3up.jpg"
+  ],
+  "t": "10:15:45"
+ },
+ {
+  "step": "idle+5s (no request)",
+  "abck": {
+   "n": 8,
+   "s": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "0199F345D9177299BD15E1E8B1149F91"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 464,
+     "v": "YAAQzbQuF5qEXVmiAQAAcjO8XRG2OBPM+/01F9Rt63Pb/FGq32nYbWZa9PwtkOKIlhKcM8sl4SmB4JFU1Nxc1ZyCo4I6NbN17FpqskV1zf8OpTNz9Dlw4MDiaOzslIUEIfa3gvkZ2kRgPS9yO44SHZVWVJjkqTccVTZBFhCV3j8iIce1y3rEGwrMVlB67QxjMvO77os9BKkAYDzTIOHr5k5QAFlJVEUCtnnCAqrCRnuR5ahBfO7CrvGJ9ID7AsS17TVgw+clmJpfskIYrth2BZFNySGwQ/u+mMv2ZulCfCG0AZUcXthOP3CAXbm+G+FGr48TX1FeiGUJQAq3LluI+V+vGUgBToth4Kf5Ea9N8m5x7JmwiTrdq7Dr68l36iNwYMpVNEN3WnqwvMml/oLrcxx4t+bIUp9Vt5KY/IDA+7e84TqkVqdYBO2nhvPNMajE23b1fk10r/s8ug=="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "t": "10:15:50"
+ },
+ {
+  "step": "GET / #2 (bare refresh, no sensor POST)",
+  "code": "HTTP/1.0 200 Connection established",
+  "bytes": 376241,
+  "abck": {
+   "n": 8,
+   "s": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "0199F345D9177299BD15E1E8B1149F91"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 464,
+     "v": "YAAQzbQuF5qEXVmiAQAAcjO8XRG2OBPM+/01F9Rt63Pb/FGq32nYbWZa9PwtkOKIlhKcM8sl4SmB4JFU1Nxc1ZyCo4I6NbN17FpqskV1zf8OpTNz9Dlw4MDiaOzslIUEIfa3gvkZ2kRgPS9yO44SHZVWVJjkqTccVTZBFhCV3j8iIce1y3rEGwrMVlB67QxjMvO77os9BKkAYDzTIOHr5k5QAFlJVEUCtnnCAqrCRnuR5ahBfO7CrvGJ9ID7AsS17TVgw+clmJpfskIYrth2BZFNySGwQ/u+mMv2ZulCfCG0AZUcXthOP3CAXbm+G+FGr48TX1FeiGUJQAq3LluI+V+vGUgBToth4Kf5Ea9N8m5x7JmwiTrdq7Dr68l36iNwYMpVNEN3WnqwvMml/oLrcxx4t+bIUp9Vt5KY/IDA+7e84TqkVqdYBO2nhvPNMajE23b1fk10r/s8ug=="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "t": "10:15:51"
+ },
+ {
+  "step": "GET sensor.js",
+  "st": "200 228946",
+  "bytes": 691774,
+  "t": "10:16:02"
+ },
+ {
+  "step": "POST r1",
+  "st": "201 529",
+  "req_bytes": 3310,
+  "wire_len": 2755,
+  "resp_bytes": 529,
+  "resp": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have perm",
+  "set_cookie": [
+   "set-cookie: akavpau_walgreens=1796869262~id=983baa18e44a239eda0119344a38ebe9; Path=/; HttpOnly; Secure; SameSite=None",
+   "set-cookie: _abck=0199F345D9177299BD15E1E8B1149F91~-1~YAAQ1bQuF9Dj41iiAQAAdnq8XRF2ukrUtZEk5tSf6goJRCp8VDPOiskMScuoSSOLh96ec0LkopEMjCnDftsHsoc1NBx4qP/BKcFe0kBpX8VFIfntnqle4d1EVG1E45EuV0IIEic8HHGV+kDu+2"
+  ],
+  "abck": {
+   "n": 8,
+   "segs": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "0199F345D9177299BD15E1E8B1149F91"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 560,
+     "v": "YAAQ1bQuF9Dj41iiAQAAdnq8XRF2ukrUtZEk5tSf6goJRCp8VDPOiskMScuoSSOLh96ec0LkopEMjCnDftsHsoc1NBx4qP/BKcFe0kBpX8VFIfntnqle4d1EVG1E45EuV0IIEic8HHGV+kDu+2TO3kOcUYKjIjTWkBf+roRFb4qAA23XUurPriQVMhzFywOvOB51eKB8tmdEOwonZSZV1zxwuP6ku/BFsgsLdsBUxUvOEbGmAkVedD3Z4bBn4lg2xEgREJnb3fyvXXFIfweWI3cmUsI6wZNt0oinpyTKKvXQevZFa93uwGgPFJc+StjZyZKacXcNfJHPa7szk2Rgw7rYU/a1x3DmSnslA6A+Bwq4HeWizX+NHm7oTMGTtCdqyS/dnBxGBsOpu5SjHafB522/3P26MaJk26XnIKUoLCVlfav+NQ4wk/8pv3eRwxuKavBNAWsgOaD3vKU+zkQP90Th9v+PZxV/bAxH551Bh1F61Nu0umzp38jhLHk9Ft15d1OvC4LN8KZmrOwaAAl7K9IEZs8uoEsbpQ/WhDFbZv8B/gQ="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 124,
+     "v": "AAQAAAAG%2f%2f%2f%2f%2f9P%2f3+vjS0FqTlFepz5gMkriHS2lD+Q+hHbJgQbE1bQToWAt8FL1ZMSXtnNmf+UDVCN8seV55YUNTZAvbLPkOepe2NASa+US3W7V"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "gen": "len=2755 perf=705 tid=mxgg6wrsascqubmmf2yg ver=F82e9XccwaeT3eVkX2OCkQ== ua=Mozilla/5.0 (X11; Linux x",
+  "err": "",
+  "t": "10:16:03"
+ },
+ {
+  "step": "POST r2",
+  "st": "201 529",
+  "req_bytes": 3310,
+  "wire_len": 2755,
+  "resp_bytes": 529,
+  "resp": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have perm",
+  "set_cookie": [
+   "set-cookie: akavpau_walgreens=1796869266~id=4144948ed234fd0c5cc78981a5f5eeb1; Path=/; HttpOnly; Secure; SameSite=None"
+  ],
+  "abck": {
+   "n": 8,
+   "segs": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "0199F345D9177299BD15E1E8B1149F91"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 560,
+     "v": "YAAQ1bQuF9Dj41iiAQAAdnq8XRF2ukrUtZEk5tSf6goJRCp8VDPOiskMScuoSSOLh96ec0LkopEMjCnDftsHsoc1NBx4qP/BKcFe0kBpX8VFIfntnqle4d1EVG1E45EuV0IIEic8HHGV+kDu+2TO3kOcUYKjIjTWkBf+roRFb4qAA23XUurPriQVMhzFywOvOB51eKB8tmdEOwonZSZV1zxwuP6ku/BFsgsLdsBUxUvOEbGmAkVedD3Z4bBn4lg2xEgREJnb3fyvXXFIfweWI3cmUsI6wZNt0oinpyTKKvXQevZFa93uwGgPFJc+StjZyZKacXcNfJHPa7szk2Rgw7rYU/a1x3DmSnslA6A+Bwq4HeWizX+NHm7oTMGTtCdqyS/dnBxGBsOpu5SjHafB522/3P26MaJk26XnIKUoLCVlfav+NQ4wk/8pv3eRwxuKavBNAWsgOaD3vKU+zkQP90Th9v+PZxV/bAxH551Bh1F61Nu0umzp38jhLHk9Ft15d1OvC4LN8KZmrOwaAAl7K9IEZs8uoEsbpQ/WhDFbZv8B/gQ="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 124,
+     "v": "AAQAAAAG%2f%2f%2f%2f%2f9P%2f3+vjS0FqTlFepz5gMkriHS2lD+Q+hHbJgQbE1bQToWAt8FL1ZMSXtnNmf+UDVCN8seV55YUNTZAvbLPkOepe2NASa+US3W7V"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "gen": "len=2755 perf=507 tid=mxgnuudukrk88md7neca ver=F82e9XccwaeT3eVkX2OCkQ== ua=Mozilla/5.0 (X11; Linux x",
+  "err": "",
+  "t": "10:16:06"
+ },
+ {
+  "step": "POST r3",
+  "st": "201 529",
+  "req_bytes": 3310,
+  "wire_len": 2755,
+  "resp_bytes": 529,
+  "resp": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have perm",
+  "set_cookie": [
+   "set-cookie: akavpau_walgreens=1796869270~id=15168aba2ee23e27ced03ae51d8ca285; Path=/; HttpOnly; Secure; SameSite=None"
+  ],
+  "abck": {
+   "n": 8,
+   "segs": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "0199F345D9177299BD15E1E8B1149F91"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 560,
+     "v": "YAAQ1bQuF9Dj41iiAQAAdnq8XRF2ukrUtZEk5tSf6goJRCp8VDPOiskMScuoSSOLh96ec0LkopEMjCnDftsHsoc1NBx4qP/BKcFe0kBpX8VFIfntnqle4d1EVG1E45EuV0IIEic8HHGV+kDu+2TO3kOcUYKjIjTWkBf+roRFb4qAA23XUurPriQVMhzFywOvOB51eKB8tmdEOwonZSZV1zxwuP6ku/BFsgsLdsBUxUvOEbGmAkVedD3Z4bBn4lg2xEgREJnb3fyvXXFIfweWI3cmUsI6wZNt0oinpyTKKvXQevZFa93uwGgPFJc+StjZyZKacXcNfJHPa7szk2Rgw7rYU/a1x3DmSnslA6A+Bwq4HeWizX+NHm7oTMGTtCdqyS/dnBxGBsOpu5SjHafB522/3P26MaJk26XnIKUoLCVlfav+NQ4wk/8pv3eRwxuKavBNAWsgOaD3vKU+zkQP90Th9v+PZxV/bAxH551Bh1F61Nu0umzp38jhLHk9Ft15d1OvC4LN8KZmrOwaAAl7K9IEZs8uoEsbpQ/WhDFbZv8B/gQ="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 124,
+     "v": "AAQAAAAG%2f%2f%2f%2f%2f9P%2f3+vjS0FqTlFepz5gMkriHS2lD+Q+hHbJgQbE1bQToWAt8FL1ZMSXtnNmf+UDVCN8seV55YUNTZAvbLPkOepe2NASa+US3W7V"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "gen": "len=2755 perf=501 tid=mxg7lqs2hjrg3ty4s0e3 ver=F82e9XccwaeT3eVkX2OCkQ== ua=Mozilla/5.0 (X11; Linux x",
+  "err": "",
+  "t": "10:16:10"
+ },
+ {
+  "step": "POST r4",
+  "st": "201 529",
+  "req_bytes": 3310,
+  "wire_len": 2755,
+  "resp_bytes": 529,
+  "resp": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have perm",
+  "set_cookie": [
+   "set-cookie: akavpau_walgreens=1796869274~id=297141fc1ab79e6bf6b0130aeed1c048; Path=/; HttpOnly; Secure; SameSite=None"
+  ],
+  "abck": {
+   "n": 8,
+   "segs": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "0199F345D9177299BD15E1E8B1149F91"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 560,
+     "v": "YAAQ1bQuF9Dj41iiAQAAdnq8XRF2ukrUtZEk5tSf6goJRCp8VDPOiskMScuoSSOLh96ec0LkopEMjCnDftsHsoc1NBx4qP/BKcFe0kBpX8VFIfntnqle4d1EVG1E45EuV0IIEic8HHGV+kDu+2TO3kOcUYKjIjTWkBf+roRFb4qAA23XUurPriQVMhzFywOvOB51eKB8tmdEOwonZSZV1zxwuP6ku/BFsgsLdsBUxUvOEbGmAkVedD3Z4bBn4lg2xEgREJnb3fyvXXFIfweWI3cmUsI6wZNt0oinpyTKKvXQevZFa93uwGgPFJc+StjZyZKacXcNfJHPa7szk2Rgw7rYU/a1x3DmSnslA6A+Bwq4HeWizX+NHm7oTMGTtCdqyS/dnBxGBsOpu5SjHafB522/3P26MaJk26XnIKUoLCVlfav+NQ4wk/8pv3eRwxuKavBNAWsgOaD3vKU+zkQP90Th9v+PZxV/bAxH551Bh1F61Nu0umzp38jhLHk9Ft15d1OvC4LN8KZmrOwaAAl7K9IEZs8uoEsbpQ/WhDFbZv8B/gQ="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 124,
+     "v": "AAQAAAAG%2f%2f%2f%2f%2f9P%2f3+vjS0FqTlFepz5gMkriHS2lD+Q+hHbJgQbE1bQToWAt8FL1ZMSXtnNmf+UDVCN8seV55YUNTZAvbLPkOepe2NASa+US3W7V"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "gen": "len=2755 perf=736 tid=mxg2jlm3mjykhew1rnyq ver=F82e9XccwaeT3eVkX2OCkQ== ua=Mozilla/5.0 (X11; Linux x",
+  "err": "",
+  "t": "10:16:15"
+ },
+ {
+  "step": "GET / (chrome TLS)",
+  "code": 200,
+  "bytes": 376228,
+  "abck": {
+   "n": 8,
+   "segs": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "57F979C620CEB13AED7F494BE61A678C"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 464,
+     "v": "YAAQNGcoF+4SYACiAQAAoui8XRG4tfbqe6KccAFu11TT+jNnRG4zsbK6hWo4cDlE5TLcbcA9BVcCqG0TleiAHANy0iQDtm0qeLsPSCyjggVNjoWiPFA+RB/uvci3jOfZC1rD/OstogbgfNrCls7VWHwxOGInCgttZ2Yo+K9/pHlKHtrlPcWuzMuwNCpTQ2o8HjROBzvWxUF2WkJtGxX8gIaf7FhrFC86cKTyVW31B965MdHLbuHb/OxnyJfbnT8LrQTBtL7tL+fFxvmHEvVY7FTXFs68pjBPSeb56i5bH8wh2cYCQLI2lXzkEOAn9pvKkPiQ78u6hXnq7bz06nEBj19TZYcvAydqqtfOgmZkdio1Q0bEuNxq62D6p0uj+rUtX9j+8Xu/2dijZy8cqSJaRuy4cF0R3aZP6WTu3pMKKPF8Q/i1D6JSMNIIU6L4k1ZGa7PtcwCZ0pgqAe8="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "t": "10:16:31"
+ },
+ {
+  "step": "POST garbage (chrome TLS)",
+  "code": 201,
+  "resp_bytes": 529,
+  "resp": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;botfender&#45",
+  "abck": {
+   "n": 8,
+   "segs": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "57F979C620CEB13AED7F494BE61A678C"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 484,
+     "v": "YAAQNGcoFyMUYACiAQAAs+q8XRH5Me2pt4T3fDutT/3qVVezF+F+GP49YuPCtEhrApcnpCcU+/EsAi+gG+DrClGhj/mTvmpjx7EAc7N8Asq7pXp17bseQhqYx7jfpb855CmKvLSGCTdNICzJMsc/U6DZoqqSqXiOFmCS81pAqpY3o6sbCXZt2xLC2a1d1c5f4hZ9NkFGFcabg4f9TVJ69tZ3dh25jiilvusTLfHtf4pnGT3QFICrkgI9tnyUU1r6JCo9TdP5OrNIO78o0mUrXiSSGI1MtwZAlqnADAW3m20M5wMBUNoxR2z2OBpUb9Mn5+kf6SIyR4PW7Px1q2c6dMrAkbS6I86ikDdQBnPYYu+sb+3y8wCqwdlzmxgaKpm4lphY5L7rdR6ybx5j2CKPoo7PW+Gj2p4gjoyAj9FvTY4L+wGoi08/+/WeWkwbFoS/05/ePQaGj1DrYQkdu0DMglLNFeQCcvKlxA=="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "t": "10:16:31"
+ },
+ {
+  "step": "POST payload r1 (chrome TLS)",
+  "code": 201,
+  "req_bytes": 3310,
+  "resp_bytes": 529,
+  "resp": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;botfender&#45",
+  "set_cookie": [
+   "akavpau_walgreens=1796869291~id=854f2dde21f9b0ac91ad4eb76e5c0c97; Path=/; HttpOnly; Secure; SameSite=None"
+  ],
+  "abck": {
+   "n": 8,
+   "segs": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "57F979C620CEB13AED7F494BE61A678C"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 484,
+     "v": "YAAQNGcoFyMUYACiAQAAs+q8XRH5Me2pt4T3fDutT/3qVVezF+F+GP49YuPCtEhrApcnpCcU+/EsAi+gG+DrClGhj/mTvmpjx7EAc7N8Asq7pXp17bseQhqYx7jfpb855CmKvLSGCTdNICzJMsc/U6DZoqqSqXiOFmCS81pAqpY3o6sbCXZt2xLC2a1d1c5f4hZ9NkFGFcabg4f9TVJ69tZ3dh25jiilvusTLfHtf4pnGT3QFICrkgI9tnyUU1r6JCo9TdP5OrNIO78o0mUrXiSSGI1MtwZAlqnADAW3m20M5wMBUNoxR2z2OBpUb9Mn5+kf6SIyR4PW7Px1q2c6dMrAkbS6I86ikDdQBnPYYu+sb+3y8wCqwdlzmxgaKpm4lphY5L7rdR6ybx5j2CKPoo7PW+Gj2p4gjoyAj9FvTY4L+wGoi08/+/WeWkwbFoS/05/ePQaGj1DrYQkdu0DMglLNFeQCcvKlxA=="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "t": "10:16:32"
+ },
+ {
+  "step": "POST payload r2 (chrome TLS)",
+  "code": 201,
+  "req_bytes": 3310,
+  "resp_bytes": 529,
+  "resp": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;botfender&#45",
+  "set_cookie": [
+   "akavpau_walgreens=1796869295~id=a5fbe5e4fd197f15e77a2aad854422e7; Path=/; HttpOnly; Secure; SameSite=None"
+  ],
+  "abck": {
+   "n": 8,
+   "segs": [
+    {
+     "i": 1,
+     "len": 32,
+     "v": "57F979C620CEB13AED7F494BE61A678C"
+    },
+    {
+     "i": 2,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 3,
+     "len": 484,
+     "v": "YAAQNGcoFyMUYACiAQAAs+q8XRH5Me2pt4T3fDutT/3qVVezF+F+GP49YuPCtEhrApcnpCcU+/EsAi+gG+DrClGhj/mTvmpjx7EAc7N8Asq7pXp17bseQhqYx7jfpb855CmKvLSGCTdNICzJMsc/U6DZoqqSqXiOFmCS81pAqpY3o6sbCXZt2xLC2a1d1c5f4hZ9NkFGFcabg4f9TVJ69tZ3dh25jiilvusTLfHtf4pnGT3QFICrkgI9tnyUU1r6JCo9TdP5OrNIO78o0mUrXiSSGI1MtwZAlqnADAW3m20M5wMBUNoxR2z2OBpUb9Mn5+kf6SIyR4PW7Px1q2c6dMrAkbS6I86ikDdQBnPYYu+sb+3y8wCqwdlzmxgaKpm4lphY5L7rdR6ybx5j2CKPoo7PW+Gj2p4gjoyAj9FvTY4L+wGoi08/+/WeWkwbFoS/05/ePQaGj1DrYQkdu0DMglLNFeQCcvKlxA=="
+    },
+    {
+     "i": 4,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 5,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 6,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 7,
+     "len": 2,
+     "v": "-1"
+    },
+    {
+     "i": 8,
+     "len": 2,
+     "v": "-1"
+    }
+   ]
+  },
+  "t": "10:16:35"
+ }
+]
