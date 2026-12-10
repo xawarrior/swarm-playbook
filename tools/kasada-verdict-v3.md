@@ -1,0 +1,45 @@
+# Kasada 判读口径 v3（2026-12-10 11:10）
+
+> 这份文件替代此前散落在 `kasada-dwell-findings.md` 十几个 batch 里的判读规则。
+> 读法：**旧口径 → 为什么错 → 新口径 → 证据在哪**。凡是被"作废"的，不要再在新报告里引用，除非你是在讨论它的作废过程本身。
+
+## 0. 一句话现状
+
+协议侧（Node 沙箱 + 自铸 ct/cd）**从来没有过一个通过样本**；今天之前所有"判决发"的读法，有一半建立在被推翻的前提上。当前唯一被两条独立证据支持的硬结论是：**cd 只挂在非 GET/HEAD 的受保护请求上**，所以我们那套 `GET /buy + 自铸 cd` 的判决形状本身就不成立。
+
+## 1. 判读口径对照表
+
+| # | 旧口径（作废） | 为什么错 | 新口径 | 证据 |
+|---|---|---|---|---|
+| 1 | `/tl` 返回 200 = 服务端"受理"了我们的载荷 | `/tl` 是**无条件 200**：有效 ct、不带 ct 头、空 body、3 字节 `"abc"` 四发对照全部 200，全部返新 ct + `x-kpsdk-cr: true` | `/tl` 状态码**不是信号**。它只负责发 ct，不表达任何判断 | findings 判读口径 v2 节；commit `5267a04`/`f686fbb` |
+| 2 | 429 0B = 载荷质量不行 | 10:45 / 10:47 两发判决发的 `/tl` **请求体是空字符串**（`aged-fire.mjs` 里 `body: ''`），服务端根本没收到载荷；11:00 真载荷 22,946B 与空 body 的回包**逐项相同**（200 / 0B / ct162 / cr:true） | **判决位可达 ≠ 载荷被评估**；进一步：**`/tl` 不吃载荷**。载荷只在 `/buy` 那一步被间接使用（且未必被评估） | commit `10c375c`、`eb22a2d`；`/tmp/tmpin-fire-1101.log` |
+| 3 | "载荷被受理" | 见 #1 #2，"受理"没有对应的可观测事实 | **"受理"这个词从判读词汇里删除** | 同上 |
+| 4 | tm 是行为墙头号嫌疑 | 把 tm 钉成 rb1 真值（`Object.prototype` w1/w2 setter）+ 真载荷提交，`GET /buy` 仍 429 0B | **tm 不承重**。它是普通 DIFF 字段，不是判决相关变量。⚠ 条件：该实验在 **acct5（已被 realestate 软封的 US Comcast 出口）** 上做的，结论只在该出口成立，干净出口上需复测 | commit `10c375c`、`eb22a2d`；`/tmp/tm-pin2-decoded.json`、`/tmp/tmpin-verdict-1101.log` |
+| 5 | 判决发 = `GET /buy` + 自铸 `x-kpsdk-cd` | 参考实现 `vm/headers.go` 的 `BuildCD` 首行 `if !in.CryptoEnabled \|\| !methodNeedsWork(in.Method) { return "", false, nil }`，`methodNeedsWork` = `s != "GET" && s != "HEAD"`；12-09 真浏览器 HAR 里 cd 出现 **0 次**，真 `/tl` 只带 `ct/dt/im`，导航请求一个 kpsdk 头都不带 | **cd 只挂非 GET/HEAD**。判决发必须是**受保护的非 GET 请求**；GET 导航的判决信号是 cookie（KFC/KP_UIDz）+ 状态码 | `/tmp/kasada-full-reverse/vm/headers.go`；`/downloads/session-4e8ece51.har` 第 14/24 条；commit `6b9bb0b` |
+| 6 | `workTime` = `st` 时间戳 | 参考实现：`workTime = perfNow - d`，`d = rst - st`（毫秒差）。真样本 `workTime:1862, d:1844` 量级吻合；填 `st` 会差 13 个数量级 | `workTime = perfNow - (rst - st)` | `/tmp/kasada-full-reverse/vm/headers.go:77`；`/tmp/kasada-vm/mintcd-ref.mjs` |
+| 7 | 阈值 `score * count >= difficulty`，answer 从 0 起 | 参考实现是 `score >= QDW/XQN`（除不是乘），answer 从 **1** 起。乘法等于把难度降两个数量级 | `score >= QDW/XQN`，answer 从 1 起。我方 Node 实现已与参考实现 **5/5 逐位全同**（含三组真实观测向量） | `/tmp/kasada-full-reverse/vm/work.go:44`；`cmd/emit` 对拍；commit `c11f67a` |
+| 8 | 老化 jar 预热后铸 cd 更可信 | `d = rst - st` 在老化 jar 上是几十万毫秒，`workTime` 直接变负。真客户端在 `/tl` 回来**立刻**铸（d 几十毫秒） | **老化 jar 铸 cd 数学上不成立**。cd 只能在同会话 `/tl` 之后当场铸 | `/tmp/kasada-vm/aged-fire.mjs` 负值告警；commit `c11f67a` |
+| 9 | 跨出口复用旧 jar = 即时判死 | 该现象与"这个出口本身已被判"**不可区分**：acct5 在全新 jar、空 cookie 的冷启动下同样第一发 429 0B + KFC | **降级为竞争解释**。"清 jar"仍是零成本纪律，但"复用旧 jar 会判死"未经干净出口对照，不能当结论 | commit `c11f67a`（batch28d 更正） |
+| 10 | wgt/stc 是要算出来的字段 | 它们是**字体引擎 + 设备像素量化**的产物（wgt.k = font-size 扫描下不同高度值的个数；stc.p 恒 404 vs 真值 751），随 (字体集, DPR, zoom) 变、不随页面内容变 | **profile 常量**，用真浏览器采样钉住即可，不算过拟合 | commit `3fd243a`、`15a89fb` |
+| 11 | 探针代码可以在 ips.js 源码里搜到 / 可以在 CDP 上下断点 | ips.js 是**迷你 VM**：探针是字符串表里的字节码，`new Function(r+_(...)+"}")()` 现执行；CDP 抓到的 190 个匿名脚本**全是包装器** | **不能在探针代码上下断点**。要吃得逆整个指令集（项目级），或走参考实现 | findings「第一课」；commit `10c375c`（batch28b） |
+| 12 | 真浏览器基线是"通过态"参照 | 我们手上唯一的 realestate 真浏览器 HAR（12-09 23:03）**本身也是被判的**：/buy 429、/rent 429，两次挑战后仍 429，cookie `Country=US`（美国出口打澳洲站） | 那份 HAR 是"**被拦的真浏览器**长什么样"，不是通过态。**通过态基准仍缺** | `/downloads/session-4e8ece51.har` |
+
+## 2. 新口径下的判决位定义（替换旧的三档）
+
+- **GET 导航**：不产生 cd，也不该带任何 kpsdk 头。信号只有 cookie 状态（`KFC` 出现 = 被判过）与状态码（429 带 667-669B 挑战体 = 正常挑战；429 0B = 被判且不给挑战）。
+- **非 GET 受保护请求**：带 `x-kpsdk-ct` + `x-kpsdk-cd`（+ `x-kpsdk-v`/`h`）。这才是唯一能验证 cd 内容的判决位。
+- 所以"判决发"这个说法要收窄：**导航发不是判决发**。
+
+## 3. 自检清单（发之前先过一遍）
+
+1. 载荷到底发出去了没有？（`/tl` 请求体非空？`tl-payload-*.bin` 存在且 >0B？）
+2. jar 是不是全新、和这个出口绑定？（跨出口必清）
+3. 我发的是 GET 还是非 GET？**GET 上不要发 cd。**
+4. cd 是当场铸的还是老化 jar 铸的？（老化 jar 数学上不成立）
+5. workTime 是负数吗？（是 = d 太大 = jar 不新鲜）
+6. 这个出口是不是已知被封？（`/downloads/respool-*.conf` 里写着 acct5 被 realestate 软封）
+7. 读数前先问：这一发的对照是什么？如果对照组也在同一个可疑出口上，结论只能写成"在该出口上"。
+
+## 4. 当前唯一阻塞
+
+干净 AU 住宅出口。真基线（通过态）+ 真 cd 样本都依赖它。acct3（AU Starlink）、acct0（AU Swoop）、acct4 全部 DEAD，acct5（US Comcast）已硬封。
