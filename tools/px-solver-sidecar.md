@@ -84,5 +84,11 @@ xvfb-run -a /opt/pxsolver/bin/python tools/px-solver-sidecar.py \
 | # | 出口 | 结果 | 用时 |
 |---|---|---|---|
 | 1 | 67.170.169.154 Comcast Portland OR（住宅，hosting/proxy/mobile 全 false） | preflight 403/5,776B 带挑战 → **200 / 490,677B**，35 cookies（含 `_px3`/`_pxvid`/`pxcts`），title "Zillow: Real Estate, Apartments, Mortgages & Home Values" | 31.2s |
+| 2 | 同上，11:25（间隔 12 分钟） | **200 / 490,677B**，同 title | 24.7s |
+| 3 | 同上，11:38（间隔 12 分钟） | **200 / 490,677B**，同 title | 25.0s |
+
+第二站 **3/3**，全部冷 profile、headed、同一住宅 IP。合计（totalwine 4 + zillow 3）= **7/7**，单发 24.7–39.8s。
+
+运维坑：URnetwork 这条边空闲后第一次请求常 16–25s（有一次 25s 超时无响应），**ipify 没回不等于槽死**，重试再判；但不能拿空结果开打。
 
 选站过程（同一出口 curl 探测）：dtlr.com 200/745KB 不弹挑战（不适用）；weedmaps.com 3KB "Client Challenge" 是 **F5 Shape** 不是 PX（`/_fs-ch-*` 资源）；asda/stockx/citygear 是 Cloudflare；bootbarn / wayfair / sephora / target / walmart 全部 200 不弹；**zillow 403 + px 标记**，才是可用的第二站。
