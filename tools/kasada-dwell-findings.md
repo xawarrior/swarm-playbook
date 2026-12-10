@@ -398,3 +398,10 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 未选尺码时 #add-to-cart 是 disabled, title="Select Color and Size"; 选完后 title 变 "Add to Cart" 且 enabled。
 - 加购成功标志: 购物车计数 .minicart-quantity = 1, 弹窗 "Item Added to Cart"。
 - **真实下单需用户批准** (金额 + 账号 + 地址), 未获批前不加购、不进结算。
+
+## 更正: ips.js 大小不能当"槽可用"判据 (父 08:20 转池子实测)
+- 池子实测 6 个槽 (含 acct5 与刚判脏的 acct4) 取 ips.js 全部 788-811KB; 重复 token / 不解转义 / 去 query / 不带 UA 全部 770-840KB。**ips.js 是挑战包本身, 发给被拦的客户端也是满的。**
+- 所以"拿得到包"≠"能过 Kasada"; 预检脚本只能筛死槽 (<1KB / 不可达), 不能当可用门槛。已按此改口径 (VERDICT=DEAD / ALIVE / SUSPECT / UNREACHABLE, ALIVE 明确标注"不代表能过")。
+- **fr19 的 "ips.js 200 + 0B" 因此更可能是请求侧问题, 不是出口脏** — acct5 / 108.51.175.222 不应据此进黑名单。待查四项: ①取包时是否复用同一 nav 的 KP_UIDz/ct (旧令牌拉新包可能给空); ②GET vs HEAD/Range; ③代理链是否有大 body 截断; ④缓存命中 (304/空体)。
+- 复现受阻: acct4 (108.51.175.222) 08:21 起代理不可达 (ipify 超时), 无法当场复现。改在 09:15 acct3 窗口用新版预检脚本一次拿全 (with-cookie / no-cookie 双模式 + content-length + content-encoding), 免费附带诊断。
+- 黑名单 72 条里可能有冤案, 复判后再定。

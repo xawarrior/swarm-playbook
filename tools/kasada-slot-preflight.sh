@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Kasada 槽位预检: 冷 nav -> 取 ips.js URL -> GET -> 报告字节数
-# 判定 (父定阈值): ips.js >=500KB = 可用; <1KB = 脏槽 (第三档, 别浪费会话); 中间 = 可疑
+# Kasada 槽位预检 (父 08:20 更正口径后): 只判"死"不判"活"
+# 结论依据: 池子实测 6 个槽 (含被判脏的 acct4/acct5) 取 ips.js 全部 788-811KB —
+#   ips.js 是挑战包本身, 发给被拦的客户端也是满的。所以拿得到包 ≠ 能过 Kasada。
+# 本脚本只能筛掉"连包都拿不到"的死槽 (<1KB), 其余一律 UNKNOWN/ALIVE, 不作可用判据。
 # 用法: PROXY_URL='http://USER:PASS@HOST:PORT' ./kasada-slot-preflight.sh [/buy]
 set -u
 PATH_REQ="${1:-/buy}"
@@ -8,22 +10,35 @@ UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrom
 PROXY="${PROXY_URL:?need PROXY_URL}"
 HOSTPORT=$(printf '%s' "$PROXY" | sed -E 's#^http://[^@]+@##; s#/$##')
 AUTH=$(printf '%s' "$PROXY" | sed -E 's#^http://([^@]+)@.*#\1#')
-TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
-code=$(curl -s -o "$TMP/page.html" -w '%{http_code}' --max-time 40 \
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+
+code=$(curl -s -D "$TMP/h.txt" -o "$TMP/page.html" -w '%{http_code}' --max-time 40 \
   --proxy "http://$HOSTPORT" --proxy-user "$AUTH" \
   -H "user-agent: $UA" -H 'accept: text/html,application/xhtml+xml' \
   -H 'accept-language: en-US,en;q=0.9' \
   "https://www.realestate.com.au$PATH_REQ")
 size=$(wc -c < "$TMP/page.html")
 echo "nav  status=$code body=${size}B"
-if [ "$code" != "429" ] && [ "$code" != "200" ]; then echo "VERDICT=BAD_EXIT"; exit 0; fi
+[ "$code" = "000" ] && { echo "VERDICT=UNREACHABLE (出口不可达, 死槽)"; exit 0; }
+echo "nav ct 头: $(grep -i '^x-kpsdk-ct' "$TMP/h.txt" | cut -c1-40 | tr -d '\r' || true)"
 ips=$(grep -o 'https://www\.realestate\.com\.au/[a-z0-9-]*/[a-z0-9-]*/ips\.js[^"'"'"' ]*' "$TMP/page.html" | head -1)
-if [ -z "$ips" ]; then echo "ips.js URL 未在挑战体中找到"; echo "VERDICT=UNKNOWN"; exit 0; fi
-icode=$(curl -s -o "$TMP/ips.js" -w '%{http_code}' --max-time 60 \
-  --proxy "http://$HOSTPORT" --proxy-user "$AUTH" -H "user-agent: $UA" -H 'accept: */*' "$ips")
-isize=$(wc -c < "$TMP/ips.js")
-echo "ips.js status=$icode bytes=${isize}B"
-if [ "$icode" = "200" ] && [ "$isize" -ge 512000 ]; then echo "VERDICT=GOOD"
-elif [ "$isize" -lt 1024 ]; then echo "VERDICT=EMPTY_IPS (第三档脏槽, 弃用)"
-else echo "VERDICT=SUSPECT"; fi
+[ -z "$ips" ] && { echo "VERDICT=NO_IPS_URL (挑战体里没 ips.js 链接)"; exit 0; }
+C=$(grep -i '^set-cookie' "$TMP/h.txt" | sed -E 's/^[Ss]et-[Cc]ookie: ([^;]+);.*/\1/' | paste -sd'; ' -)
+for mode in withcookie nocookie; do
+  if [ "$mode" = withcookie ]; then CK=(-H "cookie: $C"); else CK=(); fi
+  read -r st sz <<EOF
+$(curl -s -D "$TMP/ih-$mode.txt" -o "$TMP/ips-$mode.js" -w '%{http_code} %{size_download}' --max-time 60 \
+    --proxy "http://$HOSTPORT" --proxy-user "$AUTH" -H "user-agent: $UA" -H 'accept: */*' "${CK[@]}" "$ips")
+EOF
+  cl=$(grep -i '^content-length' "$TMP/ih-$mode.txt" | tr -d '\r' | cut -d' ' -f2 | paste -sd, -)
+  ce=$(grep -i '^content-encoding' "$TMP/ih-$mode.txt" | tr -d '\r' | cut -d' ' -f2 | paste -sd, -)
+  echo "ips.js [$mode] status=$st bytes=${sz}B content-length=${cl:-none} encoding=${ce:-none}"
+done
+w=$(wc -c < "$TMP/ips-withcookie.js"); n=$(wc -c < "$TMP/ips-nocookie.js")
+if [ "$w" -lt 1024 ] && [ "$n" -lt 1024 ]; then
+  echo "VERDICT=DEAD (两种模式都拿不到挑战包)"
+elif [ "$w" -ge 512000 ] || [ "$n" -ge 512000 ]; then
+  echo "VERDICT=ALIVE (拿到挑战包, 但**不代表能过 Kasada**, 需实弹判 0B vs 带体)"
+else
+  echo "VERDICT=SUSPECT (包大小异常, 人工看)"
+fi
