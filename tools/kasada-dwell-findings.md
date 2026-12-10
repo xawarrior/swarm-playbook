@@ -469,3 +469,12 @@ acct4 (108.51.175.222) 08:21 起不可达, 原样复现做不了。改用 **acct
 - 三档: `429 带体` = 没产生 cd, 没到判决位 → 下一步查 cd 生成; `429 0B` = 产生 cd、被判、没过 → 下一步查载荷/会话质量; `200` = 过了。
 - 旁证 (GoDaddy VM, ORIGIN 指向 realestate): POST /tl 照样 200 返新 ct (16922B 包体), 同会话 follow-up GET /buy 仍 429 带体 → 没 cd 就到不了判决位。
 - **自身审计**: `kasada-vm/run-dwell.mjs` 从不发 `x-kpsdk-cd` (只发 ct/fc/h/im/r/st), 所以 10:45 原计划的"带 jar 打一发 nav"按新口径结构上到不了判决位, 只能得到 429 带体。已改为 `kasada-vm/aged-fire.mjs`: 读老化 jar 的 ct → PoW v2 铸 cd (参数与 `tools/kasada-chain-realestate.mjs` stageC 完全一致, 不另发明) → 只发一发 GET /buy (带 ct + cd + jar cookies) → 按三档打印。铸币自检: answers=[6,13], 1ms, cd_len=159。
+
+## batch21: run-dwell.mjs 从不发送 x-kpsdk-cd (父 10:15 要求与 /tl 那条并列记录)
+- 实测 `kasada-vm/run-dwell.mjs` 带出去的 kpsdk 头只有 ct / fc / h / im / r / st, **没有 cd**。
+- 后果: 此前所有用 run-dwell 收尾的"一发 nav"实弹 (fr18/fr19/fr20/fr21) 结构上**都到不了判决位**, 它们的 "429 0B / 429 带体" 读法建立在请求本身缺 cd 的前提上, 一律按口径 v2 视为待复核, 不得当作载荷或会话质量的证据。
+- 已按父 10:15:40 改成两发设计 (`tools/kasada-aged-fire.mjs`, 沙箱副本 `/tmp/kasada-vm/aged-fire.mjs`):
+  1. **第一发 (MODE=fresh, 回答"能不能过")**: 同一会话先 POST /tl (空 body) 拿当轮 ct + st → 立刻用这个新鲜 st 当 workTime 铸 cd → 紧接着一发 GET /buy。全程秒级, 没有 "cd 太旧" 污染项。
+  2. **第二发 (MODE=aged, 只在第一发是 429 带体时打, 回答"老化 jar 有没有用")**: 用 09:22 那份 jar 的 ct/st 铸 cd → 一发 GET /buy。
+  - 两发共用同一个 impit 实例与同一份 jar, 中途不重开会话; 每发按三档打印 + body 落盘 (`/tmp/kasada-mvp/aged-fire-<tag>-<HHMM>.html`)。
+- 若两发都是 429 带体: 下一步查 **cd 本身有没有被服务端接受** (answers 格式 / difficulty 取值 / cd 是否必须跟 /tl 同一条请求链), 不是查载荷。
