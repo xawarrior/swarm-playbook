@@ -85,3 +85,9 @@
 ## 4. 当前唯一阻塞
 
 干净 AU 住宅出口。真基线（通过态）+ 真 cd 样本都依赖它。acct3（AU Starlink）、acct0（AU Swoop）、acct4 全部 DEAD，acct5（US Comcast）已硬封。
+
+## 5. 待修清单（与防护无关，别抢时间）
+
+- [ ] **otto.de 加购件数读不出来**（UI 选择器 bug）：尺码已能选中、加购点击已产生副作用（`?var` 参数 + `hinzugefügt`），但读不到 `N Artikel`、没有 `Zur Kasse`。可能原因：购物车角标异步组件 / 文案格式不同 / 变体 sheet 流程。**这是 UI bug，不是 Kasada 结论**，修它之前不要把"能用"写成结论。
+- [ ] realestate 观察窗：若将来再有机会，把 20s 提到 60-90s 再判"被挑战"还是"通过"。
+

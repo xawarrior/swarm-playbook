@@ -809,3 +809,28 @@ acct5 现在冷启动（全新 STATE、空 jar）**第一发就是 429 0B + KFC*
 
 **上限已用尽（2/2 轮），停手。**
 
+## batch32 realestate 跨站一发（AU acct0，2026-12-10 11:17）—— 结果是"被挑战"，不是结论
+
+**槽**：acct0 = 1.146.65.57，Telstra Brisbane（CGNAT 移动段）。**只打一次，之后写死不再碰。**
+**配置**：真 Chrome 有头 + xvfb + 全新 profile + en-AU / Australia/Melbourne / 1366x768，目标 `https://www.realestate.com.au/buy`。
+
+**原始数字**
+| 项 | 值 |
+|---|---|
+| nav_status | **429** |
+| x-kpsdk-ct | 有（`01VgumGS1eJhWGP7hccCtw3tgVavhvgOsNQSTdh4…`） |
+| dom_chars | **724** |
+| title | 空 |
+| ips_js_in_dom | true |
+| body_text_len | 0 |
+| final_url | `/buy`（未跳转） |
+| cookies | Country, KP_UIDz, KP_UIDz-ssn, ew_bkt, reauid —— **无 KFC** |
+| 请求序列 | GET /buy → GET ips.js → POST /tl |
+| elapsed | 24.3 s |
+
+**判读**：**被挑战，不是没响应，也不是被判死**。依据：拿到 429 + 完整挑战体 + ct；SDK 正常启动（拉 ips.js、发 /tl）；**cookie 无 KFC**（KFC 是被判的结果标记）→ 没进判决位，只是没在 20s 观察窗内过完。
+
+**未回答的问题**：这一发既不证明"有头在 realestate 可行"，也不证明"不可行"。可能原因：观察窗 20s 不够（realestate 的 ips.js 是 700KB 级 + /tl 20KB，比 otto 重）。**要区分需再打一发并延长观察窗——槽已按约定用尽，未做。**
+
+**槽状态（写死）**：acct0 已用 1 次，结果 = 被挑战未通过、无 KFC。不再使用。
+
