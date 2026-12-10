@@ -450,3 +450,10 @@ acct4 (108.51.175.222) 08:21 起不可达, 原样复现做不了。改用 **acct
 
 → **KFC cookie 疑似 Kasada 的"已被判"标记**: 08:16 那次是紧接着 fr20 被判后同小时复用同一出口, 冷 nav 就带回了 KFC, 之后 /tl 拿不到 ct。09:22 新窗口干净, 没有 KFC, ct 正常落盘。
 → 判读规则修正: **jar 里出现 KFC = 该出口这一小时已被判, 不要再打**, 直接换槽或等下一个小时窗口。这比"ct 拿不到再判死"早一步。
+
+## batch19: KFC 降级为 ADVISORY + 实弹样本台账
+父 09:24 裁决: KFC 现有 n=2, 且两次同时变了"同小时已烧会话 vs 新窗口"这个变量, KFC 可能只是**结果标记** (会话计数已满) 而非**原因标记**。若现在写成 `VERDICT=JUDGED` 硬门槛, 误判一次就白扔好槽 —— 和今早预检脚本那个 bug 是同一类错误。
+落地:
+- 预检脚本加 KFC 检测, 但只输出 `ADVISORY=KFC_PRESENT` / `ADVISORY=no_kfc`, **不阻断、不覆盖 ALIVE/DEAD**; 同时把 nav cookies 名列表和 nav ct 头长度打进日志。
+- 新建 `tools/kasada-fire-samples.md` 台账: 每发实弹记三个数 (冷 nav 有无 KFC / jar ct_len / 判决), 攒到 4-5 个样本再定因果。
+- 升级条件写死: 5 个样本里"有 KFC ⇒ ct_len=0 或 0B"**无一例外**才升为硬门槛, 并同步进 findings 与手册。

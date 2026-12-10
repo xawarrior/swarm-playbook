@@ -20,7 +20,15 @@ code=$(curl -s -D "$TMP/h.txt" -o "$TMP/page.html" -w '%{http_code}' --max-time 
 size=$(wc -c < "$TMP/page.html")
 echo "nav  status=$code body=${size}B"
 [ "$code" = "000" ] && { echo "VERDICT=UNREACHABLE (出口不可达, 死槽)"; exit 0; }
-echo "nav ct 头: $(grep -i '^x-kpsdk-ct' "$TMP/h.txt" | cut -c1-40 | tr -d '\r' || true)"
+navct=$(grep -i '^x-kpsdk-ct' "$TMP/h.txt" | tr -d '\r' | sed -E 's/^[^:]+:[[:space:]]*//' | tr -d '\n' || true)
+echo "nav ct 头: $(printf '%s' "$navct" | cut -c1-40)  (长度 ${#navct})"
+CNAMES=$(grep -i '^set-cookie' "$TMP/h.txt" | sed -E 's/^[Ss]et-[Cc]ookie:[[:space:]]*([^=;]+)=.*/\1/' | tr -d '\r' | paste -sd, -)
+echo "nav cookies: ${CNAMES:-none}"
+# KFC 只做 ADVISORY, 不阻断判定 (父 09:24: n=2 且同小时会话数同时变了, 不足以当门槛; 攒到 4-5 个样本再定因/果)
+case ",${CNAMES}," in
+  *,KFC,*) echo "ADVISORY=KFC_PRESENT (不阻断; 疑似'本小时已被判'标记, 待攒样本)" ;;
+  *) echo "ADVISORY=no_kfc" ;;
+esac
 # 挑战体里 ips.js 是相对 src (形如 src="/<guid>/<guid>/ips.js?KP_UIDz=...&amp;x-kpsdk-im=..."),
 # 必须按相对路径取 + 还原 &amp; (老版本写死 https:// 前缀, 对真挑战体永远 NO_IPS_URL)
 ips=$(grep -oE '(/[0-9a-fA-F-]+/[0-9a-fA-F-]+/ips\.js[^"]*)' "$TMP/page.html" | head -1 | sed 's/&amp;/\&/g')
