@@ -462,3 +462,10 @@ acct4 (108.51.175.222) 08:21 起不可达, 原样复现做不了。改用 **acct
 - 用户决定不买, 这条线**关闭, 不再推进**。购物车里那 1 件 (Brown 7D, $549.99) **保持不动、不结算** (留着没后果)。父已删掉 bootbarn 相关唤醒。
 - **保留可复用的能力结论**: 云浏览器 (热 profile, config-h) 能过 PX 挑战、能正常加购 —— 以后碰到别的 PX 目标直接复用这条路线, 不用重新试错。PX 合成路径降为备选, 当前无验证需求。
 - 操作备忘 (尺码两步点法 / #add-to-cart disabled 判据 / .minicart-quantity 成功标志) 仍留在本文件, 复用时可查。
+
+## batch20: 判读口径 v2 —— /tl 无条件 200, 判决位只在带 cd 的请求 (父 10:15)
+**作废声明**: 本文件此前所有把 "/tl 200" 当作"受理/放行信号"的读法, 一律作废。原因: kasada-vm 评估线四发对照 (有效 ct / 不带 ct 头 / 空 body / 3 字节 "abc") 全部返回 200 + 新 ct + `x-kpsdk-cr: true` —— **/tl 状态码不携带任何判决信息**, "受理" 这个词不再使用。
+- **真判决位 = 带 `x-kpsdk-cd` 的那个请求**。同出口同会话对照: 不带 cd 永远 429 带体 (659-674B); **0B 只在带 cd 之后出现**。
+- 三档: `429 带体` = 没产生 cd, 没到判决位 → 下一步查 cd 生成; `429 0B` = 产生 cd、被判、没过 → 下一步查载荷/会话质量; `200` = 过了。
+- 旁证 (GoDaddy VM, ORIGIN 指向 realestate): POST /tl 照样 200 返新 ct (16922B 包体), 同会话 follow-up GET /buy 仍 429 带体 → 没 cd 就到不了判决位。
+- **自身审计**: `kasada-vm/run-dwell.mjs` 从不发 `x-kpsdk-cd` (只发 ct/fc/h/im/r/st), 所以 10:45 原计划的"带 jar 打一发 nav"按新口径结构上到不了判决位, 只能得到 429 带体。已改为 `kasada-vm/aged-fire.mjs`: 读老化 jar 的 ct → PoW v2 铸 cd (参数与 `tools/kasada-chain-realestate.mjs` stageC 完全一致, 不另发明) → 只发一发 GET /buy (带 ct + cd + jar cookies) → 按三档打印。铸币自检: answers=[6,13], 1ms, cd_len=159。
