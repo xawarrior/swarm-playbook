@@ -9,6 +9,7 @@
   | 429 带体 (659-674B) | 没产生 cd, **没到判决位** | 查 cd 生成, 不是查载荷质量 |
   | 429 0B | 产生了 cd、被判、**没过** | 查载荷/会话质量 |
   | 200 | 过了 | — |
+- 原始四发表格（状态码 / 包体字节 / `x-kpsdk-cr` / 新 ct 长度，逐发）+ 不带 cd 的对照组，见 `tools/kasada-dwell-findings.md` §0。
 - 旁证: GoDaddy VM 的 ORIGIN 指到 realestate 跑, POST /tl 照样 200 返新 ct (16922B 包体), 但同会话 follow-up GET /buy 仍 429 带体 —— 正是"没有 cd 就到不了判决位"。
 - 我方 cd 已对拍通过 (`tools/kasada-cd-verify.mjs` + PoW v2), 这是净优势。
 - **已知坑**: `kasada-vm/run-dwell.mjs` 从不发送 `x-kpsdk-cd` (只有 ct/fc/h/im/r/st), 所以它的"一发 nav"结构上到不了判决位。要判判决必须用铸 cd 的路径 (`aged-fire.mjs` 或 `tools/kasada-chain-realestate.mjs`)。

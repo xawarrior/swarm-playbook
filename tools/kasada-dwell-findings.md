@@ -478,3 +478,39 @@ acct4 (108.51.175.222) 08:21 起不可达, 原样复现做不了。改用 **acct
   2. **第二发 (MODE=aged, 只在第一发是 429 带体时打, 回答"老化 jar 有没有用")**: 用 09:22 那份 jar 的 ct/st 铸 cd → 一发 GET /buy。
   - 两发共用同一个 impit 实例与同一份 jar, 中途不重开会话; 每发按三档打印 + body 落盘 (`/tmp/kasada-mvp/aged-fire-<tag>-<HHMM>.html`)。
 - 若两发都是 429 带体: 下一步查 **cd 本身有没有被服务端接受** (answers 格式 / difficulty 取值 / cd 是否必须跟 /tl 同一条请求链), 不是查载荷。
+
+## §0 /tl 是无条件 200 —— 四发原始形态（2026-12-10 10:1x 实测；batch20 口径的原始记录）
+
+环境：workspace 机房出口（不走池子，未动 acct0-acct5 任何槽），UA `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36`，impit(chrome) 与 curl 两条路径结果一致。目标 `https://www.realestate.com.au/buy` → `/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/tl`。同一会话（cookie jar 带 Country / reauid / KP_UIDz），逐发记录：
+
+| # | /tl 请求体 | x-kpsdk-ct 请求头 | 状态码 | 响应包体字节 | x-kpsdk-cr | x-kpsdk-r | 响应新 ct 长度 |
+|---|---|---|---|---|---|---|---|
+| 1 | 1024B 随机数 | 有（162 字符，冷 nav 签发） | **200** | **0** | true | 1-AQ | 162 |
+| 2 | 1024B 随机数 | **不带** | **200** | **0** | true | 1-AQ | 162 |
+| 3 | **空 body** | 有 | **200** | **0** | true | 1-AQ | 162 |
+| 4 | 3 字节 `abc` | 有 | **200** | **0** | true | 1-AQ | 162 |
+
+第 1 发另记：`x-kpsdk-st: 1796868874688`；`access-control-expose-headers: x-kpsdk-ct,x-kpsdk-r,x-kpsdk-c,x-kpsdk-h,x-kpsdk-fc` —— 与正常响应同形，只是内容是空的。
+
+**结论：/tl 不看请求体、不看 ct 头，一律 200 / 0B / `x-kpsdk-cr: true` / 各返一个新 ct。**
+
+同出口同会话的对照（全程不带 cd，两次独立会话都复现）：
+- 冷 nav → **429 / 669B**（挑战体带内）
+- 带 ct 再 nav → **429 / 671B**
+- POST /tl 乱码 → 200 / 0B + 新 ct
+- 用 /tl 的新 ct 再 nav → **429 / 669B**
+
+即：**没有 cd，后续请求永远停在 429 带体（659-674B 带内），进不了 0B 判决位**（与 batch20 口径一致）。
+
+以 /tl 200 为依据的三处旧读法，证据为零：B00H0O/kasada-vm 自报的 "server returned 200 = ACCEPTED"、COOLasHEL/kasada-solver 实弹里的"受理"、以及我们自己的"受理"。
+
+### §0.1 /r 信标：现行 realestate 变体是否也发（2026-12-10 10:2x）
+- B00H0O/kasada-vm 的 GoDaddy j-1.2.430 VM 先 `POST /r`（128B，`content-type: text/plain`，XOR 混淆串），再 `POST /tl`（16922B）。
+- 现行 realestate 变体：2026-12-09 真浏览器 5 请求链（`samples/kasada/2026-12-09/capture-log.json`）里**没有 /r**，挑战体（673B）只引 ips.js；仓库自带 `tools/sandbox-spike.mjs` 跑现行 ips.js 起不来（缺环境，报 `_ is not a function`），沙箱侧无法确认。
+- 但现行变体有自己的信标：**cdndex**（fr18/fr20 实测 `/error 200 SENT-OK`）。所以"我们少发了一步"不成立 —— 同类动作我们发的是 cdndex。
+- 未确认项：/r 是否存在于现行变体。要确认得用完整环境跑一遍现行 ips.js 并抓它的 net log。
+
+### §0.2 附：GoDaddy SSO 的 follow-up 走不通（同一次评估的副产物）
+- 裸 GET `https://sso.secureserver.net/`：机房出口 **403 / 374B**，`Server: AkamaiGHost`，"Access Denied"，Reference #18.a3672817.1796868868.1271afd7。
+- 换池子 acct0（123.50.143.176 Swoop Canberra，ipify A/B 双确认）**同样 403 / 374B**，同一个 AkamaiGHost 形态。
+- 结论：挡它的是 Akamai 边缘规则，不是 IP 门、也不是 Kasada。sso.secureserver.net 的页面 follow-up 不能用来做 Kasada 判决，别再在这条上花会话。
