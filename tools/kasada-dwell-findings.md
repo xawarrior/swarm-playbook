@@ -725,3 +725,29 @@ acct5 现在冷启动（全新 STATE、空 jar）**第一发就是 429 0B + KFC*
 
 **E. 当前阻塞**：AU 槽全灭（acct3 AU Starlink、acct0 AU Swoop 均 ipify 超时；acct4 DEAD），acct5 已硬封。真基线（通过态）与真 cd 样本都需要一个干净 AU 住宅出口。
 
+## batch31 主线切换 + 真浏览器路线首验（otto.de，2026-12-10 11:11）
+
+**主线变更（父决策）**：从"协议侧修 cd"切换到"真浏览器 + 持久化 profile"。协议侧降级为资产维护，不再投新工时。依据三条：① browse.sh 文档「lexa/services 下的 REST/GraphQL 白名单只认 mobile app 签名 token」② ErrolMc/RealEstateMCP「raw HTTP 必 429；冷启动 headless 也必 429」③ 我们 PX 线的成功经验。
+
+**选站**：`https://www.otto.de/suche/schuhe/`。裸 curl 回 **HTTP 400 + 685B 挑战页（含 ips.js / KPSDK / x-kpsdk-ct）**，不需登录，GB 住宅可达。筛掉的：twitch / nike / footlocker / kick / argos / grailed / stubhub / walgreens / draftkings（首页或 API 裸 curl 就 200，做不出"冷必挂"对照）。
+
+**驱动方式**：Playwright `launch_persistent_context(executable_path='/usr/bin/google-chrome')` 驱动本机真 Chrome，有头跑在 xvfb 下。**不用 patchright**（同一件事的第三方包装，我们自己能维护的更优）。
+
+**三条读数**
+
+| 阶段 | 配置 | 初始码 | 渲染后 | 判定 |
+|---|---|---|---|---|
+| A 热身 | 有头 + 新 profile | 400 | **2,494,015 B**，标题 "Gefunden auf Otto.de" | **过了** |
+| B 重开 | 同一 profile + headless | 400 | **740 B**，标题空 | **没过** |
+| C 对照 | 冷 profile + headless | 400 | **740 B**，标题空 | **没过** |
+
+**结论**
+1. **有头真 Chrome 能过，且不需要热身**（A 是全新 profile 的第一次访问）。
+2. **无头一律不过**，热 profile 与冷 profile 无差别（B = C = 740B）。→ ErrolMc 的"热身一次后 headless 也能过"在 otto.de 不成立（可能依赖 patchright 的指纹补丁，我们没打）。
+3. **真正管用的配置 = 真 Chrome + 有头 + xvfb**，比"预热 profile"更简单。
+4. **判读细节**：A 的初始响应码是 400 却渲染出 2.49MB 正常内容 → 状态码同样不能当判据（与 v3 #1 同类错误）。正确判据 = **渲染后内容规模 + 标题 + 是否残留挑战页**。
+
+**流量**：三阶段合计约 20-25 MB（占 acct2 日配额 30 GiB 的 <0.1%）。三阶段全跑一轮约 20MB，一天 20 轮约 500MB，不会打穿。
+
+**脚本**：`/tmp/profile-test.py`（三阶段一次跑完，输出逐阶段 JSON + VERDICT）。
+

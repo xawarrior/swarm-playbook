@@ -40,6 +40,16 @@
 6. 这个出口是不是已知被封？（`/downloads/respool-*.conf` 里写着 acct5 被 realestate 软封）
 7. 读数前先问：这一发的对照是什么？如果对照组也在同一个可疑出口上，结论只能写成"在该出口上"。
 
+## 3.5 协议侧路线：已降级为资产，不再是主线（2026-12-10 11:11）
+
+**降级依据（三条独立证据同向）**
+1. browse.sh 的 realestate skill 文档：`lexa.realestate.com.au` / `services.realestate.com.au` 下的 REST 与 GraphQL「whitelisted to the mobile app's signed tokens」，直连 HTTP 必 429，唯一可靠面是有头浏览器渲染。
+2. ErrolMc/RealEstateMCP：raw HTTP 每个端点都 429；**冷启动 headless 也必 429**（plain Playwright / 加反检测 / 打过补丁的 Chrome 全一样）；管用的是真 Chrome + 持久化 profile + 有头热身。
+3. 我方 otto.de 首验（batch31）：**有头真 Chrome 一次就过，无头冷热 profile 一律不过** → 分水岭是 headed/headless，不是 profile 热度。
+4. 端点面缺失：realestate 上不需要 app token 的非 GET 业务端点只有 `/api/v2/collector`（遥测），而 cd 只挂非 GET —— 即"把 cd 修对了也没有可换数据的靶子"。
+
+**降级后协议侧仍然保留的价值**：传输链、jar 管理、解码差分工具、cd 生成（已与参考实现对拍全同）、`x-kpsdk-*` 头语义知识。**不再投入新工时**，只在真浏览器路线需要协议侧解释时取用。
+
 ## 4. 当前唯一阻塞
 
 干净 AU 住宅出口。真基线（通过态）+ 真 cd 样本都依赖它。acct3（AU Starlink）、acct0（AU Swoop）、acct4 全部 DEAD，acct5（US Comcast）已硬封。
