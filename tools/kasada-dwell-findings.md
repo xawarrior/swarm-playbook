@@ -405,3 +405,21 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - **fr19 的 "ips.js 200 + 0B" 因此更可能是请求侧问题, 不是出口脏** — acct5 / 108.51.175.222 不应据此进黑名单。待查四项: ①取包时是否复用同一 nav 的 KP_UIDz/ct (旧令牌拉新包可能给空); ②GET vs HEAD/Range; ③代理链是否有大 body 截断; ④缓存命中 (304/空体)。
 - 复现受阻: acct4 (108.51.175.222) 08:21 起代理不可达 (ipify 超时), 无法当场复现。改在 09:15 acct3 窗口用新版预检脚本一次拿全 (with-cookie / no-cookie 双模式 + content-length + content-encoding), 免费附带诊断。
 - 黑名单 72 条里可能有冤案, 复判后再定。
+
+## batch16: acct4 四项排查 (用 acct5 做等价对照) + 预检脚本真 bug
+acct4 (108.51.175.222) 08:21 起不可达, 原样复现做不了。改用 **acct5 (67.170.169.154)** 做等价对照 — 该槽此前被标 "Comcast 软封勿用", 正好同时验这条黑名单。
+实测 (08:22-08:23):
+- 存活: ipify = 67.170.169.154。
+- 冷 nav /buy → **429 带 669B 挑战体**, `x-kpsdk-ct: 02mry4n9...` 正常签发。
+- ips.js [with-cookie 复用同会话] = 200 / **787995B**; [no-cookie] = 200 / **815671B**。两种模式都是满包, 响应是 chunked (无 content-length / 无 content-encoding)。
+
+四项排查逐条结论:
+1. **复用同一 nav 的 KP_UIDz/ct 拉包 → 不会 0B**。with-cookie 787995B 正常。假说排除。
+2. **请求方法**: harness 用的是纯 GET (run-dwell.mjs:831 `forwardReal('GET', ipsUrl, ...)`), 无 HEAD、无 Range。排除。
+3. **代理截断**: 响应无 content-length (chunked), 所以 "200 + 0B" 在结构上既可能是代理断流, 也可能是服务端给空包, 两者不可区分。但同一代理族 (URnetwork) 在 acct5 上一次送完 787KB/815KB, 截断嫌疑降权。**保留为 acct4 专属待验项。**
+4. **缓存命中**: ips.js URL 每次带一次性 KP_UIDz + x-kpsdk-im, 且 ct 头每次不同 (fr19 vs 本次不同); 缓存命中只会返回旧包, 不会返回 0 字节。排除。
+
+**acct5 黑名单复判: 原判 "软封勿用" 不成立。** 边缘层未封 (挑战体 + ct + 满包都正常)。改标 "待实弹复判", 可作 US 对照备选槽。
+**fr19 的 0B 定案倾向**: acct4 那条出口/slot 的瞬态或专属问题, 不是请求形状问题, 也不该推广成 "出口脏"。要定案需等活槽原样复现。
+
+**预检脚本真 bug (已修)**: 老版正则写死 `https://www.realestate.com.au/` 前缀, 但挑战体里 ips.js 是**相对 src** (`src="/<guid>/<guid>/ips.js?KP_UIDz=...&amp;...")`, 且 `&amp;` 未还原 → 对真挑战体永远输出 `VERDICT=NO_IPS_URL`, 也就是把活槽判成假死。已改为: 相对路径提取 + `&amp;` 还原 + 补 `referer` 头。修后在 acct5 上正确输出 ALIVE + 双模式字节数。

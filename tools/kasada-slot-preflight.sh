@@ -21,14 +21,19 @@ size=$(wc -c < "$TMP/page.html")
 echo "nav  status=$code body=${size}B"
 [ "$code" = "000" ] && { echo "VERDICT=UNREACHABLE (出口不可达, 死槽)"; exit 0; }
 echo "nav ct 头: $(grep -i '^x-kpsdk-ct' "$TMP/h.txt" | cut -c1-40 | tr -d '\r' || true)"
-ips=$(grep -o 'https://www\.realestate\.com\.au/[a-z0-9-]*/[a-z0-9-]*/ips\.js[^"'"'"' ]*' "$TMP/page.html" | head -1)
+# 挑战体里 ips.js 是相对 src (形如 src="/<guid>/<guid>/ips.js?KP_UIDz=...&amp;x-kpsdk-im=..."),
+# 必须按相对路径取 + 还原 &amp; (老版本写死 https:// 前缀, 对真挑战体永远 NO_IPS_URL)
+ips=$(grep -oE '(/[0-9a-fA-F-]+/[0-9a-fA-F-]+/ips\.js[^"]*)' "$TMP/page.html" | head -1 | sed 's/&amp;/\&/g')
+[ -z "$ips" ] && ips=$(grep -oE '(https://www\.realestate\.com\.au/[^"]*ips\.js[^"]*)' "$TMP/page.html" | head -1 | sed 's/&amp;/\&/g')
 [ -z "$ips" ] && { echo "VERDICT=NO_IPS_URL (挑战体里没 ips.js 链接)"; exit 0; }
+case "$ips" in https://*) ;; *) ips="https://www.realestate.com.au$ips" ;; esac
 C=$(grep -i '^set-cookie' "$TMP/h.txt" | sed -E 's/^[Ss]et-[Cc]ookie: ([^;]+);.*/\1/' | paste -sd'; ' -)
 for mode in withcookie nocookie; do
   if [ "$mode" = withcookie ]; then CK=(-H "cookie: $C"); else CK=(); fi
   read -r st sz <<EOF
 $(curl -s -D "$TMP/ih-$mode.txt" -o "$TMP/ips-$mode.js" -w '%{http_code} %{size_download}' --max-time 60 \
-    --proxy "http://$HOSTPORT" --proxy-user "$AUTH" -H "user-agent: $UA" -H 'accept: */*' "${CK[@]}" "$ips")
+    --proxy "http://$HOSTPORT" --proxy-user "$AUTH" -H "user-agent: $UA" -H 'accept: */*' \
+    -H "referer: https://www.realestate.com.au$PATH_REQ" "${CK[@]}" "$ips")
 EOF
   cl=$(grep -i '^content-length' "$TMP/ih-$mode.txt" | tr -d '\r' | cut -d' ' -f2 | paste -sd, -)
   ce=$(grep -i '^content-encoding' "$TMP/ih-$mode.txt" | tr -d '\r' | cut -d' ' -f2 | paste -sd, -)
