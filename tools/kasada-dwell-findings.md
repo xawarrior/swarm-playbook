@@ -387,3 +387,14 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 首页/促销分类页/商品页全程无 PX 挑战; 选尺码 7D → 加购成功, 购物车计数=1, $549.99 (原价 $599.99), Color Brown。
 - 操作要点: 尺码是自定义下拉 (ul.product-options), 直接点被浮层挡, 需"先开下拉再点选项"; 未选尺码时 #add-to-cart 是 disabled (title="Select Color and Size")。
 - 只到加购, 未进购物车/结算/注册。lease report success + release。
+
+## 判读要点 (父 08:18 要求单列): 判决时点 = /tl 受理后的第一个后续请求
+以前所有"跑完 dwell 就以为拿到会话"的判读, 其实都在看同一个瞬间。事实链 (fr20/fr21 预热):
+- 冷 nav → 429 带体 → ips.js 全量 → /tl 200 受理 (ct 签发) → **第一个后续页面请求立即 429 0B**。
+- 所以"受理"和"放行"之间没有缓冲窗口; 之后任何一次后续请求的结果就是判决本身。
+- 对以后实弹的读法: ①不要在 /tl 后追加探测请求来"确认", 那第一发就是判决; ②要观察判决, 直接打那一发并记录状态码 + body 字节数; ③不要用"跑完 dwell 没报错"当通过信号。
+## bootbarn fire #2 操作备忘 (云浏览器, config-h 已验证)
+- 尺码是自定义下拉 (ul.product-options): 先开下拉 (.dropdown-toggle click) 再点选项 (li a), 直接点会被浮层挡住 (click 返回 warning: obscured by ul.product-options)。
+- 未选尺码时 #add-to-cart 是 disabled, title="Select Color and Size"; 选完后 title 变 "Add to Cart" 且 enabled。
+- 加购成功标志: 购物车计数 .minicart-quantity = 1, 弹窗 "Item Added to Cart"。
+- **真实下单需用户批准** (金额 + 账号 + 地址), 未获批前不加购、不进结算。

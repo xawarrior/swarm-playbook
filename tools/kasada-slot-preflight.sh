@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Kasada 槽位预检: 冷 nav -> 取 ips.js URL -> GET -> 报告字节数
-# 判定: 挑战体 600-700B + ips.js > 100KB = 可用; ips.js 0B/<1KB = 脏槽 (第三档, 别浪费会话)
+# 判定 (父定阈值): ips.js >=500KB = 可用; <1KB = 脏槽 (第三档, 别浪费会话); 中间 = 可疑
 # 用法: PROXY_URL='http://USER:PASS@HOST:PORT' ./kasada-slot-preflight.sh [/buy]
 set -u
 PATH_REQ="${1:-/buy}"
@@ -24,6 +24,6 @@ icode=$(curl -s -o "$TMP/ips.js" -w '%{http_code}' --max-time 60 \
   --proxy "http://$HOSTPORT" --proxy-user "$AUTH" -H "user-agent: $UA" -H 'accept: */*' "$ips")
 isize=$(wc -c < "$TMP/ips.js")
 echo "ips.js status=$icode bytes=${isize}B"
-if [ "$icode" = "200" ] && [ "$isize" -gt 100000 ]; then echo "VERDICT=GOOD"
+if [ "$icode" = "200" ] && [ "$isize" -ge 512000 ]; then echo "VERDICT=GOOD"
 elif [ "$isize" -lt 1024 ]; then echo "VERDICT=EMPTY_IPS (第三档脏槽, 弃用)"
 else echo "VERDICT=SUSPECT"; fi
