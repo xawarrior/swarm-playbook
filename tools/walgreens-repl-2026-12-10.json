@@ -1,0 +1,1076 @@
+[
+ {
+  "file": "repl-direct.json",
+  "label": "direct 18.237.227.57",
+  "data": {
+   "tag": "direct",
+   "proxy": false,
+   "started": 1796869543.8162444,
+   "steps": [
+    {
+     "step": "GET /",
+     "method": "GET",
+     "url": "https://www.walgreens.com/",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 376227,
+     "resp_head": "\n<!DOCTYPE HTML>\n<html lang=\"en\">\n    <title>Walgreens: Pharmacy, Health &amp; Wellness, Photo &amp; More for You</title>\n    <head>\n    \n    \n        <meta name=\"sdui-config\" data-fragment=\"home\" data-criteo-endpoint=\"https://d.us.criteo.com/delivery/retailmedia\"/>\n    \n    <meta charset=\"UTF-8\"/>\n",
+     "resp_headers": {
+      "content-type": "text/html;charset=utf-8",
+      "x-akamai-transformed": "9 - 0 pmb=mRUM,2",
+      "vary": "Accept-Encoding",
+      "content-encoding": "br",
+      "set-cookie": "FST2=t; expires=Sun, 24-Jan-2027 02:25:44 GMT; path=/, AKA_A2=A; expires=Thu, 10-Dec-2026 03:25:44 GMT; path=/; domain=walgreens.com; secure; HttpOnly, akavpau_walgreens=1796869843~id=27c98f3f7596bd9a728dfc83645e82d0; Path=/; HttpOnly; Secure; SameSite=None, _abck=4F2AB5BBF9E0582BFAEE465EF55DEE15~-1~YAAQihXWFzj2lBCiAQAARljFXRGopK4HYNl1+dCoH/ppjZ2xjbTDn+mqWuhlmrErcXVS73HLHo18pDZ+0doFXm7GekwiVCmzQTQCtl3sdlQjr0zJr3rbb6UP1FrKatu4xdlbfyAkF4gB8gpgTuWaYPdc65HV/13bPvUKrZVapDruodCM+u/tdihdmJKqL5TSLqbzkmDdZJuq5s1KDtiqAZOycpk789Qtl9AN6HxiG4X5tgg4JbQagLPgAnsLpzdpgLEV/J788D4EwIEJnyojszA3okOhydHox19iihD+5vGDdlbJJWKaqvUGJwWo6Mnv050b6Q/BncL/1eZGglZ2KfuOcA5oHrQIodQVTqAvxAgwn8Mz3/63e4kbvW1IjfwFDGMIZmySdNiC4BcC2PpRkhUXW7U0rqbVpG9Z/dX1OLTg0xDhBDZAY71ZMB+2g23c1ezjvZIGfCgXKA==~-1~-1~-1~-1~-1; Domain=.walgreens.com; Path=/; Expires=Fri, 10 Dec 2027 02:25:44 GMT; Max-Age=31536000; Secure, bm_mi=C4BC3A3AA94A887E383C7E7B82144820~YAAQihXWFzn2lBCiAQAARljFXQK8KsGahYP/8oC2UT6ECFB1srFZHsrodNAtR3X65ObVyTkqo3J4YvRdlsoPbAfDcvwIm1iErGfA9JOh8UIW3NRqA79felv7y+rbHAbYYa9LH3632IJjWzl0sc1c5L/vyr5GZ/TxEd14FRIVTiwTZh0X1KevohZSwHD3PeUKp2FrWysmMoxw/fSCkwIF6J3lXLEKV/rsCNj6RdO1LwWKR/1lt2ak6B2PMNhM4GTGhkVunc5H7jY9tv3tNFodIWI1Qy8IXrbZOce6l2Sa9o1eVzXd+t+tl/l/dRaaF5xE~1; Domain=.walgreens.com; Path=/; Expires=Thu, 10 Dec 2026 02:25:44 GMT; Max-Age=0; Secure, bm_s=YAAQihXWFzr2lBCiAQAARljFXQZ7e/EsRBLVQ06P8DeIf6R+F1ucQq3GlbSGZbSonnxmLfu1Ny9MdiYN46dTocm7nTP0KcQzObf8HfcnEStNutNyt+HFdMio321UKex94PNxBxMYZQ2Nl/QUFAKPN2I5pxAyv7s9PEx+qN9raD04Lc6BmISeIOZ4GyqS828wn9kAkrfs+XlG6FMUoJylALIUisgTgRZQ8Z2Ly03qzZhWoLhqbvtFXgxw1GSaiFsM2aiF87prry2Z8JpuxQu3Vyx0R2ZmNcVmPgXSSPCdrL8vZ3YzXxU7SreTK4qecDCWuMR3H1X3i0jowfEHI0CxAGUknBZp1zVxDYcYLeqmVwfXRsM2av1r3ZM3TN38o8Q6+2ydIALggxJHmZYGNb0+7KEdmNMSQW41Iws5H1VcAcczCEkAreBGJsqbyBH1eQ7Tq0eEmLWRXrfZ/AgN7ki4SBDanP6vKKvImBjDyvUCbI3/Pvqzh6HVRyZQlbuydfx5jLZ/SCIHjHG3COpBHFfr6KoMdRZJyNGbrrBenOm9tJ/2OHe1VKaD/9Jp/88CZqH3+mBEzgrCrAC8Of4U8VSruyt5I3DibvHVWtlZvsjJcGIgrzB5Tu0PZyJFAdSnpL6zmJj/pT5vOQHTSPY+KIMefS3lgrgxOHOZa8xeFs742QRHSFEeFaDdU2C2WVttHxogmOsgW8rfDsw4DH4jBkMzu7U9ak7IU9GjEOQC9fMZ/eL8NT2VmJOmcPOUukUEpQCf+rduH+cDQQxGQKDN3JYNuVn81qNMOFuisJaoYh3oumvQfqMMPMoIPsIWhzVWvRLJYBPBxpFpGkkBWBX67XLVPpdATd8PnSNB3VklRIg5+jXaRPBJ7Gv0aiR5UOC+PrTaiVzKZG/H6ppD7Z89ybhTZZBiIlEEi+BVrEGxNYHk6rXy0K8kh6Q=; Domain=.walgreens.com; Path=/; Expires=Sun, 10 Jan 2027 02:25:44 GMT; Max-Age=2678400; Secure; HttpOnly, bm_so=066894231C310CBF37E489E8387731D7425B572206B906FFAEF55C2EC5343D4A~YAAQihXWFzv2lBCiAQAARljFXQqUVA0sesATaxoLr+4QrTJ6zsmIW2nDuZX4li7FERjc+d0hJOVf5xABgOykcGIP53nBkFay+4HzS7qBDP/n6PG3K49vXphqAsP9iWPczV4sMOmwJaQNuyyjF6j6NGCNNgIF/EJgj5B+WcmtawJiau30ur2379pFfJHidkKwPfq9fKwQZb8ZFj2f8GrQH2GGdfOLvO21bm3dQISyCEXReUsd8LP0avbjV9CQCAq+x7folN9CHIJjWZW+hbkUbmBKhAHk3H+8o/YXEEFcf9VoZVJNKvCK2bZlL/G2EIa0Mfl1V2bhw8aVuyJrgGM8v9+hoZSeOWXENElEVjub0IQyDJtSCz0URPYa/s0AJdCuEAp0LeSVyanWISsy6xd0riajRE400j+7HfFjABh3nbK3ACSY4ZyVNOuSnzHsRIFp8AC2g2kAbsBafcSz2dl5bzhxqIrwp8gwvKUdfei9~5; Domain=.walgreens.com; Path=/; Expires=Fri, 11 Dec 2026 02:25:43 GMT; Max-Age=86399; Secure, bm_sz=94C267558F4F697AD7268BB611ED55E0~YAAQihXWFzz2lBCiAQAARljFXQL5w5NrAR/qMEkpYk5p39XLNo3CXUNWeRbKLKyuXyqAXqngibWUEVZGLBkWbACA+cZ92jLLrjs+1rPjRgJzZTRruoau4h4cG7d3V1W1oPZxxB4BX2WzHPq0wXndaeMwpYg1+wenMFYVsqA8EojzUk0kxFsmBtvGgwJkqccAe8e3oBwwqCzofRkpf6VHgAzmVdNa2xbRhkL88MdbEkGEP+luWYIRsdYNLpCofmy5sDiw6zJj5sL3z51HN/nwiE09gmWQvhNLTrVIbdBWVNrrvwrtpsjjRTLltEIwbOIwrlKCai7n2gMnon0a5tughqCzCW9CK1Gck09rvjb86Synb0V622rxHrDz3kkv7JhZcjmNxHdX4Uvq9gZsWwvI4w==~3750193~3748658; Domain=.walgreens.com; Path=/; Expires=Thu, 10 Dec 2026 06:25:43 GMT; Max-Age=14399",
+      "server-timing": "cdn-cache; desc=HIT, edge; dur=50, ak_p; desc=\"1796869543859_399906186_2879254924_5078_32297_14_12_255\";dur=1",
+      "akamai-grn": "0.8a15d617.1796869543.ab9df18c"
+     },
+     "cookies": {
+      "names": [
+       "AKA_A2",
+       "FST2",
+       "_abck",
+       "akavpau_walgreens",
+       "bm_s",
+       "bm_so",
+       "bm_sz"
+      ],
+      "_abck_parts": [
+       32,
+       2,
+       464,
+       2,
+       2,
+       2,
+       2,
+       2
+      ],
+      "_abck_seg2": "-1",
+      "_abck_seg3_len": 464,
+      "bm_sz_len": 457,
+      "ak_bmsc": false,
+      "AKA_A2": true,
+      "bm_s": true
+     },
+     "t": 0.22,
+     "html_bytes": 376170
+    },
+    {
+     "step": "GET sensor script",
+     "method": "GET",
+     "url": "https://www.walgreens.com/CCUM81TI/SDp/Rf4/cGt6kGnqXg/3wODVJ4f4tJJz2/eQUCVyttMg/GFE/ZO0NabQUB",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 684257,
+     "resp_head": "(function(){if(typeof Array.prototype.entries!=='function'){Object.defineProperty(Array.prototype,'entries',{value:function(){var index=0;const array=this;return {next:function(){if(index<array.length){return {value:[index,array[index++]],done:false};}else{return {done:true};}},[Symbol.iterator]:fun",
+     "resp_headers": {
+      "content-type": "application/javascript",
+      "content-encoding": "br",
+      "content-length": "221422",
+      "server-timing": "cdn-cache; desc=HIT, edge; dur=1, ak_p; desc=\"1796869544070_399906186_2879255712_181_30566_9_0_255\";dur=1",
+      "set-cookie": "akavpau_walgreens=1796869844~id=d7663d6e6258502db4d6216819079c18; Path=/; HttpOnly; Secure; SameSite=None, _abck=4F2AB5BBF9E0582BFAEE465EF55DEE15~-1~YAAQihXWF372lBCiAQAAp1jFXRE7642wZILsgSf+qDkKTmTLqleoErEVe7O7uqNxM0IDi5AQkNWvPWjTG+hMLsXA48SzwzEnSy9yxFY9bTfCTwFhyUTNmfWA8biK0HXNrM7mCElQc7F40mTEv2WnS8c8AtwyFPgMBbSqHn4AU4lGMZV+ogPQEGo/bhvwXqzC+C0MN8vUX40+gOOhmKAg1VhLE6aWZpniq1dmAcbAEtQydAdTmXVf/PbW/p0PDT/4g1u7tmY+jwaWsKHoCh0wANlNGgIaSboidF9pUZ8YkK8HSXnjS//nZUC9QOWuwEyfzx2STT2ZXen1zbwb5wMGwlO7IFheRFTGtR76ebA/gzHR8A8twj6Z7ebBwzTtNpbiyg4rjjeacfrDfgiwkke3OxOJXyv/0wAvBkM1kKRCczhYT81BqkbRSe3Jl5M15nT34lzCnHYwZQ8U+kj7m+34uU8S2/SHeIVEv4Xjfs5vKa2kyvhm/HbMBkzu4KUau/MjgrqlkDTZEtSjKv8yvVUjD3HztcXAAoJ7dDK403YjaGzXKDs=~-1~-1~-1~AAQAAAAG%2f%2f%2f%2f%2f9YECoNGkSNFrzu80dw8pfsesMAVUisFyh1qSG6W3ek906dU00j4v6o3F6MJcM0CJW4FRW6eRASFf4fki5PM+jvwVuE5y2QzZE9W~-1; Domain=.walgreens.com; Path=/; Expires=Fri, 10 Dec 2027 02:25:44 GMT; Max-Age=31536000; Secure",
+      "akamai-grn": "0.8a15d617.1796869544.ab9df4a0"
+     },
+     "cookies": {
+      "names": [
+       "AKA_A2",
+       "FST2",
+       "_abck",
+       "akavpau_walgreens",
+       "bm_s",
+       "bm_so",
+       "bm_sz"
+      ],
+      "_abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "_abck_seg2": "-1",
+      "_abck_seg3_len": 560,
+      "bm_sz_len": 457,
+      "ak_bmsc": false,
+      "AKA_A2": true,
+      "bm_s": true
+     },
+     "t": 0.32,
+     "path": "/CCUM81TI/SDp/Rf4/cGt6kGnqXg/3wODVJ4f4tJJz2/eQUCVyttMg/GFE/ZO0NabQUB"
+    },
+    {
+     "step": "POST sensor_data",
+     "method": "POST",
+     "url": "https://www.walgreens.com/CCUM81TI/SDp/Rf4/cGt6kGnqXg/3wODVJ4f4tJJz2/eQUCVyttMg/GFE/ZO0NabQUB",
+     "status": 201,
+     "http_version": 3,
+     "resp_bytes": 529,
+     "resp_head": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;botfender&#45;forward&#46;akamai&#46;com&#47;api&#47;v1&#47;attempt&#63;\" on this server.<P>\nReference&#32;&#35;18&#46;8a15d617&#46;1796869545&#46;ab9e03ba\n<P>http",
+     "resp_headers": {
+      "x-akamai-transformed": "0 - 0 -",
+      "content-type": "application/json",
+      "vary": "Origin",
+      "server-timing": "edge; dur=4, origin; dur=10, cdn-cache; desc=MISS, ak_p; desc=\"1796869545215_399906186_2879259490_1455_18660_9_0_255\";dur=1",
+      "set-cookie": "akavpau_walgreens=1796869845~id=38cc54e358e8f964eb5bdb286759bfa6; Path=/; HttpOnly; Secure; SameSite=None, _abck=4F2AB5BBF9E0582BFAEE465EF55DEE15~-1~YAAQihXWF/75lBCiAQAAI13FXRHbfogV+MTDPiC2OQs+/cnmq5/UosAKyW+ZPI+2tUWkat6fn7qSwzeqISi0v4mar1Ak6rvusyuvx+57OwfzRdfuEtN3wYzb8NMipr1x+9/a6ZQC9V7rik/NNFEgqpXMUISK4Rq/fi2w9coXLJONgZoikMUpvA0vI6k2kJPGsBR2o1L2j0CGu4hXoXs2WeJy+KeUGRozgDppGDbHHfqqCHlgYNvT7DMfyKHTA2D/CTLCQorrzIcTkcoJVIsPhu2hE07X6UhRFHuPK7GgdESlcNBjpGfpkLPqTYJsxURFwJfTtVZpwNTt+/KbcjHe45J3pbDeSa4ULU9PfnBT+7eaL7kpq1h9DSDInVpKAI1iQ5OVS5TkGDVffTic8c/g747E1NHvA8eFptMdgFPsL8J927dYSVwK6oi/c3Y7U7HxrQsKp2Q/TOows8NO5rKfNcDWdMZvWI1Dm481tlrOgnZsnwd+hvia/bhLcohD0ZDyNJOazjUN2oZTzb8I3dVQKA3ohIm1LG2Y8La4k27uNIfvMxU=~-1~-1~-1~AAQAAAAG%2f%2f%2f%2f%2f9YECoNGkSNFrzu80dw8pfsesMAVUisFyh1qSG6W3ek906dU00j4v6o3F6MJcM0CJW4FRW6eRASFf4fki5PM+jvwVuE5y2QzZE9W~-1; Domain=.walgreens.com; Path=/; Expires=Fri, 10 Dec 2027 02:25:45 GMT; Max-Age=31536000; Secure",
+      "akamai-grn": "0.8a15d617.1796869545.ab9e0362"
+     },
+     "cookies": {
+      "names": [
+       "AKA_A2",
+       "FST2",
+       "_abck",
+       "akavpau_walgreens",
+       "bm_s",
+       "bm_so",
+       "bm_sz"
+      ],
+      "_abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "_abck_seg2": "-1",
+      "_abck_seg3_len": 560,
+      "bm_sz_len": 457,
+      "ak_bmsc": false,
+      "AKA_A2": true,
+      "bm_s": true
+     },
+     "t": 1.42,
+     "path": "/CCUM81TI/SDp/Rf4/cGt6kGnqXg/3wODVJ4f4tJJz2/eQUCVyttMg/GFE/ZO0NabQUB",
+     "sent_bytes": 1952
+    },
+    {
+     "step": "POST body/telemetry",
+     "method": "POST",
+     "url": "https://www.walgreens.com/CCUM81TI/SDp/Rf4/cGt6kGnqXg/V8ODVJ1t/cysFVyttMg/FQh/bPk44QFx7AQ",
+     "status": 202,
+     "http_version": 3,
+     "resp_bytes": 1,
+     "resp_head": " ",
+     "resp_headers": {
+      "content-type": "text/html",
+      "content-length": "1",
+      "server-timing": "cdn-cache; desc=HIT, edge; dur=5, ak_p; desc=\"1796869546276_399906186_2879262878_1738_17596_14_0_255\";dur=1",
+      "set-cookie": "akavpau_walgreens=1796869846~id=a8187d7c7cbdb8b90b34ae7a9aa40ffd; Path=/; HttpOnly; Secure; SameSite=None, ak_bmsc=02A29EF2245232DB7D37B5D55FBBC4CE~000000000000000000000000000000~YAAQihXWFyb9lBCiAQAAPGHFXQJay317eWXndkkOQ94ygfTdeQJWwfW9rWz/z1FspNjXtkD1WlmdfUC2dsL3cy0VOESt5mK1uhdL/Xrug2vnNkfw72Ms08z4p0jw2u+2OVanM7cViVDxN3nErBpmQ2mhuNKxoXmi7FR20OvcAO9U6OQrrnZzp3GzEDFnjRIxe2FrJ7pOfO3/7YncNECEGvawxZMdXIyBKxEGSQw6O4ivkUH59gfW5waWnVnSPvWK7zOM33j55jQbhCZO3+x7/NqsTeC5kiU4lNzzzqf5xKKg3HWxumTtnGOwx63t74vTPH++UpKajXV4gx9f4jjqofFAoXCEnLJoBtA7m7hBrzlGfzGrOoXpt53d352Qyxg2TQLROxqGmf7rTw1BlNu3; Domain=.walgreens.com; Path=/; Expires=Thu, 10 Dec 2026 04:25:46 GMT; Max-Age=7200; HttpOnly",
+      "akamai-grn": "0.8a15d617.1796869546.ab9e109e"
+     },
+     "cookies": {
+      "names": [
+       "AKA_A2",
+       "FST2",
+       "_abck",
+       "ak_bmsc",
+       "akavpau_walgreens",
+       "bm_s",
+       "bm_so",
+       "bm_sz"
+      ],
+      "_abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "_abck_seg2": "-1",
+      "_abck_seg3_len": 560,
+      "bm_sz_len": 457,
+      "ak_bmsc": true,
+      "AKA_A2": true,
+      "bm_s": true
+     },
+     "t": 2.47,
+     "path": "/CCUM81TI/SDp/Rf4/cGt6kGnqXg/V8ODVJ1t/cysFVyttMg/FQh/bPk44QFx7AQ",
+     "sent_bytes": 4154
+    },
+    {
+     "step": "final cookie state",
+     "cookies": {
+      "names": [
+       "AKA_A2",
+       "FST2",
+       "_abck",
+       "ak_bmsc",
+       "akavpau_walgreens",
+       "bm_s",
+       "bm_so",
+       "bm_sz"
+      ],
+      "_abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "_abck_seg2": "-1",
+      "_abck_seg3_len": 560,
+      "bm_sz_len": 457,
+      "ak_bmsc": true,
+      "AKA_A2": true,
+      "bm_s": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "file": "repl-au.json",
+  "label": "AU 1.146.65.57",
+  "data": {
+   "tag": "au",
+   "proxy": true,
+   "started": 1796869572.7835443,
+   "steps": [
+    {
+     "step": "GET /",
+     "method": "GET",
+     "url": "https://www.walgreens.com/",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 376227,
+     "resp_head": "\n<!DOCTYPE HTML>\n<html lang=\"en\">\n    <title>Walgreens: Pharmacy, Health &amp; Wellness, Photo &amp; More for You</title>\n    <head>\n    \n    \n        <meta name=\"sdui-config\" data-fragment=\"home\" data-criteo-endpoint=\"https://d.us.criteo.com/delivery/retailmedia\"/>\n    \n    <meta charset=\"UTF-8\"/>\n",
+     "resp_headers": {
+      "content-type": "text/html;charset=utf-8",
+      "x-akamai-transformed": "9 - 0 pmb=mRUM,2",
+      "vary": "Accept-Encoding",
+      "content-encoding": "br",
+      "set-cookie": "FST2=t; expires=Sun, 24-Jan-2027 02:26:24 GMT; path=/, AKA_A2=A; expires=Thu, 10-Dec-2026 03:26:24 GMT; path=/; domain=walgreens.com; secure; HttpOnly, akavpau_walgreens=1796869884~id=2fd4b4cacb9e065db28af8ada5bb95e6; Path=/; HttpOnly; Secure; SameSite=None, _abck=35494E69478D56DD6F66DE1C6A2586E3~-1~YAAQNGcoF/kUZQCiAQAA1/fFXRFuiH2O//b2TzI1MPv+wjPc0HqeO0BkYUGeO23NivTyepFFnAwVWafUoxuJrthQdTjpqV+RjcLTOFgpI2yAM6zEw4Vh6XaWl+1GOu6Z/5QCcMMm616sbtOSUgN4H1X/pQSy136jYJez35ZzVN2t3Cjsw8NjKkI53bCwsJCOrtMfFmjDXhGu8CTMOlzQQS8YNeLd394s0CPuktbgD7DJvVLqtD4FTpI2JQWKwlRHgGFZ7oMjTgktz1OmSZIBSiCCKyiJj/Dmevrir3loPApTFieXR3E26QEhpg2UVJAUk2OdaOo70UD9kExtX9RxmD4/KikdlDlnNwF24Kjil+ctBeWtWwcs3X/qbNzKicbKVjbb7uQvdviQ02xyNJyef2z94XqDPYIWda6+jCk2/1cx/lPjMoo3JQL141UbycmQpVnYEynP17QMiw==~-1~-1~-1~-1~-1; Domain=.walgreens.com; Path=/; Expires=Fri, 10 Dec 2027 02:26:24 GMT; Max-Age=31536000; Secure, bm_mi=06A0BBC61BCD2359947405772B4CB512~YAAQNGcoF/oUZQCiAQAA1/fFXQKQbqVf8+zE+xhwYBlEXKEW0wEcuIzEcC4OhoO9alAq6Pv7OjfCHxIqr4I6YICKI05IKGyAPs5Xv0wGYCEOcX3/PePYibiluXWRmq3XXvfzena7LPe8BiKCI9HtuQQCNGvpTTLkbG/TOknuNDOCT4P9fK16tKCMLpwsaEYsoHsm+RTm37Df0OHG8m3gQt3X5V79wkOOrooLd4Sh7Bt0cfjwRLHZVCtk4BUNWD5ia3VuCpeeBehikV26kHGuTrtswNt8BB1eLFAMgmyCO1/elXlapvhox5kIPNKS7tPZMQ==~1; Domain=.walgreens.com; Path=/; Expires=Thu, 10 Dec 2026 02:26:24 GMT; Max-Age=0; Secure, bm_s=YAAQNGcoF/sUZQCiAQAA1/fFXQZhZN0v8JR88nPj2oAbHf/dWCjo0yaHbrZBFwVfId9Z6fQO0kRHTy2n81LpFrTlUYlpkn7F5RrlDoqIevktw1yPKkIJgWQngEryeVT+0LMSSmiw3kz8oPqMaiayuCeq+32irFwtSmj4/F6RDc24O/xqU4+UDLV0XgF9tk8T1EtJkwpEiW/OVJ8H777KvXt5LL4FvxTZEh4UvgXe/I64bhM+cw77ZiVZyhSsADRCAr/VyoNoWfB1owr16aQRl+7SXGa89mqRZQtVVIp5hM8tnypTi9JfkLoUSLaFNChR/3myb9VDldpAV0TRlObqH1kR7r3pza+WcqYTORVH312xPRcEADUcbrvSZ33Bafg813yxzDE0H74gWzt7GbYhtjfet8C/JUkCo70EHhRR3RfJZCJFCauWY0ryaDkt1YrrNriPf21UQTLx3yC4xrIQ3jviCVuicamg2Jiww2YYrs9UMtQ76trXxIWN5+D7Bz07rv7anmLTmYjKjV42KPKiUw0eTimStR0lZD9jGxi/QKOnzNCj9HjY9AA08kxEakCB+jc4CtvYnEeZQcmDQGR3/0KOrphQrOV4yPu4bZdNd49GS/uDkqzImZUfwDJ2y/xDVrsB4md+czlefXgD7YlHQGgjUTfrnB50926XySOQ/pjmD7j0VU18xPF23qL+T5VyJfl0gvkYTravGTMt8cI8kTto7Abdvf+8IdP7hVgoOG7m1PJ56n6ZSwBnAJqp7EEY8MZQ/osPgssO4sCyhKfh2Mge/K+JBDU9UXLkRMx18/4artu8m1bjkZg5okekRjfRqMuRv2p1FR0tSUDNgWC6U/j8e1W5BeCh7Wm/5oKDYcmrURoDrDXTijnFN05JUIDABJJQ2sGo4tYVRC6+Yfq1BUDt81jTnNXNjTXHfkayuiM=; Domain=.walgreens.com; Path=/; Expires=Sun, 10 Jan 2027 02:26:24 GMT; Max-Age=2678400; Secure; HttpOnly, bm_so=74B01EA3B8931683F378891AF86205D5CB0CAA0F7BADF5CC1622C91239C5805E~YAAQNGcoF/wUZQCiAQAA1/fFXQpW2IdsXzqfeRmqqhA4P9D/OosKj0UVA6sMQRTyGTLcErdH9X8Ae1nOLPEA7LAb0x3cLozwnuq842RyDav9uAzFeS8twhKAYYewv/+vZShdjDXvuAdOg2s57cEpFbwRJirIOp9LFRiLz+qK7vlOX4UpJ7okFlyIx/iGSHDY+9tzZHTMqiz/y3Tr2mrxu225qk8mzrR5Zx9BPZhd0v/Z8vCm2zBIP9dXUh25ohkC7rVroMc7fyYscdSH//oR09K0zRn10grdkh915M+4iHQFVI52C3jOAYlbMRYLB/2Suj5uGZS/wmsnyobeTMYBE5odDk/ZKlGh8uun9xhRNwzr/ycLpwLUJ6gvhV/s69bnRbK4cvlRNHTGCNWHLpIo3Ri84Bd4PPNubrrcbjCuxd9MqdNBCoy8JmhxLDTYpymZzyX4R3vGAwTNED5Zo+aW/ebMi5ZNLedxqBjlyQ==~5; Domain=.walgreens.com; Path=/; Expires=Fri, 11 Dec 2026 02:26:24 GMT; Max-Age=86400; Secure, bm_sz=A3F84147B63174FCB7F46E2BCAF2AE04~YAAQNGcoF/0UZQCiAQAA1/fFXQIRog4WP4skmCJQ8jz7l/t+8oK9wOmC/BCSeHn4G47V05H7k86KlfpO/IUXlRmtjpS7Z2naOtx4q/RN2Em5Im+76Dsn6uyc4+7v9FzuZpU2FPInCm6RYnRIUvuPkmHMcYRkqiG+A8qCAna6pQCSi82VUoSPMPngELJ+ZTro/G9VfB3gztzd2MupUXdMdK+P0NKxMP7hY1+0whppAZkDSkZqURGizaR1t2zO/+7MwJLsvIWQZFpcmvqx+QOWQTihTFk2/BYc62UgLgGVVFtZ7rv92hUuWpLql1f8mBEPGDcMbhrqJN0GbX0fwqkgdAMOVCy4gHZn5jCHjv4n44Q0N+st+G2h02MR/Zfo4hdE02M+8/sru40yjrZz2vhS~3355192~3158068; Domain=.walgreens.com; Path=/; Expires=Thu, 10 Dec 2026 06:26:24 GMT; Max-Age=14400",
+      "server-timing": "cdn-cache; desc=HIT, edge; dur=22, ak_p; desc=\"1796869574263_388523828_334496390_2161_40231_30_10495_255\";dur=1",
+      "akamai-grn": "0.34672817.1796869584.13f00286"
+     },
+     "cookies": {
+      "names": [
+       "AKA_A2",
+       "FST2",
+       "_abck",
+       "akavpau_walgreens",
+       "bm_s",
+       "bm_so",
+       "bm_sz"
+      ],
+      "_abck_parts": [
+       32,
+       2,
+       464,
+       2,
+       2,
+       2,
+       2,
+       2
+      ],
+      "_abck_seg2": "-1",
+      "_abck_seg3_len": 464,
+      "bm_sz_len": 453,
+      "ak_bmsc": false,
+      "AKA_A2": true,
+      "bm_s": true
+     },
+     "t": 12.33,
+     "html_bytes": 376170
+    },
+    {
+     "step": "GET sensor script",
+     "method": "GET",
+     "url": "https://www.walgreens.com/CCUM81TI/SDp/Rf4/cGt6kGnqXg/3wODVJ4f4tJJz2/eQUCVyttMg/GFE/ZO0NabQUB",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 684257,
+     "resp_head": "(function(){if(typeof Array.prototype.entries!=='function'){Object.defineProperty(Array.prototype,'entries',{value:function(){var index=0;const array=this;return {next:function(){if(index<array.length){return {value:[index,array[index++]],done:false};}else{return {done:true};}},[Symbol.iterator]:fun",
+     "resp_headers": {
+      "content-type": "application/javascript",
+      "content-encoding": "br",
+      "content-length": "221469",
+      "server-timing": "cdn-cache; desc=HIT, edge; dur=508, origin; dur=0, ak_p; desc=\"1796869585287_388523828_334498324_50730_33525_29_0_255\";dur=1",
+      "set-cookie": "akavpau_walgreens=1796869885~id=825604b10e07ac4456810a622f9472de; Path=/; HttpOnly; Secure; SameSite=None, _abck=35494E69478D56DD6F66DE1C6A2586E3~-1~YAAQNGcoF/AWZQCiAQAAp/vFXRHrY/tkwUmxUmOGHrGJ6FM3x6armnhkbx0BF53436NOrkGv9xA8BSdXh5n7hzeV6uo2MHMQ5E98AawHV0MkFtZ3NL/rn5hFk8Xfh38pRTv8KNSsNscjVK5MVRAW2xRRijrV6e7M3GQOJ+Qdw8VXSMwJYU11RSfp2kznTO1RsrgEeugPW/0tSNJKYz8IEf0Smef4Zg0ok7Rl/atlK9d9JtBANQCmoyTkInNj4M/7zbNf36bxHtVZCiTrQYV+Obth6qfbCaEeTTPfn1OsNzzwxTPvw4pzrKUxnaaxKLcJjhkbMKag6POYcCr4xesMfOclSO/zGIG6kmQ2EB7b7e/Owpuv1bA2Ain9ehai0E2Fn6tUqhHc2bmk3/CarXPsCngF6eVyksDTgMONlb9dXmvUTE4FpACqLtohVySGOA8PkKs7oeD0Q6Lz0f6Bsg7gs+URsQJ3fOD70kOnae3WVOmTiJdHbq50u9cPj+JzplGPms73Kc4zIXE3VCOGrUGHtWetWUga0bdiYqcWx8ImRUrQaog=~-1~-1~-1~AAQAAAAG%2f%2f%2f%2f%2f%2fwzzI%2fMn24FapMGGB3U5J8w5ecdvRZl9X1s7z%2f%2fd1IIloY5xrRp+0wHNrtBghrIOPX3ZCNH2IlcPGJ4voMbUzQdAVdKlgDveT3n~-1; Domain=.walgreens.com; Path=/; Expires=Fri, 10 Dec 2027 02:26:25 GMT; Max-Age=31536000; Secure",
+      "akamai-grn": "0.34672817.1796869585.13f00a14"
+     },
+     "cookies": {
+      "names": [
+       "AKA_A2",
+       "FST2",
+       "_abck",
+       "akavpau_walgreens",
+       "bm_s",
+       "bm_so",
+       "bm_sz"
+      ],
+      "_abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       130,
+       2
+      ],
+      "_abck_seg2": "-1",
+      "_abck_seg3_len": 560,
+      "bm_sz_len": 453,
+      "ak_bmsc": false,
+      "AKA_A2": true,
+      "bm_s": true
+     },
+     "t": 13.67,
+     "path": "/CCUM81TI/SDp/Rf4/cGt6kGnqXg/3wODVJ4f4tJJz2/eQUCVyttMg/GFE/ZO0NabQUB"
+    },
+    {
+     "step": "POST sensor_data",
+     "method": "POST",
+     "url": "https://www.walgreens.com/CCUM81TI/SDp/Rf4/cGt6kGnqXg/3wODVJ4f4tJJz2/eQUCVyttMg/GFE/ZO0NabQUB",
+     "status": 201,
+     "http_version": 3,
+     "resp_bytes": 529,
+     "resp_head": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;botfender&#45;forward&#46;akamai&#46;com&#47;api&#47;v1&#47;attempt&#63;\" on this server.<P>\nReference&#32;&#35;18&#46;34672817&#46;1796869587&#46;13f02c83\n<P>http",
+     "resp_headers": {
+      "x-akamai-transformed": "0 - 0 -",
+      "content-type": "application/json",
+      "vary": "Origin",
+      "server-timing": "edge; dur=5, origin; dur=23, cdn-cache; desc=MISS, ak_p; desc=\"1796869587608_388523828_334506970_2851_22023_42_0_255\";dur=1",
+      "set-cookie": "akavpau_walgreens=1796869887~id=cc4ca9fcced9d543d1e95342e708b106; Path=/; HttpOnly; Secure; SameSite=None, _abck=35494E69478D56DD6F66DE1C6A2586E3~-1~YAAQNGcoF0AaZQCiAQAA0QLGXRHSjuBb2KMnFqU1hQmx4LPeG1ksCbEaxHKiA3LrAAtX/GXkCN/0ODNbsry0EEuKoXu5/ef2t4AYblC7gzooq6zJiokzOaorx/0zYzd7WU1YqICkQK1fTHVpxFEq4SwsUBbuaeJruATb/mZYVcjPUjsszC1NsRvjSzGAyJ9KoSAUvUS1rq32aYYnULSfL/UUrom7wDHvinDMG82uaAByGXsyZ8ciVt5ivgzB+cCY+wcxrEnRQLqG/a8h2HoViup15t9z2erUIyEF+k5X7JF82RMz5SgrLpguTv/4uZGOBQum7/ZMcYqASKqYik+CKNGF7gv/Sh4l01Y6d/5l2cdQF4PCTOXeyOxxM+hUQg5QHz+YMvqCnyi7qjK5YKSuA6x4MQZ1WCIbtnHTosbu4d0Dn9Kq8LSl6IbNqxTx+r+pGbQm3ugJRYV4/GydTS0BEVyE25NMH4UPkXNjBhKW0CSuZtb+qrRLBIa09A2VzDh47bmQi/rTP0G/dC9ti9vg0Q0hAN6OPQ6mFRuW/0HWmpQVnSM=~-1~-1~-1~AAQAAAAG%2f%2f%2f%2f%2f%2fwzzI%2fMn24FapMGGB3U5J8w5ecdvRZl9X1s7z%2f%2fd1IIloY5xrRp+0wHNrtBghrIOPX3ZCNH2IlcPGJ4voMbUzQdAVdKlgDveT3n~-1; Domain=.walgreens.com; Path=/; Expires=Fri, 10 Dec 2027 02:26:27 GMT; Max-Age=31536000; Secure",
+      "akamai-grn": "0.34672817.1796869587.13f02bda"
+     },
+     "cookies": {
+      "names": [
+       "AKA_A2",
+       "FST2",
+       "_abck",
+       "akavpau_walgreens",
+       "bm_s",
+       "bm_so",
+       "bm_sz"
+      ],
+      "_abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       130,
+       2
+      ],
+      "_abck_seg2": "-1",
+      "_abck_seg3_len": 560,
+      "bm_sz_len": 453,
+      "ak_bmsc": false,
+      "AKA_A2": true,
+      "bm_s": true
+     },
+     "t": 14.98,
+     "path": "/CCUM81TI/SDp/Rf4/cGt6kGnqXg/3wODVJ4f4tJJz2/eQUCVyttMg/GFE/ZO0NabQUB",
+     "sent_bytes": 1944
+    },
+    {
+     "step": "POST body/telemetry",
+     "method": "POST",
+     "url": "https://www.walgreens.com/CCUM81TI/SDp/Rf4/cGt6kGnqXg/V8ODVJ1t/cysFVyttMg/FQh/bPk44QFx7AQ",
+     "status": 202,
+     "http_version": 3,
+     "resp_bytes": 1,
+     "resp_head": " ",
+     "resp_headers": {
+      "content-type": "text/html",
+      "content-length": "1",
+      "server-timing": "cdn-cache; desc=HIT, edge; dur=5, ak_p; desc=\"1796869589632_388523828_334514535_486_17403_38_0_255\";dur=1",
+      "set-cookie": "akavpau_walgreens=1796869889~id=45eead5fc8706bcfe44d84c0bde50262; Path=/; HttpOnly; Secure; SameSite=None, ak_bmsc=39A16B54C3339656512C88636D1F005E~000000000000000000000000000000~YAAQNGcoF8UdZQCiAQAAlwrGXQL1CZJQmJuNC38mkC3aqPUZSo50JWF4sYbnCYC1Xae7hTe1ha0IERhaxjoU3KM2TUtA9NH3mGIR12ncEEG9DGIULAv/nglRoVVHuRguAt1zjYx8viaxqzGjzbbI2q6cmozzYZR8HdspRMr/GsugCfelv7VQ+VTJl+Q4dubK4Ad0BpCrrxh5zYqAvTmsDvQph6CclbsjbTZpjM+l7sPnkSKHv8Ztrp1S0wBtb5FRqsZ30mVMce8OJi/G4V6d0LC/ni2ge4BX37zAcPuQf3UZpavohrfl7vWQE9pAzysLQK0wpj/q5WRk8t5kxLE/xJLg78/QMhiILmMf/TnrrPt0mVbzDndg++yKzQaYOq8x4Uo1XPae2Oj+G2yyzQ==; Domain=.walgreens.com; Path=/; Expires=Thu, 10 Dec 2026 04:26:29 GMT; Max-Age=7200; HttpOnly",
+      "akamai-grn": "0.34672817.1796869589.13f04967"
+     },
+     "cookies": {
+      "names": [
+       "AKA_A2",
+       "FST2",
+       "_abck",
+       "ak_bmsc",
+       "akavpau_walgreens",
+       "bm_s",
+       "bm_so",
+       "bm_sz"
+      ],
+      "_abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       130,
+       2
+      ],
+      "_abck_seg2": "-1",
+      "_abck_seg3_len": 560,
+      "bm_sz_len": 453,
+      "ak_bmsc": true,
+      "AKA_A2": true,
+      "bm_s": true
+     },
+     "t": 17.03,
+     "path": "/CCUM81TI/SDp/Rf4/cGt6kGnqXg/V8ODVJ1t/cysFVyttMg/FQh/bPk44QFx7AQ",
+     "sent_bytes": 4156
+    },
+    {
+     "step": "final cookie state",
+     "cookies": {
+      "names": [
+       "AKA_A2",
+       "FST2",
+       "_abck",
+       "ak_bmsc",
+       "akavpau_walgreens",
+       "bm_s",
+       "bm_so",
+       "bm_sz"
+      ],
+      "_abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       130,
+       2
+      ],
+      "_abck_seg2": "-1",
+      "_abck_seg3_len": 560,
+      "bm_sz_len": 453,
+      "ak_bmsc": true,
+      "AKA_A2": true,
+      "bm_s": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "file": "probe-chromeorder.json",
+  "label": "AU chrome-order",
+  "data": {
+   "tag": "chromeorder",
+   "steps": [
+    {
+     "step": "GET /",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 376228,
+     "resp_head": "\n<!DOCTYPE HTML>\n<html lang=\"en\">\n    <title>Walgreens: Pharmacy, Health &amp; Wellness, Photo &amp; More for You</title>\n    <head>\n    \n    \n        <meta name=\"sdui-config\" data-fragment=\"home\" data-criteo-endpoint=\"https://d.us.criteo.com/delivery/retailmedia\"/>\n    \n    <meta charset=\"UTF-8\"/>\n    \n    <meta name=\"description\" content=\"Your go-to for Pharmacy, Health &amp; Wellness and Photo ",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       464,
+       2,
+       2,
+       2,
+       2,
+       2
+      ],
+      "seg2": "-1",
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    },
+    {
+     "step": "GET script",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 684257,
+     "resp_head": "(function(){if(typeof Array.prototype.entries!=='function'){Object.defineProperty(Array.prototype,'entries',{value:function(){var index=0;const array=this;return {next:function(){if(index<array.length){return {value:[index,array[index++]],done:false};}else{return {done:true};}},[Symbol.iterator]:function(){return this;}};},writable:true,configurable:true});}}());(function(){CJ();KGg();wmg();var wd",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "seg2": "-1",
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    },
+    {
+     "step": "POST sensor_data(chrome-order)",
+     "status": 201,
+     "http_version": 3,
+     "resp_bytes": 18,
+     "resp_head": "{\"success\": true}\n",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "seg2": "-1",
+      "ak_bmsc": false,
+      "AKA_A2": true
+     },
+     "sent_bytes": 1919,
+     "bodyfile": null
+    }
+   ]
+  }
+ },
+ {
+  "file": "probe2-r1-chrome2x.json",
+  "label": "AU chrome-order x2",
+  "data": {
+   "tag": "r1-chrome2x",
+   "order": "chrome",
+   "dt": "yes",
+   "steps": [
+    {
+     "step": "GET /",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 376228,
+     "resp_head": "\n<!DOCTYPE HTML>\n<html lang=\"en\">\n    <title>Walgreens: Pharmacy, Health &amp; Wellness, Photo &amp; More for You</title>\n    <head>\n    \n    \n        <meta name=\"sdui-config\" data-fragment=\"home\" data-criteo-endpoint=\"https://d.us.criteo.com/delivery/retailmedia\"/>\n    \n    <meta charset=\"UTF-8\"/>\n",
+     "ct": "text/html;charset=utf-8",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       464,
+       2,
+       2,
+       2,
+       2,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 464,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    },
+    {
+     "step": "GET script",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 684257,
+     "resp_head": "(function(){if(typeof Array.prototype.entries!=='function'){Object.defineProperty(Array.prototype,'entries',{value:function(){var index=0;const array=this;return {next:function(){if(index<array.length){return {value:[index,array[index++]],done:false};}else{return {done:true};}},[Symbol.iterator]:fun",
+     "ct": "application/javascript",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    },
+    {
+     "step": "POST sensor_data #1",
+     "status": 201,
+     "http_version": 3,
+     "resp_bytes": 18,
+     "resp_head": "{\"success\": true}\n",
+     "ct": "application/json",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     },
+     "order": "chrome",
+     "dt": "yes"
+    },
+    {
+     "step": "POST sensor_data #2",
+     "status": 201,
+     "http_version": 3,
+     "resp_bytes": 18,
+     "resp_head": "{\"success\": true}\n",
+     "ct": "application/json",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     },
+     "order": "chrome",
+     "dt": "yes"
+    },
+    {
+     "step": "final (after 15s)",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "file": "probe2-r2-mineorder-dt.json",
+  "label": "AU mine-order+DT",
+  "data": {
+   "tag": "r2-mineorder-dt",
+   "order": "mine",
+   "dt": "yes",
+   "steps": [
+    {
+     "step": "GET /",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 376228,
+     "resp_head": "\n<!DOCTYPE HTML>\n<html lang=\"en\">\n    <title>Walgreens: Pharmacy, Health &amp; Wellness, Photo &amp; More for You</title>\n    <head>\n    \n    \n        <meta name=\"sdui-config\" data-fragment=\"home\" data-criteo-endpoint=\"https://d.us.criteo.com/delivery/retailmedia\"/>\n    \n    <meta charset=\"UTF-8\"/>\n",
+     "ct": "text/html;charset=utf-8",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       464,
+       2,
+       2,
+       2,
+       2,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 464,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    },
+    {
+     "step": "GET script",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 684257,
+     "resp_head": "(function(){if(typeof Array.prototype.entries!=='function'){Object.defineProperty(Array.prototype,'entries',{value:function(){var index=0;const array=this;return {next:function(){if(index<array.length){return {value:[index,array[index++]],done:false};}else{return {done:true};}},[Symbol.iterator]:fun",
+     "ct": "application/javascript",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       124,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    },
+    {
+     "step": "POST sensor_data #1",
+     "status": 201,
+     "http_version": 3,
+     "resp_bytes": 18,
+     "resp_head": "{\"success\": true}\n",
+     "ct": "application/json",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       124,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     },
+     "order": "mine",
+     "dt": "yes"
+    },
+    {
+     "step": "final (after 0s)",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       124,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "file": "probe2-r3-mineorder-nodt.json",
+  "label": "AU mine-order",
+  "data": {
+   "tag": "r3-mineorder-nodt",
+   "order": "mine",
+   "dt": "no",
+   "steps": [
+    {
+     "step": "GET /",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 376229,
+     "resp_head": "\n<!DOCTYPE HTML>\n<html lang=\"en\">\n    <title>Walgreens: Pharmacy, Health &amp; Wellness, Photo &amp; More for You</title>\n    <head>\n    \n    \n        <meta name=\"sdui-config\" data-fragment=\"home\" data-criteo-endpoint=\"https://d.us.criteo.com/delivery/retailmedia\"/>\n    \n    <meta charset=\"UTF-8\"/>\n",
+     "ct": "text/html;charset=utf-8",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       464,
+       2,
+       2,
+       2,
+       2,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 464,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    },
+    {
+     "step": "GET script",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 684257,
+     "resp_head": "(function(){if(typeof Array.prototype.entries!=='function'){Object.defineProperty(Array.prototype,'entries',{value:function(){var index=0;const array=this;return {next:function(){if(index<array.length){return {value:[index,array[index++]],done:false};}else{return {done:true};}},[Symbol.iterator]:fun",
+     "ct": "application/javascript",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    },
+    {
+     "step": "POST sensor_data #1",
+     "status": 201,
+     "http_version": 3,
+     "resp_bytes": 18,
+     "resp_head": "{\"success\": true}\n",
+     "ct": "application/json",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     },
+     "order": "mine",
+     "dt": "no"
+    },
+    {
+     "step": "final (after 0s)",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       122,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "file": "probe2-rA-direct-repeat.json",
+  "label": "direct repeat",
+  "data": {
+   "tag": "rA-direct-repeat",
+   "order": "mine",
+   "dt": "no",
+   "steps": [
+    {
+     "step": "GET /",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 376227,
+     "resp_head": "\n<!DOCTYPE HTML>\n<html lang=\"en\">\n    <title>Walgreens: Pharmacy, Health &amp; Wellness, Photo &amp; More for You</title>\n    <head>\n    \n    \n        <meta name=\"sdui-config\" data-fragment=\"home\" data-criteo-endpoint=\"https://d.us.criteo.com/delivery/retailmedia\"/>\n    \n    <meta charset=\"UTF-8\"/>\n",
+     "ct": "text/html;charset=utf-8",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       464,
+       2,
+       2,
+       2,
+       2,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 464,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    },
+    {
+     "step": "GET script",
+     "status": 200,
+     "http_version": 3,
+     "resp_bytes": 684257,
+     "resp_head": "(function(){if(typeof Array.prototype.entries!=='function'){Object.defineProperty(Array.prototype,'entries',{value:function(){var index=0;const array=this;return {next:function(){if(index<array.length){return {value:[index,array[index++]],done:false};}else{return {done:true};}},[Symbol.iterator]:fun",
+     "ct": "application/javascript",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       124,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    },
+    {
+     "step": "POST sensor_data #1",
+     "status": 201,
+     "http_version": 3,
+     "resp_bytes": 18,
+     "resp_head": "{\"success\": true}\n",
+     "ct": "application/json",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       124,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     },
+     "order": "mine",
+     "dt": "no"
+    },
+    {
+     "step": "final (after 0s)",
+     "cookies": {
+      "abck_parts": [
+       32,
+       2,
+       560,
+       2,
+       2,
+       2,
+       124,
+       2
+      ],
+      "seg2": "-1",
+      "seg3_len": 560,
+      "ak_bmsc": false,
+      "AKA_A2": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "file": "probe-plaincurl.json",
+  "label": "direct plain-curl",
+  "data": {
+   "plain_curl": {
+    "get": [
+     200,
+     375862
+    ],
+    "post": [
+     201,
+     18,
+     "{\"success\": true}\n"
+    ],
+    "abck": [
+     32,
+     2,
+     480,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  }
+ },
+ {
+  "file": "freship-test.json",
+  "label": "fresh AU 116.91.213.251",
+  "data": [
+   {
+    "run": 1,
+    "ip": "116.91.213.251",
+    "get": [
+     200,
+     376226
+    ],
+    "post_status": 201,
+    "post_bytes": 18,
+    "post_hv": 3,
+    "post_body": "{\"success\": true}\n",
+    "abck_before": [
+     32,
+     2,
+     464,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "abck_after": [
+     32,
+     2,
+     480,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   {
+    "run": 2,
+    "ip": "116.91.213.251",
+    "get": [
+     200,
+     376227
+    ],
+    "post_status": 201,
+    "post_bytes": 18,
+    "post_hv": 3,
+    "post_body": "{\"success\": true}\n",
+    "abck_before": [
+     32,
+     2,
+     464,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "abck_after": [
+     32,
+     2,
+     480,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  ]
+ }
+]
