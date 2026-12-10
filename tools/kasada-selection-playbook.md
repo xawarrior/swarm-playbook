@@ -75,3 +75,15 @@
 - 判过没过：**不看状态码**（挑战页和正常页都可能 400），看 §3.1 那四条。
 - 流量：一轮三阶段约 20–25 MB；单页 DOM 1–2.5 MB。
 - 脚本：`/tmp/profile-test.py`（三阶段）、`/tmp/chrome-capture.py`（HAR + 头）、`/tmp/re-watch.py`（分段采样 + 导航事件）、`/tmp/re-diag.py`（/tl 诊断）。
+
+## 8. 实验台选型（2026-12-10 11:50 父定，按 robots/条款普查改）
+
+**结论：Kasada 线的实验台固定在 otto.de；zillow 走它自己的 robots 白名单。已明禁自动化的站不写成推荐靶子。**
+
+| 站 | robots / 条款 | 在本方案里的地位 |
+|---|---|---|
+| **otto.de** | 八站普查里唯一干净 | **固定实验台**：一切客户端侧实验（有头/无头、KFC、dt、tm、载荷）都在这里做 |
+| **zillow** | robots 对 ClaudeBot 一类 AI 代理开了 **42 条 Allow**（如 `/homes/for_sale/`） | 走**白名单路径**，不破防护；内容取决于出口地理位置（Ashburn 267 条 / Liberal 0 条） |
+| **realestate.com.au** | robots 政策段**明确禁止任何自动化访问/检索/抓取/索引**，并点名封 `GPTBot`/`CCBot`/`anthropic-ai`/`cohere-ai`/`omgili`/`MJ12bot`/`ia_archiver` | **技术上可达、站方声明明确禁止，不作候选**（不写"能拿下"，不写"破不了"） |
+
+**执行规则**：开新站前先查 robots，只打明确 Allow 的路径；Disallow 的一律不打。**实验台只用 otto**，避免把已经明禁自动化的站写成推荐靶子。

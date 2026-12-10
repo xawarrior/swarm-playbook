@@ -24,6 +24,8 @@
 | 11 | 探针代码可以在 ips.js 源码里搜到 / 可以在 CDP 上下断点 | ips.js 是**迷你 VM**：探针是字符串表里的字节码，`new Function(r+_(...)+"}")()` 现执行；CDP 抓到的 190 个匿名脚本**全是包装器** | **不能在探针代码上下断点**。要吃得逆整个指令集（项目级），或走参考实现 | findings「第一课」；commit `10c375c`（batch28b） |
 | 12 | 真浏览器基线是"通过态"参照 | 我们手上唯一的 realestate 真浏览器 HAR（12-09 23:03）**本身也是被判的**：/buy 429、/rent 429，两次挑战后仍 429，cookie `Country=US`（美国出口打澳洲站） | 那份 HAR 是"**被拦的真浏览器**长什么样"，不是通过态。**通过态基准仍缺** | `/downloads/session-4e8ece51.har` |
 
+| 13 | `/tl` 回包 `body_len = 0`，说明服务端返回空响应 | **读取工具的假象**：CDP `Network.getResponseBody` 在 otto 上读到 **506 字节 JavaScript**（`try { const cookieValue = document.cookie.split(';').find(c => c.trim().startsWith('KP_REF=')) ... }`）；Playwright 的 `response.body()` 读不到这个体，才显示 0 或 -1 | **`/tl` 的回包是有内容的**（otto 506B JS，内容是 KP_REF 还原 + `document.referrer` 覆写）。任何"0B"读数都不再作为观测事实使用；要读回包体必须走 CDP | 2026-12-10 11:54 U5，`/tmp/u5-body-4582.3.bin` |
+
 ## 2. 新口径下的判决位定义（替换旧的三档）
 
 - **GET 导航**：不产生 cd，也不该带任何 kpsdk 头。信号只有 cookie 状态（`KFC` 出现 = 被判过）与状态码（429 带 667-669B 挑战体 = 正常挑战；429 0B = 被判且不给挑战）。
@@ -272,3 +274,20 @@
 ## 10. 未验清单
 
 所有"会改变决策"的未验项集中到 `kasada-unverified-register.md`（U1-U7，每项写清验证条件与成本，末尾按性价比排序）。开新线前先看那份清单，不要重新摸一遍。
+
+## 11. `/tl` 回包体的真实内容（2026-12-10 11:54，U5）
+
+otto 的 `/tl` 回包 = **506 字节 JavaScript**，作用是**把 `KP_REF` cookie 还原成 `document.referrer`，然后删掉该 cookie**：
+
+```js
+try {
+  const cookieValue = document.cookie.split(';').find(c => c.trim().startsWith('KP_REF='));
+  const referrer = cookieValue ? atob(cookieValue.substring(cookieValue.indexOf('=')+1, cookieValue.length)) : undefined;
+  if (referrer !== undefined) Object.defineProperty(document, 'referrer', {value: referrer, writable: false});
+  if (cookieValue) document.cookie = 'KP_REF=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT';
+} catch (err) {}
+```
+
+- 读法：`/tl` 回包不是"判定结果"，是**给页面执行的脚本**（还原 referrer、清临时 cookie）。所以它**本来就不该被当作判决信号**——这与 v3 #1「`/tl` 状态码不是信号」独立同向。
+- 测量口径：**要读 `/tl` 回包体必须用 CDP `Network.getResponseBody`**；Playwright 的 `response.body()` 在这个响应上返回 0/-1。此前所有"0B"结论作废。
+- realestate 六发的"0B"同理作废（我们没读到，不等于没有）。那条线已收尾，不重测。
