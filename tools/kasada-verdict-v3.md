@@ -338,3 +338,16 @@ try {
 **边界（写清楚）**：
 - 只对**用纯 JS 实现 sha256 的 Kasada** 有效。如果哪天改成 **WASM** 实现，这个方法失效（需要换回反混淆或内存 hook）。
 - 只给出**盐与前像**，不给阈值（`QDW/XQN`）——阈值仍需从 VM 配置或暴力匹配得出。
+
+---
+
+## 15. U1 结案（2026-12-10 12:00）
+
+自铸 `x-kpsdk-cd` 在 otto.de 的 `POST /order/addToBasket` 上**被接受**：同会话单变量对照，SDK 自己的 cd → 201，全自铸 cd → 201，购物车角标 1 → 2。
+
+- 取盐与三处更正的定稿版见 §13、§14；完整结案文档 `intel/kasada-u1-cd-accepted-otto-2026-12-10.md`（取盐法在最前、站点相关常量与通用逻辑分列、证据链、边界）。
+- 可运行实现：`tools/kasada-cd-mint.mjs`（`mint` / `verify`），对 5 份真样本 `verify` 输出 5/5。
+- 原始读数：`samples/kasada/otto-2026-12-10/`（exp12 前像捕获、exp13 A/B 两发）。
+- **站点相关常量不是一项而是两项**：salt + 固定后缀串（`suffix`）。otto 的 suffix 未单独确认；footlocker 页面上 hook 到的前像形如 `tp-v2-input<ct16>, <workTime>, <id>, <64hex>, hi-there!`，说明盐后面还跟一个固定串 —— **该值未验，只作示例**，footlocker 的 cd 未测。
+- **边界**：单站（otto）、单 SDK 版本（`j-1.2.1020`）、单端点；阈值 `score >= 5` 是反推拟合值，来源仍空白；不写"Kasada 通用可破"；也不等于"服务器端无浏览器跑数据"（ct 获取 / `/tl` 载荷 / 无浏览器边缘放行均未验）。
+
