@@ -374,3 +374,16 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 同时排除: ①出口脏 (冷 nav 拿到 669B 正常挑战体); ②cdndex 未发 (SENT-OK 且判决未变)。
 - **cdndex 转发放开已验证生效**: 真发出并拿到 200 (fr18 之前是 ATTEMPTED-NOT-SENT)。
 - 缺口: acct4 (US 74.38.13.14) 08:11 起掉线 (两次核验空), fr19 US 对照缺位, 需新 US 槽。
+
+## fr19 补打 (新 US 槽 acct4 = 108.51.175.222 Verizon FiOS): 200 空包 ips.js, 槽不可用
+- 冷 nav → 429 带 669B 挑战体 (正常带) → **ips.js GET 200 但 0 字节**, 重试 4 次全空 (exit=2) → 后续请求全 429 0B。
+- 档位 = 第三档 (200 空包), 与 acct5 同款。
+- **结论: 池子的 curl 三连验 (429 + 659B/665B 挑战体) 不足以判定槽可用** — 分水岭在 ips.js 是否返内容。已写预检脚本 tools/kasada-slot-preflight.sh (冷 nav → 取 ips.js URL → GET → 判 GOOD/EMPTY_IPS), 2 请求定生死, 比 curl 三连便宜且准。
+## 预热尝试 (acct3, 08:16): 判决在 /tl 受理后第一个后续请求就生效
+- 序列: 清 jar → 冷 nav (429 带 669B) → ips.js 769141B → 沙箱跑完 /tl → **紧接着 dwell 的页面请求全 429 0B**, jar 里 ct 未落盘。
+- 新信息: 判决不是"隔一会儿才生效", 而是 /tl 受理后的第一个后续请求立即 0B。这让"预热后再打"的时序窗口极窄。
+- acct3 本小时已用 4 次会话 (fr20/fr20n/预热 2 次) → **超 3 次/小时纪律, 已停手**, 下一窗口 09:12 后。
+## bootbarn 云浏览器可用性确认: 通过 (config-h)
+- 首页/促销分类页/商品页全程无 PX 挑战; 选尺码 7D → 加购成功, 购物车计数=1, $549.99 (原价 $599.99), Color Brown。
+- 操作要点: 尺码是自定义下拉 (ul.product-options), 直接点被浮层挡, 需"先开下拉再点选项"; 未选尺码时 #add-to-cart 是 disabled (title="Select Color and Size")。
+- 只到加购, 未进购物车/结算/注册。lease report success + release。
