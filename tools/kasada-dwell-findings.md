@@ -773,3 +773,23 @@ acct5 现在冷启动（全新 STATE、空 jar）**第一发就是 429 0B + KFC*
 
 **脚本**：`/tmp/repeat-and-flow.py`（R1/R2 + 流程）、`/tmp/cart-try.py`（深链 + 按钮枚举）。
 
+## batch31c 加购尝试（otto.de，2026-12-10 11:14）+ 跨防护厂商共同下限
+
+**加购三轮尝试（同一商品深链，有头，新 profile 每轮）**
+1. 第一轮：商品页 949,574 字符、标题正确、无二次挑战。页面上只有「... mehr / Artikel merken / gesponsert」等按钮，**加购按钮不在初始可见集**。
+2. 第二轮：枚举到 2 个 `<select>`，选项里有颜色（BLACK-WHITE-BLACK…）和尺码（38,5 EU / 39 EU / 42 EU…），但按 `select` 索引选尺码失败（`.first` 匹配到了别的 select）。
+3. 第三轮：直接点 `In den Warenkorb` → 打开了 sheet（URL 变 `#oc-sheet-v1=o`），`body` 文本里出现 **"hinzugefügt"**，但**没有拿到购物车件数（"N Artikel"）**，也没有 `Zur Kasse`。
+
+**判定：业务流程"能开"已验证（搜索 → 列表 → 商品页 → 触达加购 sheet，全程无二次挑战）；"能用"未完成（购物车件数未确认，可能缺尺码选择）。** 这一步如实标未完成，不算通过。
+
+**跨防护厂商的共同下限（来自父线的 PX 对照，2026-12-10 11:13）**
+- PX 线（完全不同的厂商、不同机制）：**必须 headed，headless 直接挂**，且是在冷 profile、机房出口上都验过的。
+- 我们这条 Kasada 线（otto.de）：**有头 3/3 通过；无头 2/2 不过，冷热 profile 无差别**。
+- → **两个厂商、两套机制、同一个下限：headed 是必要条件。** 这条比单站结论更有分量，可作为选型前提写进方案：**任何"服务器上跑无头浏览器"的设计，在 Kasada/PX 这类站点上默认不成立**，要么 xvfb 有头，要么打指纹补丁（patchright 路线，未验）。
+
+**AU 槽（acct0 = 1.146.65.57 Telstra Brisbane）三条 caveat（父给的，记档）**
+1. CGNAT 移动段，不是固定家宽；
+2. 同段多人共享，别的 Telstra 用户可能同时在这个 IP 上；
+3. 该 IP 早上被另一条线抽到打过 walgreens（不是同一 property，但历史存在）。
+**用法约束：只在 otto 两项验收都过之后打 realestate，且只打一次。**
+
