@@ -131,3 +131,18 @@
 **未排除变量**：出口 IP 信誉 / 是否要求真住宅 + 真实用户轨迹（我们的 AU 那次是 Telstra CGNAT 移动段，不是固定家宽）。
 **槽状态**：三种——可用 / 已污染但可复用 / 报废。acct0 = 第二种（已用 1 次，第 2 次条件触发保留，条件 = 有证据表明窗口或配置是变量时）。
 
+## 7. otto 加购件数：已修（2026-12-10 11:21）
+
+**根因**：不是 Kasada，也不是"加购没成功"——**加购成功了**，是我读件数的方法错了。购物车角标把数字和文案分成两个节点渲染，所以 `body.innerText` 里不存在 `N Artikel` 这种连续字符串。
+
+**证据（batch35）**：
+- `POST /order/addToBasket` → **201**
+- `GET /order/basket/amount.json` → **200**
+- 角标节点：`[data-qa="miniBasketAmount"]` 文本 = `1`；链接 `aria-label="Warenkorb - 1 Artikel"`
+- localStorage `or_miniBasketAmount` = `{"amount":1,...}`
+- 确认层文本："Dein Artikel wurde hinzugefügt!"
+
+**正确读法**：读 `[data-qa="miniBasketAmount"]` 的文本，或 `a[data-qa="or_miniBasket"]` 的 `aria-label`。**不要用 `body.innerText` 正则找 `N Artikel`。**
+
+→ "有头这套能跑完整业务流"这条现在**有证据了**：搜索 → 列表 → 商品页 → 选尺码 → 加购（服务端 201、件数 1），全程无二次挑战。
+
