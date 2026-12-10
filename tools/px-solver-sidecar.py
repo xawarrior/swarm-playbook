@@ -66,7 +66,7 @@ def main() -> int:
     if not args.no_preflight:
         try:
             probe = subprocess.run(
-                ["curl", "-s", "-m", "25", "--compressed", "-o", "-", "-w", "\n%{http_code}",
+                ["curl", "-sL", "-m", "25", "--compressed", "-o", "-", "-w", "\n%{http_code}",
                  "--proxy", args.proxy, "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                  "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36", args.url],
                 capture_output=True)
