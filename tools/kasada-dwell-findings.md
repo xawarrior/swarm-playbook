@@ -457,3 +457,8 @@ acct4 (108.51.175.222) 08:21 起不可达, 原样复现做不了。改用 **acct
 - 预检脚本加 KFC 检测, 但只输出 `ADVISORY=KFC_PRESENT` / `ADVISORY=no_kfc`, **不阻断、不覆盖 ALIVE/DEAD**; 同时把 nav cookies 名列表和 nav ct 头长度打进日志。
 - 新建 `tools/kasada-fire-samples.md` 台账: 每发实弹记三个数 (冷 nav 有无 KFC / jar ct_len / 判决), 攒到 4-5 个样本再定因果。
 - 升级条件写死: 5 个样本里"有 KFC ⇒ ct_len=0 或 0B"**无一例外**才升为硬门槛, 并同步进 findings 与手册。
+
+## bootbarn 线收工 (用户 09:52 决定: 不批也不买)
+- 用户决定不买, 这条线**关闭, 不再推进**。购物车里那 1 件 (Brown 7D, $549.99) **保持不动、不结算** (留着没后果)。父已删掉 bootbarn 相关唤醒。
+- **保留可复用的能力结论**: 云浏览器 (热 profile, config-h) 能过 PX 挑战、能正常加购 —— 以后碰到别的 PX 目标直接复用这条路线, 不用重新试错。PX 合成路径降为备选, 当前无验证需求。
+- 操作备忘 (尺码两步点法 / #add-to-cart disabled 判据 / .minicart-quantity 成功标志) 仍留在本文件, 复用时可查。
