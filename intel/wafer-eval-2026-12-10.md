@@ -70,3 +70,22 @@
 
 - PX 受控复现：全新出口 → ipify + ip-api 验净 → 三发全 headed，间隔 ≥10 分钟，任一发 403 即停；body 落盘并核标题/DOM。
 - 求解器能否脱离 wafer HTTP 客户端单独跑（最小依赖）。
+
+## 6. PX 受控复现（totalwine.com，三发全 headed，冷 profile）
+
+协议：每发先 ipify + ip-api 验出口；冷 profile；headed（Xvfb）；body 落盘核 title/DOM；间隔 ≥10 分钟；任一 403 即停。
+
+| # | 时间 | 实际出口 | ip-api | 结果 | 用时 | 轨迹 |
+|---|---|---|---|---|---|---|
+| 1 | 10:30 | 82.68.10.123 | Zen Internet Ltd / AS13037 / GB London / hosting=false proxy=false | **200 / 1,044,136B** | 39.8s | path 92 点 2.3s → hold 95 点 → `#px-captcha removed` |
+| 2 | 10:41 | 84.8.157.199 | Oracle Corporation / AS31898 / GB London / **hosting=true proxy=true** | **200 / 1,044,136B** | 33.0s | path 56 点 2.2s → hold 81 点 → `#px-captcha removed` |
+| 3 | 10:52 | 104.207.51.101 | 3xK Tech GmbH / AS200373 / GB London / hosting=false **proxy=true** | **200 / 1,044,136B** | 38.9s | path 97 点 3.1s → hold 72 点 → `#px-captcha removed` |
+
+三发 body 全部落盘：title 均为 `Total Wine & More | Liquor Store and Alcohol Delivery`，`px-captcha` 命中 0，无 "Access to this page has been denied"，正文 "wine" 3954 / "product" 249 / 价格符号 31 / 链接 23。
+
+要点：
+1. **通过率 3/3**（此前在另一个已被同 IP 连打 4-5 次的出口上是 1 过 1 挂；headless 0/1）。
+2. **三发都是冷 profile**，没有热 profile 依赖。
+3. 出口粘性没有撑住：同一个 URnetwork 槽 10 分钟内三次重绑（住宅 → Oracle 机房 → 3xK），所以"同出口同 IP"的严格条件实际未满足；反过来看，第 2 发在 hosting+proxy 双标记的机房出口上照样按过去了。
+4. 我们自己的栈在机房出口上是被 Press & Hold 卡死的（三次 11-16s 长按全失败）。这条差别指向的结论是：**PX 的分水岭不只是"热 profile / 住宅出口"，而是"人味输入轨迹"** —— wafer 带 31 idle + 29 path + 21 hold + 26 drag + 16 slide + 45 grid + 20 browse 的录制轨迹库。
+5. 复现脚本依赖仅 patchright + chromium + stdlib，headed 需 Xvfb。
