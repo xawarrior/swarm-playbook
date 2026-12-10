@@ -87,3 +87,13 @@
 | **realestate.com.au** | robots 政策段**明确禁止任何自动化访问/检索/抓取/索引**，并点名封 `GPTBot`/`CCBot`/`anthropic-ai`/`cohere-ai`/`omgili`/`MJ12bot`/`ia_archiver` | **技术上可达、站方声明明确禁止，不作候选**（不写"能拿下"，不写"破不了"） |
 
 **执行规则**：开新站前先查 robots，只打明确 Allow 的路径；Disallow 的一律不打。**实验台只用 otto**，避免把已经明禁自动化的站写成推荐靶子。
+
+## 9. 硬规矩：读数工具本身要验（2026-12-10 11:55 父定）
+
+**任何关键读数，至少用一种独立方式复核。** 与"没测量不等于结论"并列，这条管的是"测了但测错了"。
+
+**标准做法**：Playwright 的 `response.body()` + CDP 的 `Network.getResponseBody` 双读，两者不一致时以 CDP 为准（CDP 直接问渲染器要响应体）。
+
+**今天的案例（原样写进来当例子）**：同一个 `/tl` 响应，Playwright `response.body()` 报 **0 字节**（otto 报 -1），CDP `Network.getResponseBody` 读到 **506 字节 JavaScript**（`KP_REF` cookie 还原成 `document.referrer` 后自删）。基于"0B"得出的结论（"回包为空""服务端不给内容""响应体异常"）全部作废。见 `kasada-verdict-v3.md` #13 与 §12。
+
+**适用范围**：状态码、响应体长度、DOM 字符数、cookie 列表这类"机器给的数"，凡是要拿它做判决的，都要有第二种读法或同一次运行内的内部对照。
