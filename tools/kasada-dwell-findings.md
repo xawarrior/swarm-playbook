@@ -860,3 +860,22 @@ acct5 现在冷启动（全新 STATE、空 jar）**第一发就是 429 0B + KFC*
 - acct0 AU 1.146.65.57：已用 1 次，被挑战未通过、无 KFC，**第 2 次保留给确认发（条件触发：GB 60s 那发过了才用）**。GB 未过 → 条件未触发，保持封存。
 - 槽状态只有三种：可用 / 已污染但可复用 / 报废。**acct0 = 已污染但可复用，不是报废。**
 
+## batch34 诊断：realestate 落在"站点不放行"，不是客户端问题（2026-12-10 11:19）
+
+GB 槽（acct2），45s 窗，locale en-GB / Europe/London（修正 batch33 的国别矛盾）。
+
+| 查项 | 读数 |
+|---|---|
+| `POST /tl` | **200**，响应体 **0B**，新 ct + `cr: true` + `st` |
+| 我方 `/tl` 载荷 | **19,297 B**（12-09 真浏览器 20,330/20,378 B） |
+| 我方 `/tl` 头 | ct ✅ dt ✅ im ✅ |
+| ips.js 执行期 console error | 只有 CSP / WebGL / Summarizer 警告，**无 VM 解码 throw** |
+| pageerror | **0** |
+| `/tl` 之后请求 | **0 条**（静默到 45s） |
+| 页面提前关闭 | 否（still_open，最终 DOM 729） |
+
+**三分法归位：第 2 类——`/tl` 200 但 SDK 之后不再发请求 → 站点收到答案但决定不放行，问题在会话/IP 组合。**
+→ realestate = **该换路，不是能修**。客户端侧（headed、payload 结构、VM 执行）已经没有可继续修的证据支持。
+**未排除**：出口 IP 信誉、是否要求真住宅 + 真实用户轨迹（AU 那次是 Telstra CGNAT 移动段）。
+**同时更正 batch33 的设计缺陷**：GB 出口 + en-AU / Australia/Melbourne 自相矛盾，那发只能证明窗口不是变量，不能证明地理无关。
+
