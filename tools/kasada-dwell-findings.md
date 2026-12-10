@@ -366,3 +366,11 @@ ips.js 逐请求生成（两次体积差 25KB）= 每次挑战都换脚本，传
 - 被判会话的毒 cookie (症状: 首发即 0B) → 必须清 (fr8/fr9 教训成立)。
 - 健康预热积累的 cookie (症状: 带体 429 / 200 真页面) → 必须留, 且要跨小时留。
 判据仍是唯一标准: 429 带体 (659-674B) vs 429 0B。
+
+## fr20 实弹 (AU 三件套一致, acct3 Starlink Melbourne): 429 0B — 地理假设降权
+- 形态: acct3 = 116.91.213.251 (Starlink Melbourne 真家宽) + TZ=Australia/Melbourne + KLANG=au (en-AU)。
+- 轨迹: 冷 nav → **429 带 669B 挑战体 + ct** (659-674B 正常带内, 出口未被拦) → ips.js 200 (781979B) → **cdndex /error 200 SENT-OK** → /tl POST 200 + 新 ct (受理) → intervals:1 → nav (带 jar+ct) → **429 0B 会话判**。
+- 结论: 地理一致性 (出口国 + 时区 + 语言) 全对齐后判决不变 → **地理假设降权, 火力回行为墙**。
+- 同时排除: ①出口脏 (冷 nav 拿到 669B 正常挑战体); ②cdndex 未发 (SENT-OK 且判决未变)。
+- **cdndex 转发放开已验证生效**: 真发出并拿到 200 (fr18 之前是 ATTEMPTED-NOT-SENT)。
+- 缺口: acct4 (US 74.38.13.14) 08:11 起掉线 (两次核验空), fr19 US 对照缺位, 需新 US 槽。
