@@ -61,7 +61,7 @@ xvfb-run -a /opt/pxsolver/bin/python tools/px-solver-sidecar.py \
 | 出口要现验 | URnetwork 槽 10 分钟内会重绑（住宅→机房），判读前必须 ipify + ip-api 现查 |
 | 无会话持久化 | 每次进程一个全新浏览器；要复用就把 cookies 传 `--cookies` 或用 `--out` 的 body |
 | 依赖面 | 必需：patchright + chromium + 标准库 + curl（预检）+ Xvfb。可选（PX press-and-hold 用不到）：opencv（slider/grid）、onnxruntime（reCAPTCHA 图片网格）、quickjs-ng（JS 挑战） |
-| **只对 press-and-hold 有效** | 这个组件不是"一个通吃所有挑战"的求解器：PX slider / grid / reCAPTCHA 走的是 `_cv.py`（opencv）和 `_recaptcha_grid.py`（onnxruntime）那条可选路径，本仓库这条边车没装、没验。要那几类挑战，先单独装可选依赖再验，别默认它行 |
+| **press-and-hold 之外的挑战** | 默认路径只对 press-and-hold 有效。slider（滑块/拼图缺口）已另开可选分支，见下面「可选分支：滑块」，**demo 1/3，真站 0 发**；九宫格/icon/word 类没有模型，明确不解；reCAPTCHA 图片网格仍走 wafer `_recaptcha_grid.py`（onnxruntime + 模型），本仓库未装未验 |
 | 站点不一定弹挑战 | 干净住宅出口上，bootbarn / wayfair / sephora / target / walmart 都不弹；同一出口 zillow 弹。**"没弹挑战"是"不适用"，不是"失败"** |
 
 ## 实测战绩（totalwine.com，PX press-and-hold）
@@ -92,3 +92,57 @@ xvfb-run -a /opt/pxsolver/bin/python tools/px-solver-sidecar.py \
 运维坑：URnetwork 这条边空闲后第一次请求常 16–25s（有一次 25s 超时无响应），**ipify 没回不等于槽死**，重试再判；但不能拿空结果开打。
 
 选站过程（同一出口 curl 探测）：dtlr.com 200/745KB 不弹挑战（不适用）；weedmaps.com 3KB "Client Challenge" 是 **F5 Shape** 不是 PX（`/_fs-ch-*` 资源）；asda/stockx/citygear 是 Cloudflare；bootbarn / wayfair / sephora / target / walmart 全部 200 不弹；**zillow 403 + px 标记**，才是可用的第二站。
+
+## 可选分支：滑块 / 拼图缺口（`--challenge-type slider`）
+
+2026-12-10 加。**这是 demo 页验证，不是真站验证**：我们手上没有真用滑块的靶站，下面所有"过"都只发生在 GeeTest v4 官方演示页上。PX 自己的滑块没有靶站，一发没打。
+
+### 调用
+
+```bash
+xvfb-run -a /opt/pxsolver/bin/python tools/px-solver-sidecar.py \
+  --url https://www.geetest.com/en/adaptive-captcha-demo \
+  --proxy "" --challenge-type slider \
+  --click 'text="Slide CAPTCHA"' --click '.geetest_btn_click' \
+  --wait-widget 20 --evidence-dir /tmp/px-slider-evidence
+```
+
+- `--click` 只给 demo 用（先点标签页再点 "Click to verify"），真站不弹窗就不用给。点不动时自动退化成 `element.click()`，因为演示页有个导航浮层挡指针。
+- 浏览器配置与 press-and-hold 完全同一条：`hardened_launch_config` 同一套 launch args、headed + Xvfb、同一套代理拆解、冷 profile。没有第二套浏览器。
+- 出口：`0` 解出｜`1` 未解出（含 `failed` / `unverified` / `unsupported`）｜`2` 环境问题。站点不弹挑战记 `outcome: "not_applicable"` 并退 `0`，**不记失败**。
+
+### 依赖
+
+只多一个 `opencv-python-headless`（`_cv.py` 的缺口定位）。轨迹不需要新包：默认用自带的 smoothstep 曲线（等价 pyclick 的 ease-in-out，没引 pyclick）；`--drag-path recorded` 才用 wafer 自带的 26 条真人拖动 CSV。ddddocr / onnxruntime / PIL 都没装，也没用到。
+
+### 三发原始数字（GeeTest v4 slide，demo 页，headed，无代理，2026-12-10）
+
+| # | 定位缺口 x（原图像素） | CV 置信 | 实际拖动 | 按住时长 | 事件数 | 结果 | 页面证据 |
+|---|---|---|---|---|---|---|---|
+| A | 124 | 0.985 | 117.8px | 3724ms | 67 | **过** | `.geetest_result_tips` = `geetest_success`，文案 "3.7 s. You beat 62% of users" |
+| B | 219 | 0.951 | 208.1px（撞 track 上限） | 2797ms | 49 | 不过 | 同上节点 `geetest_fail`，"Please try again" |
+| C | 93 | 0.585 | 88.4px | 1337ms | 55 | 无判定 | 无 success/fail 标记，widget 仍在 → 记 `unverified`，不算过 |
+
+**1/3。** 判据只有一条：widget 自己打出 `geetest_success`（或文案含 success / 通过）。widget 只是关掉、或没有任何标记，一律记 `unverified`，不记过。
+
+调参过程（同一 demo，全部留档）：前 7 发用 wafer 的录制轨迹回放，0 过 7 挂——拖动 4–6s、垂直漂移最大到拖距的 1/3、按下点落在把手外。换成 smoothstep + 先做一段真实接近移动（pointermove 再 pointerdown）后，第 8 发过。所以**"按下之前要有真实移动"是这条路径的关键**，不是轨迹形状。
+
+### 解得了 / 解不了
+
+| 挑战 | 状态 |
+|---|---|
+| 拼图缺口滑块（GeeTest v4 slide 这一类：一张底图 + 一块可拖的缺口块） | **demo 1/3**。真站 0 发，不能算可用 |
+| PX slider（PerimeterX 自家滑块） | **未验**。代码走同一分支，选择器可用 `--bg-selector/--piece-selector/--handle-selector/--track-selector` 覆盖；没有靶站，一发没打 |
+| 九宫格 / icon / word 顺序点击（GeeTest icon、IconCrush） | **不解**。需要图标/文字分类模型，本分支没有；检测到 `.geetest_ques_tips` 有题面且没有底图时直接报 `unsupported` |
+| reCAPTCHA 图片网格 | **不解**。wafer 的 `_recaptcha_grid.py` 要 onnxruntime + 模型，本仓库没装没验 |
+| press-and-hold | 走原路径，7/7，不受本分支影响 |
+
+### demo 与真站的区别（写清楚，别混）
+
+- demo 页的 widget 是公开 key、固定布局、`.geetest_bg/.geetest_slice_bg/.geetest_btn/.geetest_track` 一套类名；真站可能是 shadow DOM、iframe、canvas 绘制、或完全不同的 vendor。
+- demo 不过风控：GeeTest 演示页不做 IP/指纹/行为评分，真站会。**demo 过 ≠ 真站过**，本仓库目前没有任何真站滑块证据。
+- demo 的 CSS 缩放在 0.95（`getBoundingClientRect` 285 vs 图片 300），换算已按 `rect_w / 图片宽` 做；真站缩放比例不一定一样。
+
+### 留证
+
+每次跑在 `--evidence-dir` 下落：`*-widget.png`（拖动前）、`*-bg.png` / `*-piece.png`（原始拼图）、`*-notch.png`（底图上画出定位线，肉眼可核）、`*-result.png`（判定后）、`*-attempt.json`（本次全部数字）。没有截图或 DOM 判据的一律不算过。
