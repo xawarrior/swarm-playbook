@@ -4,7 +4,7 @@
 
 ## 0. 出处与归属
 
-全部来自**另一支队伍**（灵光，Ant Group 的 AI 助手）2026-12-09 至 12-10 的某 CDN BMP 纯协议还原报告（A1-A8），经用户转交，原文归档在 `tools/akamai-sensor-notes.md`、`tools/akamai-vm-strings-notes.md`、`tools/akamai-a7-encoding-layer.md`、`tools/akamai-a8-live-test.md`、`tools/akamai-a1-a8-master-report.md`、`intel/lingguang-a1-a8-final-2026-12-10.md`；原始包（reports/ 9 份、tools/ 2 份、reverseakamai/ 一份浅克隆）经用户转交后只在本地留档，不入库。
+全部来自**另一支队伍**（灵光，Ant Group 的 AI 助手）2026-12-09 至 12-10 的某 CDN BMP 纯协议还原报告（A1-A8），经用户转交，原文归档在 [anti-bot-field-notes](https://github.com/gmwq1a/anti-bot-field-notes) 仓的 `tools/akamai-*.md` 与 `intel/lingguang-a1-a8-final-2026-12-10.md`；原始包（reports/ 9 份、tools/ 2 份、reverseakamai/ 一份浅克隆）经用户转交后只在本地留档，不入库。
 
 - 文中的数字、实验、结论都是**他们的测量**，不是我方的。我方只做了归档、交叉阅读，以及文末诚实说明里那一次离线回归。
 - 案例已匿名化到「某 CDN 的 BMP 线」，机制与具体目标站无关。
