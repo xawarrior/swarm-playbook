@@ -705,3 +705,23 @@ acct4 (108.51.175.222) 08:21 起不可达, 原样复现做不了。改用 **acct
 
 **下一发设计（一发，两读数）**：GET /buy 只带 cookie + ct、**不带 cd**；同一发里记录转发 /tl 时的请求头名（看我们的沙箱有没有产出 dt）。读数一：档位变不变；读数二：我们缺不缺 dt。
 
+## batch30 PoW 修正 + 与参考实现对拍全同；真 Chrome 采集器就绪（2026-12-10 11:07）
+
+**A. workTime / answers 修正（纯 bug，已对拍）**
+参考实现 `kasada-full-reverse`（Go，测试全过）编成预言机 `/tmp/kasada-full-reverse/cmd/emit`，我方 Node 实现 `/tmp/kasada-vm/mintcd-ref.mjs` 对拍 **5/5 全同**，含参考实现自带的三组**真实观测**向量 `[1,1] / [6,14] / [4,5]`。
+旧实现的三个错（按严重度）：
+1. 阈值写成 `score * count >= difficulty`，参考是 `score >= QDW/XQN`（乘除之差，等于把难度降了两个数量级）
+2. answer 从 0 起扫，参考从 1 起
+3. `workTime` 填成了 `st`，参考是 `workTime = perfNow - d`，`d = rst - st`
+
+**B. 结构性结论：老化 jar 铸 cd 不成立。** jar 晾几分钟后 `d` 变成几十万毫秒，`workTime` 直接变负。真客户端在 `/tl` 回来**立刻**铸（`d` 只有几十毫秒）。已加告警。
+
+**C. 真 Chrome 采集器已搭好并跑通**（`/tmp/chrome-capture.py`，`xvfb-run` + `/usr/bin/google-chrome` 有头模式 + 住宅代理 + HAR + 请求头抓取）。在 acct5 上跑了两轮，抓到真 `/tl`：**请求头恒为 `x-kpsdk-ct` + `x-kpsdk-dt` + `x-kpsdk-im`（19,200-19,285B 载荷）**，与 12-09 那份 HAR 完全一致。两份 dt 样本：65 字符与 62 字符，字符集 `[0-9a-z]`。
+**但 XHR/fetch 探针在挑战页上拿不到任何 kpsdk 头** —— 挑战页里 app JS 根本没起来，SDK 只对**它自己包装的真实业务请求**加头。所以**真 cd 样本只能在"通过后的页面"里产生**，拿不到通过页就拿不到 cd。
+
+**D. 更正 batch28d（重要，别当成铁律引用）**
+acct5 现在冷启动（全新 STATE、空 jar）**第一发就是 429 0B + KFC**，和 batch28d 里"复用旧 jar 的即时判死"**长得一模一样**。所以 batch28d 那条"跨出口复用旧 jar = 即时判死"存在**竞争解释**：更简约的解释是"这个出口本身已被判"（`respool-us-0815` 明确写着 acct5 被 realestate Kasada 软封，两轮真 Chrome 之后已升级为硬封）。
+→ 结论降级：**"清 jar" 仍是必须的纪律（成本为零），但"复用旧 jar 会即时判死"未经干净出口对照，不能当结论。** 要证它需要：干净出口上跑「复用旧 jar」与「全新 jar」两发对照。
+
+**E. 当前阻塞**：AU 槽全灭（acct3 AU Starlink、acct0 AU Swoop 均 ipify 超时；acct4 DEAD），acct5 已硬封。真基线（通过态）与真 cd 样本都需要一个干净 AU 住宅出口。
+
